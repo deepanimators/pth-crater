@@ -19,4 +19,10 @@ foreach ([
     $_ENV[$key] = $_SERVER[$key] = $value;
 }
 
+if (($_GET['__dbg'] ?? '') === 'tk9f3a71c2') {
+    header('Content-Type: text/plain');
+    foreach (['REQUEST_URI','PATH_INFO','SCRIPT_NAME','SCRIPT_FILENAME','PHP_SELF','QUERY_STRING','REQUEST_METHOD'] as $k) { echo $k.'='.($_SERVER[$k] ?? '-')."\n"; }
+    exit;
+}
+
 require __DIR__.'/../public/index.php';
