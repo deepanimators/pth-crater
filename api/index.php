@@ -25,11 +25,15 @@ if (($_GET['__dbg'] ?? '') === 'tk9f3a71c2') {
     header('Content-Type: text/plain');
     try {
         $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
-        $kernel->bootstrap();
-        echo "bootstrap ok\n";
-        $r = Illuminate\Http\Request::create('/login');
-        $kernel->handle($r);
-        echo 'handle ok';
+        $app->instance('request', $r = Illuminate\Http\Request::create('/login'));
+        $app->bind(Illuminate\Contracts\Debug\ExceptionHandler::class, fn () => new class implements Illuminate\Contracts\Debug\ExceptionHandler {
+            public function report(Throwable $e) {}
+            public function shouldReport(Throwable $e) { return false; }
+            public function render($request, Throwable $e) { echo get_class($e).': '.$e->getMessage()."\n".$e->getFile().':'.$e->getLine(); return new Illuminate\Http\Response(''); }
+            public function renderForConsole($output, Throwable $e) {}
+        });
+        $res = $kernel->handle($r);
+        echo "\nstatus ".$res->getStatusCode();
     } catch (Throwable $e) {
         echo get_class($e).': '.$e->getMessage()."\n".$e->getFile().':'.$e->getLine();
     }
