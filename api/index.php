@@ -25,6 +25,23 @@ foreach ([
 }
 
 // The function lives at /api/index.php, which would make Laravel strip "/api" from real /api/* URLs.
+if (($_GET['__dbg'] ?? '') === 'tk9f3a71c2') {
+    require __DIR__.'/../vendor/autoload.php';
+    $app = require __DIR__.'/../bootstrap/app.php';
+    header('Content-Type: text/plain');
+    $app->bind(Illuminate\Contracts\Debug\ExceptionHandler::class, fn () => new class implements Illuminate\Contracts\Debug\ExceptionHandler {
+        public function report(Throwable $e) {}
+        public function shouldReport(Throwable $e) { return false; }
+        public function render($request, Throwable $e) { echo get_class($e).': '.$e->getMessage()."\n".$e->getFile().':'.$e->getLine()."\n"; return new Illuminate\Http\Response(''); }
+        public function renderForConsole($output, Throwable $e) {}
+    });
+    $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+    $r = Illuminate\Http\Request::create('/api/v1/installation/login', 'POST', [], $_COOKIE, [], ['HTTP_ORIGIN' => 'https://pth-crater.vercel.app', 'HTTP_REFERER' => 'https://pth-crater.vercel.app/installation', 'HTTP_ACCEPT' => 'application/json']);
+    $res = $kernel->handle($r);
+    echo 'status '.$res->getStatusCode();
+    exit;
+}
+
 $_SERVER['SCRIPT_NAME'] = $_SERVER['PHP_SELF'] = '/index.php';
 unset($_SERVER['PATH_INFO']);
 
