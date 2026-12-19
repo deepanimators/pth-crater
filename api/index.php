@@ -1,7 +1,7 @@
 <?php
 
 // Vercel's filesystem is read-only except /tmp; point Laravel's writable paths there.
-foreach (['framework/views', 'framework/cache', 'framework/sessions', 'logs'] as $dir) {
+foreach (['app', 'framework/views', 'framework/cache', 'framework/sessions', 'logs'] as $dir) {
     if (! is_dir("/tmp/storage/$dir")) {
         mkdir("/tmp/storage/$dir", 0777, true);
     }
