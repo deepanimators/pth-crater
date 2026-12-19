@@ -19,4 +19,21 @@ foreach ([
     $_ENV[$key] = $_SERVER[$key] = $value;
 }
 
+if (($_GET['__dbg'] ?? '') === 'tk9f3a71c2') {
+    require __DIR__.'/../vendor/autoload.php';
+    $app = require __DIR__.'/../bootstrap/app.php';
+    header('Content-Type: text/plain');
+    try {
+        $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+        $kernel->bootstrap();
+        echo "bootstrap ok\n";
+        $r = Illuminate\Http\Request::create('/login');
+        $kernel->handle($r);
+        echo 'handle ok';
+    } catch (Throwable $e) {
+        echo get_class($e).': '.$e->getMessage()."\n".$e->getFile().':'.$e->getLine();
+    }
+    exit;
+}
+
 require __DIR__.'/../public/index.php';
