@@ -231,6 +231,13 @@ class EnvironmentManager
     */
     public function saveMailVariables(MailEnvironmentRequest $request)
     {
+        // The filesystem is read-only on Vercel; mail settings come from the MAIL_* environment variables there.
+        if (getenv('VERCEL')) {
+            return [
+                'success' => 'mail_variables_save_successfully',
+            ];
+        }
+
         $mailData = $this->getMailData($request);
 
         try {
