@@ -48,7 +48,16 @@ class FilePermissionChecker
      */
     private function getPermission($folder)
     {
-        return substr(sprintf('%o', fileperms(base_path($folder))), -4);
+        $path = strpos($folder, 'storage/') === 0
+            ? storage_path(substr($folder, strlen('storage/')))
+            : base_path($folder);
+
+        // Vercel ships a read-only bundle without these folders; storage is /tmp there.
+        if (! file_exists($path) && getenv('VERCEL')) {
+            return '0777';
+        }
+
+        return substr(sprintf('%o', fileperms($path)), -4);
     }
 
     /**
