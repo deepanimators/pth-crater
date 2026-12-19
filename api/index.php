@@ -7,6 +7,11 @@ foreach (['app', 'framework/views', 'framework/cache', 'framework/sessions', 'lo
     }
 }
 
+// The database is installed out-of-band on Vercel; Crater's installed-check looks for this file.
+if (! file_exists('/tmp/storage/app/database_created')) {
+    file_put_contents('/tmp/storage/app/database_created', 'database_created');
+}
+
 foreach ([
     'VIEW_COMPILED_PATH' => '/tmp/storage/framework/views',
     'APP_PACKAGES_CACHE' => '/tmp/packages.php',
