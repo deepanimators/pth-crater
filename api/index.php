@@ -7,7 +7,16 @@ foreach (['framework/views', 'framework/cache', 'framework/sessions', 'logs'] as
     }
 }
 
-putenv('VIEW_COMPILED_PATH=/tmp/storage/framework/views');
-$_ENV['VIEW_COMPILED_PATH'] = '/tmp/storage/framework/views';
+foreach ([
+    'VIEW_COMPILED_PATH' => '/tmp/storage/framework/views',
+    'APP_PACKAGES_CACHE' => '/tmp/packages.php',
+    'APP_SERVICES_CACHE' => '/tmp/services.php',
+    'APP_CONFIG_CACHE' => '/tmp/config.php',
+    'APP_ROUTES_CACHE' => '/tmp/routes.php',
+    'APP_EVENTS_CACHE' => '/tmp/events.php',
+] as $key => $value) {
+    putenv("$key=$value");
+    $_ENV[$key] = $_SERVER[$key] = $value;
+}
 
 require __DIR__.'/../public/index.php';
