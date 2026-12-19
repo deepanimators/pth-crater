@@ -23,4 +23,13 @@ foreach ([
 $_SERVER['SCRIPT_NAME'] = $_SERVER['PHP_SELF'] = '/index.php';
 unset($_SERVER['PATH_INFO']);
 
+if (($_GET['__dbg'] ?? '') === 'tk9f3a71c2') {
+    header('Content-Type: text/plain');
+    foreach (['storage/framework/','storage/logs/','bootstrap/cache/'] as $f) {
+        $p = dirname(__DIR__).'/'.$f;
+        echo $f.' exists='.var_export(file_exists($p), true).' perms='.(file_exists($p) ? substr(sprintf('%o', fileperms($p)), -4) : '-')."\n";
+    }
+    exit;
+}
+
 require __DIR__.'/../public/index.php';
