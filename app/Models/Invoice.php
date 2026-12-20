@@ -403,6 +403,13 @@ class Invoice extends Model implements HasMedia
             $data['invoice_number'] = $serial->getNextNumber();
         }
 
+        // Editing must not push a sent/paid invoice back to DRAFT/UNPAID: the payload always carries
+        // status=DRAFT unless the user is sending it, so keep the stored status/paid_status.
+        if (! $request->has('invoiceSend')) {
+            unset($data['status']);
+        }
+        unset($data['paid_status']);
+
         $this->changeInvoiceStatus($data['due_amount']);
 
         $this->update($data);
