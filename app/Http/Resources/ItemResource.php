@@ -31,7 +31,7 @@ class ItemResource extends JsonResource
                 return new UnitResource($this->unit);
             }),
             'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+                return new CompanySummaryResource($this->company);
             }),
             'taxes' => $this->when($this->taxes()->exists(), function () {
                 return TaxResource::collection($this->taxes);

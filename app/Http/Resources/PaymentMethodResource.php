@@ -20,7 +20,7 @@ class PaymentMethodResource extends JsonResource
             'company_id' => $this->company_id,
             'type' => $this->type,
             'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+                return new CompanySummaryResource($this->company);
             }),
         ];
     }

@@ -4,7 +4,7 @@
     $hasDiscount = $invoice->discount_per_item === 'YES';
     $total = $invoice->total / 100;
     $words = null;
-    if (class_exists(\NumberFormatter::class)) {
+    if (extension_loaded('intl') && class_exists(\NumberFormatter::class)) {
         $fmt = new \NumberFormatter('en', \NumberFormatter::SPELLOUT);
         $whole = (int) floor($total);
         $minor = (int) round(($total - $whole) * 100);
@@ -16,6 +16,7 @@
         $words .= ' Only';
     }
     $index = 1;
+    $colspan = 5 + $customFields->count() + ($hasDiscount ? 1 : 0) + ($hasTax ? 1 : 0) - 1;
 @endphp
 <table width="100%" class="items-table" cellspacing="0" border="0">
     <thead>
@@ -40,8 +41,7 @@
         <tr class="item-row">
             <td class="item-cell text-left" style="vertical-align: top;">{{ $index++ }}</td>
             <td class="item-cell text-left" style="vertical-align: top;">
-                <b>{{ $item->name }}</b><br>
-                <span class="item-description">{!! nl2br(htmlspecialchars($item->description)) !!}</span>
+                <b>{{ $item->name }}</b>
             </td>
             @foreach($customFields as $field)
                 <td class="item-cell text-right" style="vertical-align: top;">{{ $item->getCustomFieldValueBySlug($field->slug) }}</td>
@@ -58,6 +58,15 @@
             @endif
             <td class="item-cell text-right" style="vertical-align: top;">{!! format_money_pdf($item->total, $currency) !!}</td>
         </tr>
+        {{-- one row per description line so long descriptions can break across pages --}}
+        @foreach (preg_split('/\r\n|\r|\n/', trim((string) $item->description)) as $line)
+            @if (trim($line) !== '')
+                <tr class="item-row">
+                    <td></td>
+                    <td class="item-description" colspan="{{ $colspan }}" style="padding: 0 8px 1px 8px;">{{ $line }}</td>
+                </tr>
+            @endif
+        @endforeach
     @endforeach
 </table>
 

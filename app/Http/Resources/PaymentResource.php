@@ -47,7 +47,7 @@ class PaymentResource extends JsonResource
                 return CustomFieldValueResource::collection($this->fields);
             }),
             'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+                return new CompanySummaryResource($this->company);
             }),
             'currency' => $this->when($this->currency()->exists(), function () {
                 return new CurrencyResource($this->currency);

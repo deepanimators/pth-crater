@@ -20,7 +20,7 @@ class NoteResource extends JsonResource
             'name' => $this->name,
             'notes' => $this->notes,
             'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+                return new CompanySummaryResource($this->company);
             }),
         ];
     }

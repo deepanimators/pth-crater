@@ -23,7 +23,7 @@ class ExchangeRateProviderResource extends JsonResource
             'company_id' => $this->company_id,
             'active' => $this->active,
             'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+                return new CompanySummaryResource($this->company);
             }),
         ];
     }

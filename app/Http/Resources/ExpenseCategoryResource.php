@@ -22,7 +22,7 @@ class ExpenseCategoryResource extends JsonResource
             'amount' => $this->amount,
             'formatted_created_at' => $this->formattedCreatedAt,
             'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+                return new CompanySummaryResource($this->company);
             }),
         ];
     }

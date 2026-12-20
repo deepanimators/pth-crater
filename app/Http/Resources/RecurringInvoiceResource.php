@@ -55,7 +55,7 @@ class RecurringInvoiceResource extends JsonResource
                 return new CustomerResource($this->customer);
             }),
             'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+                return new CompanySummaryResource($this->company);
             }),
             'invoices' => $this->when($this->invoices()->exists(), function () {
                 return InvoiceResource::collection($this->invoices);

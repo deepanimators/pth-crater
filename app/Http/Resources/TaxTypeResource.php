@@ -24,7 +24,7 @@ class TaxTypeResource extends JsonResource
             'description' => $this->description,
             'company_id' => $this->company_id,
             'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+                return new CompanySummaryResource($this->company);
             }),
         ];
     }

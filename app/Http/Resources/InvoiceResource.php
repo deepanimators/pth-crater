@@ -56,25 +56,25 @@ class InvoiceResource extends JsonResource
             'sales_tax_type' => $this->sales_tax_type,
             'sales_tax_address_type' => $this->sales_tax_address_type,
             'overdue' => $this->overdue,
-            'items' => $this->when($this->items()->exists(), function () {
+            'items' => $this->when($this->items.isNotEmpty(), function () {
                 return InvoiceItemResource::collection($this->items);
             }),
-            'customer' => $this->when($this->customer()->exists(), function () {
+            'customer' => $this->when($this->customer, function () {
                 return new CustomerResource($this->customer);
             }),
-            'creator' => $this->when($this->creator()->exists(), function () {
+            'creator' => $this->when($this->creator, function () {
                 return new UserResource($this->creator);
             }),
-            'taxes' => $this->when($this->taxes()->exists(), function () {
+            'taxes' => $this->when($this->taxes.isNotEmpty(), function () {
                 return TaxResource::collection($this->taxes);
             }),
-            'fields' => $this->when($this->fields()->exists(), function () {
+            'fields' => $this->when($this->fields.isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+            'company' => $this->when($this->company, function () {
+                return new CompanySummaryResource($this->company);
             }),
-            'currency' => $this->when($this->currency()->exists(), function () {
+            'currency' => $this->when($this->currency, function () {
                 return new CurrencyResource($this->currency);
             }),
         ];

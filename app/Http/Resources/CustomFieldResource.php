@@ -35,7 +35,7 @@ class CustomFieldResource extends JsonResource
             'company_id' => $this->company_id,
             'default_answer' => $this->default_answer,
             'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+                return new CompanySummaryResource($this->company);
             }),
         ];
     }

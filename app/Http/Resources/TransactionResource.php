@@ -25,7 +25,7 @@ class TransactionResource extends JsonResource
                 return new InvoiceResource($this->invoice);
             }),
             'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+                return new CompanySummaryResource($this->company);
             }),
         ];
     }

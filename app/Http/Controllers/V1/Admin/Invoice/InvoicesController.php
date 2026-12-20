@@ -24,6 +24,10 @@ class InvoicesController extends Controller
         $limit = $request->has('limit') ? $request->limit : 10;
 
         $invoices = Invoice::whereCompany()
+            ->with([
+                'items', 'customer.currency', 'customer.billingAddress', 'customer.shippingAddress',
+                'customer.fields', 'creator', 'taxes', 'fields', 'company.address', 'currency',
+            ])
             ->join('customers', 'customers.id', '=', 'invoices.customer_id')
             ->applyFilters($request->all())
             ->select('invoices.*', 'customers.name')

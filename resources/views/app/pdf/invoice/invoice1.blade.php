@@ -60,7 +60,7 @@
                     @endif
                 </td>
                 <td class="text-right" style="vertical-align: top;">
-                    <p class="doc-title">{{ $isBillOfSupply ? 'BILL OF SUPPLY' : __('pdf_invoice_label') }}</p>
+                    <p class="doc-title">{{ $isBillOfSupply ? 'BILL OF SUPPLY' : strtoupper(__('pdf_invoice_label')) }}</p>
                     <p class="doc-number"># {{ $invoice->invoice_number }}</p>
                     <span class="status status-{{ $invoice->paid_status }}">{{ str_replace('_', ' ', $invoice->paid_status) }}</span>
                 </td>

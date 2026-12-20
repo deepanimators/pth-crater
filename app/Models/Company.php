@@ -49,6 +49,8 @@ class Company extends Model implements HasMedia
 
     /**
      * Logo as a data URI so dompdf can embed it without remote access or local paths.
+     * dompdf needs the GD extension for anything but JPEG, and the Vercel PHP runtime
+     * has none, so there a flattened JPEG (branding/pdf-logo.jpg) stands in for a PNG logo.
      */
     public function getPdfLogo()
     {
@@ -58,13 +60,20 @@ class Company extends Model implements HasMedia
             return null;
         }
 
+        $disk = \Storage::disk($logo->disk);
+        $path = $logo->getPath();
+        $mime = $logo->mime_type;
+
+        if ($mime !== 'image/jpeg' && ! extension_loaded('gd')) {
+            $path = 'branding/pdf-logo.jpg';
+            $mime = 'image/jpeg';
+        }
+
         try {
-            $contents = \Storage::disk($logo->disk)->get($logo->getPath());
+            return 'data:'.$mime.';base64,'.base64_encode($disk->get($path));
         } catch (\Throwable $e) {
             return null;
         }
-
-        return 'data:'.$logo->mime_type.';base64,'.base64_encode($contents);
     }
 
     public function getLogoAttribute()
