@@ -175,4 +175,42 @@ class BankImportService
             return (int) $r->id;
         }, $rows);
     }
+
+    /**
+     * Rules first (journals), suggestions for the rest, then high-confidence matches to existing payments/expenses.
+     * Never touches lines the user already decided.
+     *
+     * @return array{categorized:int,suggested:int,matched:int,errors:array,examined:int}
+     */
+    public function autoCategorize(int $companyId, ?int $bankAccountId = null, int $limit = 500, ?int $userId = null, bool $applyMatches = true): array
+    {
+        $txns = BankTransaction::with('bankAccount')
+            ->where('company_id', $companyId)->where('status', 'uncategorized')
+            ->when($bankAccountId, function ($q) use ($bankAccountId) {
+                $q->where('bank_account_id', $bankAccountId);
+            })
+            ->orderBy('txn_date')->orderBy('id')->limit(max(1, min($limit, 1000)))->get();
+
+        $applied = $this->categorizer->applyToUncategorized($companyId, $txns, $userId);
+
+        $matched = 0;
+        if ($applyMatches) {
+            foreach ($txns->fresh() as $t) {
+                if ($t->status !== 'uncategorized') {
+                    continue;
+                }
+                $c = $this->matcher->candidates($t, 2);
+                if ($c && $c[0]['score'] >= BankMatchingService::AUTO_THRESHOLD && (! isset($c[1]) || $c[0]['score'] - $c[1]['score'] >= 15)) {
+                    try {
+                        $this->matcher->match($t, $c[0]['type'], $c[0]['id'], $userId);
+                        $matched++;
+                    } catch (LedgerException $e) {
+                        $applied['errors'][] = ['id' => $t->id, 'message' => $e->getMessage()];
+                    }
+                }
+            }
+        }
+
+        return $applied + ['matched' => $matched, 'examined' => $txns->count()];
+    }
 }
