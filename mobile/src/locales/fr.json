@@ -37,6 +37,7 @@
       "account": "Paramètres du compte",
       "preferences": "Préférences"
     },
+    "taxation": "Fiscalité",
     "taxes": "Types de taxe",
     "add_tax": "Ajouter la taxe",
     "edit_tax": "Editer la taxe",
@@ -94,6 +95,7 @@
     "tabs": {
       "due": "Echéance",
       "draft": "Ébauche",
+      "sent": "Envoyées",
       "all": "TOUS"
     },
     "invoice_date": "Date de facture",
@@ -128,6 +130,10 @@
       "draft": {
         "title": "Vous n'avez pas de brouillon de factures",
         "description": "Cette section contiendra la liste des projets de factures."
+      },
+      "sent": {
+        "title": "Vous n'avez aucune facture envoyée",
+        "description": "Cette section contiendra la liste des factures envoyées."
       },
       "all": {
         "title": "Vous n'avez pas créé de factures"
@@ -253,7 +259,11 @@
       }
     },
     "title": "Sélectionner un client",
-    "placeholder": "Sélectionner un client"
+    "placeholder": "Sélectionner un client",
+    "portal_access": "Accès au portail",
+    "portal_access_description": "Souhaitez-vous autoriser ce client à se connecter au portail client ?",
+    "password": "Mot de passe",
+    "confirm_password": "Confirmer le mot de passe"
   },
   "payments": {
     "date": "Date de paiement",
@@ -269,6 +279,7 @@
     "amount": "Montant",
     "invoice": "Facture",
     "invoice_placeholder": "Sélectionner la facture",
+    "invoice_description": "Montant dû : {{due_amount}}",
     "send_receipt": "Envoyer un reçu de paiement",
     "alertAmount": "Le paiement entré est plus que le montant dû de cette facture.",
     "alert_description": "Vous ne pourrez pas récupérer ce paiement",
@@ -395,6 +406,7 @@
     "company_information": "Informations sur la société",
     "preference": "Préférences",
     "notification": "Notifications",
+    "taxation": "Fiscalité",
     "taxes": "Types de taxe",
     "expense_category": "Catégories de dépenses",
     "payment_modes": "Modes de paiement",
@@ -408,7 +420,12 @@
       "street_1": "Flux 1",
       "street_2": "Street2",
       "zip_code": "Code postal",
-      "logo": "Logo de l'entreprise"
+      "logo": "Logo de l'entreprise",
+      "logo_note": "Enregistré en JPEG sur fond blanc (max. ~35 Ko) afin de s'imprimer dans les PDF.",
+      "payment_details": "Informations de paiement (banque / paiement hors ligne)",
+      "payment_details_hint": "Imprimé dans les PDF de facture sous \"Offline Payment\" (nom de la banque, numéro de compte, IFSC, etc.).",
+      "gst_numbers": "Numéros GST",
+      "gst_numbers_hint": "Un numéro GST par ligne. Ils constituent la liste déroulante « GST No » des factures."
     },
     "account": {
       "name": "Nom",
@@ -443,14 +460,16 @@
       "create_status": "Créer un état",
       "active": "Actif",
       "on_hold": "En attente",
-      "completed": "Terminé"
+      "completed": "Terminé",
+      "company_currency_unchangeable": "La devise de l'entreprise ne peut pas être modifiée"
     },
     "notes": "Notes"
   },
   "login": {
     "email": "Entrez votre courrier électronique",
     "password": "Entrez votre mot de passe",
-    "invalid": "Ces données d'identification ne correspondent pas à nos enregistrements."
+    "invalid": "Ces données d'identification ne correspondent pas à nos enregistrements.",
+    "invalid_biometry": "Veuillez saisir vos identifiants manuellement."
   },
   "logout": {
     "confirmation": "Etes-vous sûr de vouloir vous déconnecter?",
@@ -644,6 +663,9 @@
       "button_title": "Ajouter un type de taxe"
     }
   },
+  "taxation": {
+    "type": "Type de fiscalité"
+  },
   "touch_face_id": {
     "touch_id": "ID tactile",
     "face_id": "ID de face",
@@ -663,7 +685,9 @@
     "permission": "Désolé, nous avons besoin de permissions de caméra pour faire ce travail !",
     "camera": "Caméra",
     "gallery": "Galerie",
-    "document": "Document"
+    "document": "Document",
+    "too_large": "{{name}} : ce fichier est trop volumineux pour être téléversé (max. 48 Ko avec cette offre d'hébergement). Veuillez choisir un fichier plus petit.",
+    "image_too_large": "{{name}} : l'image est trop volumineuse pour être téléversée, même après compression. Veuillez choisir une image plus petite."
   },
   "send_mail": {
     "from": "De",
@@ -730,7 +754,8 @@
   },
   "company": {
     "switch_company": "ENTREPRISE DE COMMUTATION",
-    "add_new_company": "Ajouter une nouvelle société"
+    "add_new_company": "Ajouter une nouvelle société",
+    "currency_set_alert": "La devise de l'entreprise ne pourra pas être modifiée ultérieurement."
   },
   "roles": {
     "add_new_role": "Ajouter un nouveau rôle",
@@ -803,6 +828,7 @@
     "tax_updated": "Type de taxe mis à jour avec succès",
     "tax_deleted": "Type de taxe supprimé avec succès",
     "tax_already_in_use": "La taxe est déjà utilisée",
+    "taxation_updated": "Fiscalité mise à jour avec succès",
     "setting_updated": "Paramètre mis à jour avec succès",
     "invoice_setting_updated": "Paramètre de facture mis à jour avec succès",
     "estimate_setting_updated": "Evaluation de la configuration mise à jour",
@@ -848,6 +874,36 @@
     "recurring_invoice_updated": "La mise à jour de la facture récurrente a abouti",
     "recurring_invoice_deleted": "Facture récurrente supprimée avec succès",
     "password_reset_link": "Le lien de réinitialisation du mot de passe a été envoyé avec succès.",
-    "company_created": "Société créée avec succès"
+    "company_created": "Société créée avec succès",
+    "invalid_due_amount_message": "Le montant total de la facture ne peut pas être inférieur au montant total payé pour cette facture. Veuillez mettre à jour la facture ou supprimer les paiements associés pour continuer.",
+    "address_incomplete": "Veuillez saisir une adresse valide.",
+    "invalid_state": "Veuillez saisir un état/une région valide.",
+    "invalid_city": "Veuillez saisir une ville valide.",
+    "invalid_postal_code": "Veuillez saisir un code postal valide."
+  },
+  "modal": {
+    "shipping": "Saisir l'adresse de livraison",
+    "billing": "Saisir l'adresse de facturation",
+    "company_address": "Saisir l'adresse de l'entreprise",
+    "sales_tax_heading": "Les informations ci-dessous sont nécessaires pour obtenir la taxe de vente."
+  },
+  "tucbook": {
+    "contacts": "Contacts",
+    "contacts_help": "Ajoutez les personnes qui doivent recevoir les e-mails (factures, devis, paiements) de ce client. L'e-mail ci-dessus reste l'adresse principale.",
+    "contact_person_name": "Nom",
+    "contact_position": "Fonction",
+    "contact_primary": "Principal",
+    "contact_receives_emails": "Reçoit les e-mails",
+    "add_contact": "Ajouter un contact",
+    "duplicate_email": "Cet e-mail est déjà utilisé par un autre contact",
+    "max_contacts": "Vous pouvez ajouter jusqu'à 25 contacts",
+    "document_type": "Type de document",
+    "document_type_invoice": "Facture",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply – les numéros commencent par BOS- et aucune taxe n'est appliquée",
+    "bill_to": "Facturer à",
+    "ship_to": "Livrer à",
+    "recipients_help": "Séparez plusieurs adresses e-mail par des virgules. Touchez un contact ci-dessous pour l'ajouter ou le retirer.",
+    "cc": "Cc"
   }
 }

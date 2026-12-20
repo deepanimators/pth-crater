@@ -272,7 +272,7 @@ class ReportService
         $roll = function (array &$n) use (&$roll) {
             foreach ($n['children'] as &$child) {
                 $roll($child);
-                $n['net'] += $child['net'];
+                $n['net'] += $child['debit'] - $child['credit'];
             }
             unset($child);
             $n['debit'] = $n['net'] > 0 ? $n['net'] : 0;

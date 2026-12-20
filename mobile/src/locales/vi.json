@@ -37,6 +37,7 @@
       "account": "Thiết lập tài",
       "preferences": "Tùy chọn"
     },
+    "taxation": "Thuế",
     "taxes": "Kiểu thuế",
     "add_tax": "Thêm Thuế",
     "edit_tax": "Sửa thuế",
@@ -94,6 +95,7 @@
     "tabs": {
       "due": "Do",
       "draft": "Bản nháp",
+      "sent": "Đã gửi",
       "all": "Tất cả"
     },
     "invoice_date": "Ngày hóa đơn",
@@ -128,6 +130,10 @@
       "draft": {
         "title": "Bạn không có hóa đơn bản thảo",
         "description": "Phần này sẽ chứa danh sách hóa đơn bản nháp."
+      },
+      "sent": {
+        "title": "Bạn không có hóa đơn đã gửi",
+        "description": "Phần này sẽ chứa danh sách hóa đơn đã gửi."
       },
       "all": {
         "title": "Bạn chưa tạo bất kỳ hóa đơn nào"
@@ -253,7 +259,11 @@
       }
     },
     "title": "Chọn Khách hàng",
-    "placeholder": "Chọn khách hàng"
+    "placeholder": "Chọn khách hàng",
+    "portal_access": "Quyền truy cập cổng thông tin",
+    "portal_access_description": "Bạn có muốn cho phép khách hàng này đăng nhập vào Cổng khách hàng không?",
+    "password": "Mật khẩu",
+    "confirm_password": "Xác nhận mật khẩu"
   },
   "payments": {
     "date": "Ngày thanh toán",
@@ -269,6 +279,7 @@
     "amount": "Số tiền",
     "invoice": "Hóa đơn",
     "invoice_placeholder": "Chọn hóa đơn",
+    "invoice_description": "Số tiền đến hạn: {{due_amount}}",
     "send_receipt": "Gửi biên lai thanh toán",
     "alertAmount": "Nhập thanh toán nhiều hơn sô ́ lượng hóa đơn này.",
     "alert_description": "Bạn sẽ không thể thu lại thanh toán này",
@@ -395,6 +406,7 @@
     "company_information": "Thông tin về",
     "preference": "Tùy chọn",
     "notification": "Thông báo",
+    "taxation": "Thuế",
     "taxes": "Kiểu thuế",
     "expense_category": "Danh mục chi phí",
     "payment_modes": "Chế độ thanh toán",
@@ -408,7 +420,12 @@
       "street_1": "Street1",
       "street_2": "Street2",
       "zip_code": "Mã zip",
-      "logo": "Logo công ty"
+      "logo": "Logo công ty",
+      "logo_note": "Được lưu dưới dạng JPEG trên nền trắng (tối đa ~35 KB) để in được trong PDF.",
+      "payment_details": "Chi tiết thanh toán (ngân hàng / thanh toán ngoại tuyến)",
+      "payment_details_hint": "In trong PDF hóa đơn dưới mục \"Offline Payment\" (tên ngân hàng, số tài khoản, IFSC, v.v.).",
+      "gst_numbers": "Số GST",
+      "gst_numbers_hint": "Mỗi dòng một số GST. Các số này sẽ trở thành danh sách thả xuống “GST No” trên hóa đơn."
     },
     "account": {
       "name": "Tên",
@@ -443,14 +460,16 @@
       "create_status": "Tạo trạng thái",
       "active": "Hoạt động",
       "on_hold": "Tạm giư ̃",
-      "completed": "Hoàn thành"
+      "completed": "Hoàn thành",
+      "company_currency_unchangeable": "Không thể thay đổi tiền tệ của công ty"
     },
     "notes": "Ghi chú"
   },
   "login": {
     "email": "Nhập email của bạn",
     "password": "Nhập mật khẩu của bạn",
-    "invalid": "Chứng danh này không khớp với bản ghi của chúng tôi."
+    "invalid": "Chứng danh này không khớp với bản ghi của chúng tôi.",
+    "invalid_biometry": "Vui lòng nhập thông tin đăng nhập theo cách thủ công."
   },
   "logout": {
     "confirmation": "Bạn có chắc là muốn đăng xuất không?",
@@ -644,6 +663,9 @@
       "button_title": "Thêm kiểu thuế"
     }
   },
+  "taxation": {
+    "type": "Loại thuế"
+  },
   "touch_face_id": {
     "touch_id": "ID chạm",
     "face_id": "ID khuôn mặt",
@@ -663,7 +685,9 @@
     "permission": "Xin lỗi, chúng tôi cần giấy phép quay phim để làm công việc này!",
     "camera": "Máy ảnh",
     "gallery": "Gallery",
-    "document": "Tài liệu"
+    "document": "Tài liệu",
+    "too_large": "{{name}}: tệp này quá lớn để tải lên (tối đa 48 KB với gói lưu trữ này). Vui lòng chọn tệp nhỏ hơn.",
+    "image_too_large": "{{name}}: hình ảnh quá lớn để tải lên ngay cả sau khi nén. Vui lòng chọn hình ảnh nhỏ hơn."
   },
   "send_mail": {
     "from": "Từ",
@@ -730,7 +754,8 @@
   },
   "company": {
     "switch_company": "CÔNG TY CHUYỂN ĐỔI",
-    "add_new_company": "Thêm Công ty mới"
+    "add_new_company": "Thêm Công ty mới",
+    "currency_set_alert": "Không thể thay đổi tiền tệ của công ty sau này."
   },
   "roles": {
     "add_new_role": "Thêm vai trò mới",
@@ -803,6 +828,7 @@
     "tax_updated": "Ðã cập nhật kiểu nhập",
     "tax_deleted": "Xóa kiểu nhập thành công",
     "tax_already_in_use": "Thuế đã được sử dụng",
+    "taxation_updated": "Đã cập nhật thuế thành công",
     "setting_updated": "Cài đặt đã thành công",
     "invoice_setting_updated": "Thiết lập hóa đơn đã cập",
     "estimate_setting_updated": "Cài đặt ước tính đã cập",
@@ -848,6 +874,36 @@
     "recurring_invoice_updated": "Hóa đơn định kỳ đã được cập nhật",
     "recurring_invoice_deleted": "Hóa đơn lặp lại đã xóa thành công",
     "password_reset_link": "Đã gửi thành công liên kết đặt lại mật khẩu.",
-    "company_created": "Công ty đã thành công"
+    "company_created": "Công ty đã thành công",
+    "invalid_due_amount_message": "Tổng số tiền hóa đơn không được nhỏ hơn tổng số tiền đã thanh toán của hóa đơn này. Vui lòng cập nhật hóa đơn hoặc xóa các khoản thanh toán liên quan để tiếp tục.",
+    "address_incomplete": "Vui lòng nhập địa chỉ hợp lệ.",
+    "invalid_state": "Vui lòng nhập tiểu bang/tỉnh hợp lệ.",
+    "invalid_city": "Vui lòng nhập thành phố hợp lệ.",
+    "invalid_postal_code": "Vui lòng nhập mã bưu chính hợp lệ."
+  },
+  "modal": {
+    "shipping": "Nhập địa chỉ giao hàng",
+    "billing": "Nhập địa chỉ thanh toán",
+    "company_address": "Nhập địa chỉ công ty",
+    "sales_tax_heading": "Cần có thông tin dưới đây để lấy thuế bán hàng."
+  },
+  "tucbook": {
+    "contacts": "Liên hệ",
+    "contacts_help": "Thêm những người cần nhận email (hóa đơn, báo giá, thanh toán) của khách hàng này. Email ở trên vẫn là địa chỉ chính.",
+    "contact_person_name": "Tên",
+    "contact_position": "Chức vụ",
+    "contact_primary": "Chính",
+    "contact_receives_emails": "Nhận email",
+    "add_contact": "Thêm liên hệ",
+    "duplicate_email": "Email này đã được liên hệ khác sử dụng",
+    "max_contacts": "Bạn có thể thêm tối đa 25 liên hệ",
+    "document_type": "Loại tài liệu",
+    "document_type_invoice": "Hóa đơn",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply - số bắt đầu bằng BOS- và không tính thuế",
+    "bill_to": "Thanh toán cho",
+    "ship_to": "Giao đến",
+    "recipients_help": "Phân tách nhiều địa chỉ email bằng dấu phẩy. Chạm vào một liên hệ bên dưới để thêm hoặc xóa.",
+    "cc": "Cc"
   }
 }

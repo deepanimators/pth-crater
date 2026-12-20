@@ -37,6 +37,7 @@
       "account": "Поставке налога",
       "preferences": "Лична подешавања"
     },
+    "taxation": "Oporezivanje",
     "taxes": "Порески типови",
     "add_tax": "Додај порез",
     "edit_tax": "Уреди порез",
@@ -94,6 +95,7 @@
     "tabs": {
       "due": "Рок",
       "draft": "Промаја",
+      "sent": "Poslato",
       "all": "Све"
     },
     "invoice_date": "Датум фактуре",
@@ -128,6 +130,10 @@
       "draft": {
         "title": "Немате недовршене верзије фактура",
         "description": "Овај одељак ће садржати листу недовршених верзија."
+      },
+      "sent": {
+        "title": "Nemate poslatih faktura",
+        "description": "Ovaj odeljak će sadržati listu poslatih faktura."
       },
       "all": {
         "title": "Нисте креирали никакве фактуре"
@@ -253,7 +259,11 @@
       }
     },
     "title": "Изаберите клијента",
-    "placeholder": "Изаберите клијента"
+    "placeholder": "Изаберите клијента",
+    "portal_access": "Pristup portalu",
+    "portal_access_description": "Želite li da dozvolite ovom klijentu da se prijavi na portal za klijente?",
+    "password": "Lozinka",
+    "confirm_password": "Potvrdi lozinku"
   },
   "payments": {
     "date": "Датум плаћања",
@@ -269,6 +279,7 @@
     "amount": "Количина",
     "invoice": "Фактура",
     "invoice_placeholder": "Изабери фактуру",
+    "invoice_description": "Dospeli iznos: {{due_amount}}",
     "send_receipt": "Пошаљи признаницу за плаћање",
     "alertAmount": "Унета плаћања је више него због количине ове фактуре.",
     "alert_description": "Нећете бити у могућности да повратите ову плаћање",
@@ -395,6 +406,7 @@
     "company_information": "Информације о компанији",
     "preference": "Лична подешавања",
     "notification": "Обавештења",
+    "taxation": "Oporezivanje",
     "taxes": "Порески типови",
     "expense_category": "Категорије трошкова",
     "payment_modes": "Режиме плаћања",
@@ -408,7 +420,12 @@
       "street_1": "Улица 1",
       "street_2": "Улица 2",
       "zip_code": "Поштански број",
-      "logo": "Логотип компаније"
+      "logo": "Логотип компаније",
+      "logo_note": "Čuva se kao JPEG na beloj pozadini (maks. ~35 KB) kako bi se štampao u PDF-ovima.",
+      "payment_details": "Podaci o plaćanju (banka / oflajn plaćanje)",
+      "payment_details_hint": "Štampa se u PDF-ovima faktura pod \"Offline Payment\" (naziv banke, broj računa, IFSC itd.).",
+      "gst_numbers": "GST brojevi",
+      "gst_numbers_hint": "Jedan GST broj po redu. Oni postaju padajuća lista „GST No“ na fakturama."
     },
     "account": {
       "name": "Име",
@@ -443,14 +460,16 @@
       "create_status": "Креирај статус",
       "active": "Активно",
       "on_hold": "На чекању",
-      "completed": "Довршено"
+      "completed": "Довршено",
+      "company_currency_unchangeable": "Valuta kompanije se ne može promeniti"
     },
     "notes": "Напомене"
   },
   "login": {
     "email": "Унесите свој е-пошту",
     "password": "Унесите лозинку",
-    "invalid": "Ови акредитиви се не подударају са нашим евиденцијама."
+    "invalid": "Ови акредитиви се не подударају са нашим евиденцијама.",
+    "invalid_biometry": "Unesite svoje akreditive ručno."
   },
   "logout": {
     "confirmation": "Да ли сте сигурни да желите да се одјављите?",
@@ -644,6 +663,9 @@
       "button_title": "Додај тип пореза"
     }
   },
+  "taxation": {
+    "type": "Vrsta oporezivanja"
+  },
   "touch_face_id": {
     "touch_id": "Додирните ИД",
     "face_id": "ИД лица",
@@ -663,7 +685,9 @@
     "permission": "Извините, треба нам дозвола за снимање камера да би ово успело!",
     "camera": "Камера",
     "gallery": "Галерија",
-    "document": "Документ"
+    "document": "Документ",
+    "too_large": "{{name}}: ovaj fajl je prevelik za otpremanje (maks. 48 KB na ovom hosting planu). Izaberite manji fajl.",
+    "image_too_large": "{{name}}: slika je prevelika za otpremanje čak i nakon kompresije. Izaberite manju sliku."
   },
   "send_mail": {
     "from": "Од",
@@ -730,7 +754,8 @@
   },
   "company": {
     "switch_company": "ЗАМЕНИ КОМПАНИЈУ",
-    "add_new_company": "Додај нову компанију"
+    "add_new_company": "Додај нову компанију",
+    "currency_set_alert": "Valuta kompanije se kasnije ne može promeniti."
   },
   "roles": {
     "add_new_role": "Додај нову улогу",
@@ -803,6 +828,7 @@
     "tax_updated": "Тип пореза је успешно ажуриран",
     "tax_deleted": "Порески тип је успешно избрисана",
     "tax_already_in_use": "Порез је већ у употреби",
+    "taxation_updated": "Oporezivanje je uspešno ažurirano",
     "setting_updated": "Подешавање је успешно ажурирано",
     "invoice_setting_updated": "Поставке фактуре успешно ажуриране",
     "estimate_setting_updated": "Процена је успешно ажурирана",
@@ -848,6 +874,36 @@
     "recurring_invoice_updated": "Поновљени фактура је успешно ажурирана",
     "recurring_invoice_deleted": "Поновљени фактура је успешно избрисана",
     "password_reset_link": "Линк за поновно постављање лозинке је успешно послат.",
-    "company_created": "Компанија је успешно креирана"
+    "company_created": "Компанија је успешно креирана",
+    "invalid_due_amount_message": "Ukupan iznos fakture ne može biti manji od ukupno plaćenog iznosa za ovu fakturu. Ažurirajte fakturu ili obrišite povezane uplate da biste nastavili.",
+    "address_incomplete": "Unesite ispravnu adresu.",
+    "invalid_state": "Unesite ispravnu državu/pokrajinu.",
+    "invalid_city": "Unesite ispravan grad.",
+    "invalid_postal_code": "Unesite ispravan poštanski broj."
+  },
+  "modal": {
+    "shipping": "Unesite adresu za isporuku",
+    "billing": "Unesite adresu za naplatu",
+    "company_address": "Unesite adresu kompanije",
+    "sales_tax_heading": "Sledeće informacije su potrebne za preuzimanje poreza na promet."
+  },
+  "tucbook": {
+    "contacts": "Kontakti",
+    "contacts_help": "Dodajte osobe koje treba da primaju e-poštu (fakture, ponude, uplate) za ovog klijenta. E-pošta iznad ostaje glavna adresa.",
+    "contact_person_name": "Ime",
+    "contact_position": "Pozicija",
+    "contact_primary": "Primarni",
+    "contact_receives_emails": "Prima e-poštu",
+    "add_contact": "Dodaj kontakt",
+    "duplicate_email": "Ovu e-poštu već koristi drugi kontakt",
+    "max_contacts": "Možete dodati do 25 kontakata",
+    "document_type": "Tip dokumenta",
+    "document_type_invoice": "Faktura",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply – brojevi počinju sa BOS- i ne obračunava se porez",
+    "bill_to": "Naplatiti od",
+    "ship_to": "Isporučiti na",
+    "recipients_help": "Odvojite više adresa e-pošte zarezima. Dodirnite kontakt ispod da ga dodate ili uklonite.",
+    "cc": "Cc"
   }
 }

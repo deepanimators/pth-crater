@@ -37,6 +37,7 @@
       "account": "Konta iestatījumi",
       "preferences": "Preferences"
     },
+    "taxation": "Nodokļi",
     "taxes": "Nodokļu veidi",
     "add_tax": "Pievienot nodokli",
     "edit_tax": "Rediģēt nodokli",
@@ -94,6 +95,7 @@
     "tabs": {
       "due": "Termiņš",
       "draft": "Projekts",
+      "sent": "Nosūtīti",
       "all": "VISI"
     },
     "invoice_date": "Rēķina datums",
@@ -128,6 +130,10 @@
       "draft": {
         "title": "Jums nav rēķinu projektu",
         "description": "Šajā iedaļā būs rēķinu projektu saraksts."
+      },
+      "sent": {
+        "title": "Jums nav nosūtītu rēķinu",
+        "description": "Šajā sadaļā būs nosūtīto rēķinu saraksts."
       },
       "all": {
         "title": "Jūs neesat izveidojis rēķinus"
@@ -253,7 +259,11 @@
       }
     },
     "title": "Izvēlieties klientu",
-    "placeholder": "Izvēlieties klientu"
+    "placeholder": "Izvēlieties klientu",
+    "portal_access": "Piekļuve portālam",
+    "portal_access_description": "Vai vēlaties atļaut šim klientam pieteikties klientu portālā?",
+    "password": "Parole",
+    "confirm_password": "Apstiprināt paroli"
   },
   "payments": {
     "date": "Maksājuma datums",
@@ -269,6 +279,7 @@
     "amount": "Summa",
     "invoice": "Faktūrrēķins",
     "invoice_placeholder": "Izvēlieties rēķinu",
+    "invoice_description": "Maksājamā summa: {{due_amount}}",
     "send_receipt": "Sūtīt maksājuma saņemšanu",
     "alertAmount": "Ievadītais maksājums ir lielāks par šī rēķina summu.",
     "alert_description": "Jūs nevarēsiet atgūt šo maksājumu.",
@@ -395,6 +406,7 @@
     "company_information": "Informācija par uzņēmumu",
     "preference": "Preferences",
     "notification": "Paziņojumi",
+    "taxation": "Nodokļi",
     "taxes": "Nodokļu veidi",
     "expense_category": "Izdevumu kategorijas",
     "payment_modes": "Maksājumu režīmi",
@@ -408,7 +420,12 @@
       "street_1": "Street1",
       "street_2": "Street2",
       "zip_code": "Zip Kods",
-      "logo": "Uzņēmuma logotips"
+      "logo": "Uzņēmuma logotips",
+      "logo_note": "Tiek saglabāts kā JPEG uz balta fona (maks. ~35 KB), lai to izdrukātu PDF failos.",
+      "payment_details": "Maksājuma informācija (banka / bezsaistes maksājums)",
+      "payment_details_hint": "Tiek drukāts rēķinu PDF sadaļā \"Offline Payment\" (bankas nosaukums, konta numurs, IFSC u. c.).",
+      "gst_numbers": "GST numuri",
+      "gst_numbers_hint": "Viens GST numurs katrā rindā. Tie kļūst par nolaižamo sarakstu “GST No” rēķinos."
     },
     "account": {
       "name": "Nosaukums",
@@ -443,14 +460,16 @@
       "create_status": "Izveidot statusu",
       "active": "Aktīvais",
       "on_hold": "Turn",
-      "completed": "Pabeigts"
+      "completed": "Pabeigts",
+      "company_currency_unchangeable": "Uzņēmuma valūtu nevar mainīt"
     },
     "notes": "Piezīmes"
   },
   "login": {
     "email": "Ievadiet savu e-pasta adresi",
     "password": "Ievadiet paroli",
-    "invalid": "Šīs pilnvaras neatbilst mūsu ierakstiem."
+    "invalid": "Šīs pilnvaras neatbilst mūsu ierakstiem.",
+    "invalid_biometry": "Lūdzu, ievadiet savus akreditācijas datus manuāli."
   },
   "logout": {
     "confirmation": "Vai esi drošs, ka gribi izlogot?",
@@ -644,6 +663,9 @@
       "button_title": "Pievienot nodokļu tipu"
     }
   },
+  "taxation": {
+    "type": "Nodokļu veids"
+  },
   "touch_face_id": {
     "touch_id": "Skārda ID",
     "face_id": "Sejas ID",
@@ -663,7 +685,9 @@
     "permission": "Atvainojiet, mums ir nepieciešams kameras roll atļaujas, lai padarītu šo darbu!",
     "camera": "Fotokamera",
     "gallery": "Galerija",
-    "document": "Dokumenta veids"
+    "document": "Dokumenta veids",
+    "too_large": "{{name}}: šis fails ir pārāk liels augšupielādei (maks. 48 KB šajā mitināšanas plānā). Lūdzu, izvēlieties mazāku failu.",
+    "image_too_large": "{{name}}: attēls ir pārāk liels augšupielādei pat pēc saspiešanas. Lūdzu, izvēlieties mazāku attēlu."
   },
   "send_mail": {
     "from": "No",
@@ -730,7 +754,8 @@
   },
   "company": {
     "switch_company": "PĀRSLĒGT UZŅĒMUMU",
-    "add_new_company": "Pievienot jaunu uzņēmumu"
+    "add_new_company": "Pievienot jaunu uzņēmumu",
+    "currency_set_alert": "Uzņēmuma valūtu vēlāk nevar mainīt."
   },
   "roles": {
     "add_new_role": "Pievienot jaunu lomu",
@@ -803,6 +828,7 @@
     "tax_updated": "Nodokļu veids ir veiksmīgi atjaunināts",
     "tax_deleted": "Nodokļu veids dzēsts veiksmīgi",
     "tax_already_in_use": "Nodoklis jau tiek izmantots",
+    "taxation_updated": "Nodokļi veiksmīgi atjaunināti",
     "setting_updated": "Uzstādījums atjaunināts veiksmīgi",
     "invoice_setting_updated": "Veiksmīgi atjauninātais rēķins",
     "estimate_setting_updated": "Aplēse, kas veiksmīgi atjaunināta",
@@ -848,6 +874,36 @@
     "recurring_invoice_updated": "Atkārtots rēķins atjaunināts veiksmīgi",
     "recurring_invoice_deleted": "Atkārtots rēķins svītrots veiksmīgi",
     "password_reset_link": "Paroles atiestatīšanas saite tika nosūtīta veiksmīgi.",
-    "company_created": "Veiksmīgi izveidots uzņēmums"
+    "company_created": "Veiksmīgi izveidots uzņēmums",
+    "invalid_due_amount_message": "Rēķina kopējā summa nevar būt mazāka par šī rēķina kopējo samaksāto summu. Lūdzu, atjauniniet rēķinu vai dzēsiet saistītos maksājumus, lai turpinātu.",
+    "address_incomplete": "Lūdzu, ievadiet derīgu adresi.",
+    "invalid_state": "Lūdzu, ievadiet derīgu štatu/reģionu.",
+    "invalid_city": "Lūdzu, ievadiet derīgu pilsētu.",
+    "invalid_postal_code": "Lūdzu, ievadiet derīgu pasta indeksu."
+  },
+  "modal": {
+    "shipping": "Ievadiet piegādes adresi",
+    "billing": "Ievadiet norēķinu adresi",
+    "company_address": "Ievadiet uzņēmuma adresi",
+    "sales_tax_heading": "Tālāk norādītā informācija ir nepieciešama, lai iegūtu pārdošanas nodokli."
+  },
+  "tucbook": {
+    "contacts": "Kontaktpersonas",
+    "contacts_help": "Pievienojiet personas, kurām jāsaņem šī klienta e-pasta ziņojumi (rēķini, tāmes, maksājumi). Iepriekš norādītā e-pasta adrese joprojām ir galvenā.",
+    "contact_person_name": "Vārds",
+    "contact_position": "Amats",
+    "contact_primary": "Galvenā",
+    "contact_receives_emails": "Saņem e-pastus",
+    "add_contact": "Pievienot kontaktpersonu",
+    "duplicate_email": "Šo e-pasta adresi jau izmanto cita kontaktpersona",
+    "max_contacts": "Varat pievienot līdz 25 kontaktpersonām",
+    "document_type": "Dokumenta veids",
+    "document_type_invoice": "Rēķins",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply – numuri sākas ar BOS- un nodoklis netiek piemērots",
+    "bill_to": "Rēķina saņēmējs",
+    "ship_to": "Piegādes adrese",
+    "recipients_help": "Atdaliet vairākas e-pasta adreses ar komatiem. Pieskarieties kontaktpersonai zemāk, lai to pievienotu vai noņemtu.",
+    "cc": "Cc"
   }
 }

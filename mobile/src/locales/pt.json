@@ -37,6 +37,7 @@
       "account": "Configurações da Conta",
       "preferences": "Preferências"
     },
+    "taxation": "Impostos",
     "taxes": "Tipos de impostos",
     "add_tax": "Incluir Imposto",
     "edit_tax": "Editar Imposto",
@@ -94,6 +95,7 @@
     "tabs": {
       "due": "Devido",
       "draft": "Rascunho",
+      "sent": "Enviadas",
       "all": "TODOS"
     },
     "invoice_date": "Data Fatura",
@@ -128,6 +130,10 @@
       "draft": {
         "title": "Você não tem nenhum rascunho de faturas",
         "description": "Esta seção conterá a lista de faturas de rascunho."
+      },
+      "sent": {
+        "title": "Não tem faturas enviadas",
+        "description": "Esta secção irá conter a lista de faturas enviadas."
       },
       "all": {
         "title": "Você não criou nenhuma fatura"
@@ -253,7 +259,11 @@
       }
     },
     "title": "Selecione um Cliente",
-    "placeholder": "Selecione Cliente"
+    "placeholder": "Selecione Cliente",
+    "portal_access": "Acesso ao portal",
+    "portal_access_description": "Pretende permitir que este cliente inicie sessão no Portal do Cliente?",
+    "password": "Palavra-passe",
+    "confirm_password": "Confirmar palavra-passe"
   },
   "payments": {
     "date": "Data de pagamento",
@@ -269,6 +279,7 @@
     "amount": "Quantidade",
     "invoice": "Fatura",
     "invoice_placeholder": "Selecionar Fatura",
+    "invoice_description": "Valor em dívida: {{due_amount}}",
     "send_receipt": "Enviar Recibo De Pagamento",
     "alertAmount": "O Pagamento inserido é mais do que o devido valor desta fatura.",
     "alert_description": "Você não será capaz de recuperar este Pagamento",
@@ -395,6 +406,7 @@
     "company_information": "Info da Empresa",
     "preference": "Preferências",
     "notification": "Notificações",
+    "taxation": "Impostos",
     "taxes": "Tipos de impostos",
     "expense_category": "Categorias De Despesas",
     "payment_modes": "Modos De Pagamento",
@@ -408,7 +420,12 @@
       "street_1": "Street1",
       "street_2": "Street2",
       "zip_code": "CEP",
-      "logo": "Logotipo da empresa"
+      "logo": "Logotipo da empresa",
+      "logo_note": "Guardado como JPEG sobre fundo branco (máx. ~35 KB) para ser impresso nos PDF.",
+      "payment_details": "Dados de pagamento (banco / pagamento offline)",
+      "payment_details_hint": "Impresso nos PDF das faturas em \"Offline Payment\" (nome do banco, número da conta, IFSC, etc.).",
+      "gst_numbers": "Números GST",
+      "gst_numbers_hint": "Um número GST por linha. Tornam-se a lista pendente «GST No» nas faturas."
     },
     "account": {
       "name": "Nome",
@@ -443,14 +460,16 @@
       "create_status": "Criar Status",
       "active": "Ativo",
       "on_hold": "Em Hold",
-      "completed": "Concluído"
+      "completed": "Concluído",
+      "company_currency_unchangeable": "A moeda da empresa não pode ser alterada"
     },
     "notes": "Notas"
   },
   "login": {
     "email": "Insira seu e-mail",
     "password": "Digite sua senha",
-    "invalid": "Essas credenciais não correspondem aos nossos registros."
+    "invalid": "Essas credenciais não correspondem aos nossos registros.",
+    "invalid_biometry": "Introduza as suas credenciais manualmente."
   },
   "logout": {
     "confirmation": "Tem certeza de que quer logout?",
@@ -644,6 +663,9 @@
       "button_title": "Adicionar Tipo de Imposto"
     }
   },
+  "taxation": {
+    "type": "Tipo de imposto"
+  },
   "touch_face_id": {
     "touch_id": "ID do toque",
     "face_id": "ID do Face",
@@ -663,7 +685,9 @@
     "permission": "Desculpe, precisamos de permissões de rolo de câmera para fazer esse trabalho!",
     "camera": "Câmera",
     "gallery": "Galeria",
-    "document": "Documento"
+    "document": "Documento",
+    "too_large": "{{name}}: este ficheiro é demasiado grande para carregar (máx. 48 KB neste plano de alojamento). Escolha um ficheiro mais pequeno.",
+    "image_too_large": "{{name}}: a imagem é demasiado grande para carregar, mesmo após a compressão. Escolha uma imagem mais pequena."
   },
   "send_mail": {
     "from": "De",
@@ -730,7 +754,8 @@
   },
   "company": {
     "switch_company": "EMPRESA SWITCH",
-    "add_new_company": "Adicionar Nova Empresa"
+    "add_new_company": "Adicionar Nova Empresa",
+    "currency_set_alert": "A moeda da empresa não poderá ser alterada mais tarde."
   },
   "roles": {
     "add_new_role": "Adicionar Nova Função",
@@ -803,6 +828,7 @@
     "tax_updated": "Tipo de imposto atualizado com sucesso",
     "tax_deleted": "Tipo de imposto excluído com sucesso",
     "tax_already_in_use": "Imposto já está em uso",
+    "taxation_updated": "Impostos atualizados com sucesso",
     "setting_updated": "Configuração atualizada com sucesso",
     "invoice_setting_updated": "Configurações da Fatura atualizadas",
     "estimate_setting_updated": "Estimativa de Configuração atualizada com sucesso",
@@ -848,6 +874,36 @@
     "recurring_invoice_updated": "Fatura Recorrente atualizada com sucesso",
     "recurring_invoice_deleted": "Fatura Recorrente excluída com sucesso",
     "password_reset_link": "O link de reset de senha foi enviado com sucesso.",
-    "company_created": "Empresa criada com sucesso"
+    "company_created": "Empresa criada com sucesso",
+    "invalid_due_amount_message": "O valor total da fatura não pode ser inferior ao valor total pago desta fatura. Atualize a fatura ou elimine os pagamentos associados para continuar.",
+    "address_incomplete": "Introduza uma morada válida.",
+    "invalid_state": "Introduza um estado/distrito válido.",
+    "invalid_city": "Introduza uma cidade válida.",
+    "invalid_postal_code": "Introduza um código postal válido."
+  },
+  "modal": {
+    "shipping": "Introduzir morada de envio",
+    "billing": "Introduzir morada de faturação",
+    "company_address": "Introduzir morada da empresa",
+    "sales_tax_heading": "As informações abaixo são necessárias para obter o imposto sobre vendas."
+  },
+  "tucbook": {
+    "contacts": "Contactos",
+    "contacts_help": "Adicione as pessoas que devem receber e-mails (faturas, orçamentos, pagamentos) deste cliente. O e-mail acima continua a ser o endereço principal.",
+    "contact_person_name": "Nome",
+    "contact_position": "Cargo",
+    "contact_primary": "Principal",
+    "contact_receives_emails": "Recebe e-mails",
+    "add_contact": "Adicionar contacto",
+    "duplicate_email": "Este e-mail já é utilizado por outro contacto",
+    "max_contacts": "Pode adicionar até 25 contactos",
+    "document_type": "Tipo de documento",
+    "document_type_invoice": "Fatura",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply - os números começam por BOS- e não é cobrado imposto",
+    "bill_to": "Faturar a",
+    "ship_to": "Enviar para",
+    "recipients_help": "Separe vários endereços de e-mail com vírgulas. Toque num contacto abaixo para o adicionar ou remover.",
+    "cc": "Cc"
   }
 }

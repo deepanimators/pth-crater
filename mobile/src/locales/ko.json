@@ -37,6 +37,7 @@
       "account": "계정 설정",
       "preferences": "환경 설정"
     },
+    "taxation": "세금",
     "taxes": "세금 유형",
     "add_tax": "세금 추가",
     "edit_tax": "세금 편집",
@@ -94,6 +95,7 @@
     "tabs": {
       "due": "이유",
       "draft": "초안",
+      "sent": "발송됨",
       "all": "모든"
     },
     "invoice_date": "송장 날짜",
@@ -128,6 +130,10 @@
       "draft": {
         "title": "송장 초안이 없습니다.",
         "description": "이 섹션에는 초안 송장 목록이 포함됩니다."
+      },
+      "sent": {
+        "title": "발송된 청구서가 없습니다",
+        "description": "이 섹션에는 발송된 청구서 목록이 표시됩니다."
       },
       "all": {
         "title": "송장을 작성하지 않았습니다."
@@ -253,7 +259,11 @@
       }
     },
     "title": "고객 선택",
-    "placeholder": "고객 선택"
+    "placeholder": "고객 선택",
+    "portal_access": "포털 액세스",
+    "portal_access_description": "이 고객이 고객 포털에 로그인하도록 허용하시겠습니까?",
+    "password": "비밀번호",
+    "confirm_password": "비밀번호 확인"
   },
   "payments": {
     "date": "지불 날짜",
@@ -269,6 +279,7 @@
     "amount": "금액",
     "invoice": "송장",
     "invoice_placeholder": "송장 선택",
+    "invoice_description": "미수 금액: {{due_amount}}",
     "send_receipt": "지불 수령 보내기",
     "alertAmount": "입력한 지불이 이 송장의 만기보다 많습니다.",
     "alert_description": "이 지불을 복구할 수 없습니다.",
@@ -395,6 +406,7 @@
     "company_information": "회사 정보",
     "preference": "환경 설정",
     "notification": "알림",
+    "taxation": "세금",
     "taxes": "세금 유형",
     "expense_category": "비용 카테고리",
     "payment_modes": "지불 모드",
@@ -408,7 +420,12 @@
       "street_1": "Street1",
       "street_2": "Street2",
       "zip_code": "우편번호",
-      "logo": "회사 로고"
+      "logo": "회사 로고",
+      "logo_note": "PDF에 인쇄되도록 흰색 배경의 JPEG(최대 약 35KB)로 저장됩니다.",
+      "payment_details": "결제 정보(은행 / 오프라인 결제)",
+      "payment_details_hint": "청구서 PDF의 \"Offline Payment\" 아래에 인쇄됩니다(은행 이름, 계좌 번호, IFSC 등).",
+      "gst_numbers": "GST 번호",
+      "gst_numbers_hint": "한 줄에 GST 번호 하나씩 입력하세요. 청구서의 'GST No' 드롭다운이 됩니다."
     },
     "account": {
       "name": "이름",
@@ -443,14 +460,16 @@
       "create_status": "상태 작성",
       "active": "활성",
       "on_hold": "보류 중",
-      "completed": "완료됨"
+      "completed": "완료됨",
+      "company_currency_unchangeable": "회사 통화는 변경할 수 없습니다"
     },
     "notes": "Notes"
   },
   "login": {
     "email": "이메일 입력하기",
     "password": "암호 입력하기",
-    "invalid": "이러한 신임 정보는 레코드와 일치하지 않습니다."
+    "invalid": "이러한 신임 정보는 레코드와 일치하지 않습니다.",
+    "invalid_biometry": "자격 증명을 직접 입력해 주세요."
   },
   "logout": {
     "confirmation": "로그아웃하시겠습니까?",
@@ -644,6 +663,9 @@
       "button_title": "세금 유형 추가"
     }
   },
+  "taxation": {
+    "type": "세금 유형"
+  },
   "touch_face_id": {
     "touch_id": "터치 ID",
     "face_id": "얼굴 ID",
@@ -663,7 +685,9 @@
     "permission": "죄송합니다. 이 작업을 수행하려면 카메라 롤 권한이 필요합니다.",
     "camera": "카메라",
     "gallery": "갤러리",
-    "document": "문서"
+    "document": "문서",
+    "too_large": "{{name}}: 이 파일은 업로드하기에 너무 큽니다(이 호스팅 요금제에서는 최대 48KB). 더 작은 파일을 선택하세요.",
+    "image_too_large": "{{name}}: 압축 후에도 이미지가 업로드하기에 너무 큽니다. 더 작은 이미지를 선택하세요."
   },
   "send_mail": {
     "from": "시작",
@@ -730,7 +754,8 @@
   },
   "company": {
     "switch_company": "스위치 회사",
-    "add_new_company": "새 회사 추가"
+    "add_new_company": "새 회사 추가",
+    "currency_set_alert": "회사 통화는 나중에 변경할 수 없습니다."
   },
   "roles": {
     "add_new_role": "새 역할 추가하기",
@@ -803,6 +828,7 @@
     "tax_updated": "세금 유형이 갱신되었습니다.",
     "tax_deleted": "세금 유형이 삭제되었습니다.",
     "tax_already_in_use": "세금은 이미 사용 중입니다.",
+    "taxation_updated": "세금이 업데이트되었습니다",
     "setting_updated": "업데이트 성공",
     "invoice_setting_updated": "송장 설정이 정상적으로 업데이트됨",
     "estimate_setting_updated": "예상 설정이 업데이트되었습니다.",
@@ -848,6 +874,36 @@
     "recurring_invoice_updated": "재귀 송장이 갱신되었습니다.",
     "recurring_invoice_deleted": "재귀 송장이 삭제되었습니다.",
     "password_reset_link": "비밀번호 재설정 링크가 전송되었습니다.",
-    "company_created": "성공적으로 작성된 회사"
+    "company_created": "성공적으로 작성된 회사",
+    "invalid_due_amount_message": "청구서 총액은 이 청구서의 총 결제 금액보다 작을 수 없습니다. 계속하려면 청구서를 업데이트하거나 연결된 결제를 삭제하세요.",
+    "address_incomplete": "올바른 주소를 입력하세요.",
+    "invalid_state": "올바른 시/도를 입력하세요.",
+    "invalid_city": "올바른 도시를 입력하세요.",
+    "invalid_postal_code": "올바른 우편번호를 입력하세요."
+  },
+  "modal": {
+    "shipping": "배송 주소 입력",
+    "billing": "청구 주소 입력",
+    "company_address": "회사 주소 입력",
+    "sales_tax_heading": "판매세를 가져오려면 아래 정보가 필요합니다."
+  },
+  "tucbook": {
+    "contacts": "연락처",
+    "contacts_help": "이 고객의 이메일(청구서, 견적서, 결제)을 받아야 하는 사람을 추가하세요. 위의 이메일이 계속 기본 주소로 유지됩니다.",
+    "contact_person_name": "이름",
+    "contact_position": "직책",
+    "contact_primary": "기본",
+    "contact_receives_emails": "이메일 수신",
+    "add_contact": "연락처 추가",
+    "duplicate_email": "이 이메일은 다른 연락처에서 이미 사용 중입니다",
+    "max_contacts": "연락처는 최대 25개까지 추가할 수 있습니다",
+    "document_type": "문서 유형",
+    "document_type_invoice": "청구서",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply - 번호는 BOS-로 시작하며 세금이 부과되지 않습니다",
+    "bill_to": "청구 대상",
+    "ship_to": "배송 대상",
+    "recipients_help": "여러 이메일 주소는 쉼표로 구분하세요. 아래 연락처를 탭하여 추가하거나 제거하세요.",
+    "cc": "참조(Cc)"
   }
 }

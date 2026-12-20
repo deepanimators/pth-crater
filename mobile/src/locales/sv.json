@@ -37,6 +37,7 @@
       "account": "Kontoinställningar",
       "preferences": "Inställningar"
     },
+    "taxation": "Beskattning",
     "taxes": "Momstyper",
     "add_tax": "Lägg till skatt",
     "edit_tax": "Redigera moms",
@@ -94,6 +95,7 @@
     "tabs": {
       "due": "Slutdatum",
       "draft": "Utkast",
+      "sent": "Skickade",
       "all": "ALLA"
     },
     "invoice_date": "Inröstningsdatum",
@@ -128,6 +130,10 @@
       "draft": {
         "title": "Du har inga utkastsfakturor",
         "description": "Det här avsnittet innehåller listan över utkastsfakturor."
+      },
+      "sent": {
+        "title": "Du har inga skickade fakturor",
+        "description": "Det här avsnittet innehåller listan över skickade fakturor."
       },
       "all": {
         "title": "Du har inte skapat några fakturor"
@@ -253,7 +259,11 @@
       }
     },
     "title": "Välj en kund",
-    "placeholder": "Välj kund"
+    "placeholder": "Välj kund",
+    "portal_access": "Portalåtkomst",
+    "portal_access_description": "Vill du låta den här kunden logga in på kundportalen?",
+    "password": "Lösenord",
+    "confirm_password": "Bekräfta lösenord"
   },
   "payments": {
     "date": "Betalningsdatum",
@@ -269,6 +279,7 @@
     "amount": "Belopp",
     "invoice": "Röströst",
     "invoice_placeholder": "Välj faktura",
+    "invoice_description": "Förfallet belopp: {{due_amount}}",
     "send_receipt": "Mottagningsmottagare",
     "alertAmount": "Angiven betalning är mer än förfallna belopp för den här fakturan.",
     "alert_description": "Du kommer inte att kunna återställa den här betalningen",
@@ -395,6 +406,7 @@
     "company_information": "Företagsinfo",
     "preference": "Inställningar",
     "notification": "Underrättelser",
+    "taxation": "Beskattning",
     "taxes": "Momstyper",
     "expense_category": "Utgiftskategorier",
     "payment_modes": "Betalningslägen",
@@ -408,7 +420,12 @@
       "street_1": "Street1",
       "street_2": "Street2",
       "zip_code": "Postnummer",
-      "logo": "Företagslogotyp"
+      "logo": "Företagslogotyp",
+      "logo_note": "Sparas som JPEG på vit bakgrund (max ca 35 kB) så att den skrivs ut i PDF-filer.",
+      "payment_details": "Betalningsuppgifter (bank / offlinebetalning)",
+      "payment_details_hint": "Skrivs ut i faktura-PDF:er under \"Offline Payment\" (banknamn, kontonummer, IFSC osv.).",
+      "gst_numbers": "GST-nummer",
+      "gst_numbers_hint": "Ett GST-nummer per rad. De blir rullgardinsmenyn ”GST No” på fakturor."
     },
     "account": {
       "name": "NamnName",
@@ -443,14 +460,16 @@
       "create_status": "Skapa status",
       "active": "Aktiv",
       "on_hold": "Spärrade",
-      "completed": "Slutförd"
+      "completed": "Slutförd",
+      "company_currency_unchangeable": "Företagets valuta kan inte ändras"
     },
     "notes": "Anmärkningar"
   },
   "login": {
     "email": "Fyll i din mejl",
     "password": "Ange ditt lösenord",
-    "invalid": "De här kreditiven stämmer inte med våra register."
+    "invalid": "De här kreditiven stämmer inte med våra register.",
+    "invalid_biometry": "Ange dina inloggningsuppgifter manuellt."
   },
   "logout": {
     "confirmation": "Är du säker på att du vill logga ut?",
@@ -644,6 +663,9 @@
       "button_title": "Lägg till momstyp"
     }
   },
+  "taxation": {
+    "type": "Beskattningstyp"
+  },
   "touch_face_id": {
     "touch_id": "Touch-ID",
     "face_id": "Face-ID",
@@ -663,7 +685,9 @@
     "permission": "Ledsen, vi behöver kamerabehörighet för att få det här att fungera!",
     "camera": "Kamera",
     "gallery": "Galleri",
-    "document": "Dokument"
+    "document": "Dokument",
+    "too_large": "{{name}}: filen är för stor för att laddas upp (max 48 kB med den här webbhotellsplanen). Välj en mindre fil.",
+    "image_too_large": "{{name}}: bilden är för stor för att laddas upp, även efter komprimering. Välj en mindre bild."
   },
   "send_mail": {
     "from": "Från",
@@ -730,7 +754,8 @@
   },
   "company": {
     "switch_company": "BYT BOLAG",
-    "add_new_company": "Lägg till nytt företag"
+    "add_new_company": "Lägg till nytt företag",
+    "currency_set_alert": "Företagets valuta kan inte ändras senare."
   },
   "roles": {
     "add_new_role": "Lägg till ny roll",
@@ -803,6 +828,7 @@
     "tax_updated": "Skattetypen uppdaterades",
     "tax_deleted": "Skattetypen togs bort",
     "tax_already_in_use": "Skatt är redan i bruk",
+    "taxation_updated": "Beskattning uppdaterades",
     "setting_updated": "Inställningen uppdaterades",
     "invoice_setting_updated": "Faktureringen har uppdaterats",
     "estimate_setting_updated": "Uppskattning har uppdaterats",
@@ -848,6 +874,36 @@
     "recurring_invoice_updated": "Återkommande faktura uppdaterades",
     "recurring_invoice_deleted": "Återkommande faktura togs bort",
     "password_reset_link": "Lösenordsåterställningslänken har skickats.",
-    "company_created": "Företaget har skapats"
+    "company_created": "Företaget har skapats",
+    "invalid_due_amount_message": "Fakturans totalbelopp kan inte vara lägre än det totala betalda beloppet för fakturan. Uppdatera fakturan eller ta bort de kopplade betalningarna för att fortsätta.",
+    "address_incomplete": "Ange en giltig adress.",
+    "invalid_state": "Ange en giltig delstat/region.",
+    "invalid_city": "Ange en giltig stad.",
+    "invalid_postal_code": "Ange ett giltigt postnummer."
+  },
+  "modal": {
+    "shipping": "Ange leveransadress",
+    "billing": "Ange faktureringsadress",
+    "company_address": "Ange företagets adress",
+    "sales_tax_heading": "Informationen nedan krävs för att hämta försäljningsskatt."
+  },
+  "tucbook": {
+    "contacts": "Kontakter",
+    "contacts_help": "Lägg till personer som ska få e-post (fakturor, offerter, betalningar) för den här kunden. E-postadressen ovan förblir huvudadress.",
+    "contact_person_name": "Namn",
+    "contact_position": "Befattning",
+    "contact_primary": "Primär",
+    "contact_receives_emails": "Får e-post",
+    "add_contact": "Lägg till kontakt",
+    "duplicate_email": "Den här e-postadressen används redan av en annan kontakt",
+    "max_contacts": "Du kan lägga till upp till 25 kontakter",
+    "document_type": "Dokumenttyp",
+    "document_type_invoice": "Faktura",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply – numren börjar med BOS- och ingen skatt debiteras",
+    "bill_to": "Faktureras till",
+    "ship_to": "Levereras till",
+    "recipients_help": "Separera flera e-postadresser med kommatecken. Tryck på en kontakt nedan för att lägga till eller ta bort den.",
+    "cc": "Cc"
   }
 }

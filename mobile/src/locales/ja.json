@@ -37,6 +37,7 @@
       "account": "アカウント設定",
       "preferences": "設定"
     },
+    "taxation": "税務",
     "taxes": "税タイプ",
     "add_tax": "税金の追加",
     "edit_tax": "税金の編集",
@@ -94,6 +95,7 @@
     "tabs": {
       "due": "デュー",
       "draft": "ドラフト",
+      "sent": "送信済み",
       "all": "オール"
     },
     "invoice_date": "請求書日付",
@@ -128,6 +130,10 @@
       "draft": {
         "title": "ドラフト請求書がありません",
         "description": "このセクションには、ドラフト請求書のリストが含まれます。"
+      },
+      "sent": {
+        "title": "送信済みの請求書はありません",
+        "description": "このセクションには送信済みの請求書の一覧が表示されます。"
       },
       "all": {
         "title": "請求書を作成していません"
@@ -253,7 +259,11 @@
       }
     },
     "title": "顧客の選択",
-    "placeholder": "顧客の選択"
+    "placeholder": "顧客の選択",
+    "portal_access": "ポータルアクセス",
+    "portal_access_description": "この顧客がカスタマーポータルにログインできるようにしますか？",
+    "password": "パスワード",
+    "confirm_password": "パスワードの確認"
   },
   "payments": {
     "date": "支払日",
@@ -269,6 +279,7 @@
     "amount": "金額",
     "invoice": "インボイス",
     "invoice_placeholder": "請求書の",
+    "invoice_description": "未払い金額：{{due_amount}}",
     "send_receipt": "支払い受領の送信",
     "alertAmount": "入力された支払は、この請求書の予定額を超えています。",
     "alert_description": "この支払いを回復することはできません。",
@@ -395,6 +406,7 @@
     "company_information": "会社情報",
     "preference": "設定",
     "notification": "届出",
+    "taxation": "税務",
     "taxes": "税タイプ",
     "expense_category": "経費のカテゴリー",
     "payment_modes": "支払モード",
@@ -408,7 +420,12 @@
       "street_1": "番地 1",
       "street_2": "番地 2",
       "zip_code": "郵便番号",
-      "logo": "会社ロゴ"
+      "logo": "会社ロゴ",
+      "logo_note": "PDF に印刷できるよう、白い背景の JPEG（最大約 35 KB）として保存されます。",
+      "payment_details": "支払い詳細（銀行／オフライン支払い）",
+      "payment_details_hint": "請求書 PDF の「Offline Payment」の下に印刷されます（銀行名、口座番号、IFSC など）。",
+      "gst_numbers": "GST 番号",
+      "gst_numbers_hint": "1 行に 1 つの GST 番号を入力します。請求書の「GST No」ドロップダウンになります。"
     },
     "account": {
       "name": "名称",
@@ -443,14 +460,16 @@
       "create_status": "状況の作成",
       "active": "アクティブ",
       "on_hold": "保留中",
-      "completed": "竣工"
+      "completed": "竣工",
+      "company_currency_unchangeable": "会社の通貨は変更できません"
     },
     "notes": "備考"
   },
   "login": {
     "email": "E メールの入力",
     "password": "パスワードの入力",
-    "invalid": "これらの資格情報は、弊社のレコードと一致"
+    "invalid": "これらの資格情報は、弊社のレコードと一致",
+    "invalid_biometry": "認証情報を手動で入力してください。"
   },
   "logout": {
     "confirmation": "ログアウトしますか ?",
@@ -644,6 +663,9 @@
       "button_title": "税金タイプの追加"
     }
   },
+  "taxation": {
+    "type": "税の種類"
+  },
   "touch_face_id": {
     "touch_id": "タッチ ID",
     "face_id": "フェース ID",
@@ -663,7 +685,9 @@
     "permission": "この作業を行うには、カメラ・ロールのアクセス権が必要です。",
     "camera": "カメラ",
     "gallery": "ギャラリー",
-    "document": "文書"
+    "document": "文書",
+    "too_large": "{{name}}：このファイルはサイズが大きすぎてアップロードできません（このホスティングプランでは最大 48 KB）。より小さいファイルを選択してください。",
+    "image_too_large": "{{name}}：圧縮後でも画像が大きすぎてアップロードできません。より小さい画像を選択してください。"
   },
   "send_mail": {
     "from": "差出人",
@@ -730,7 +754,8 @@
   },
   "company": {
     "switch_company": "スイッチ会社",
-    "add_new_company": "新規企業の追加"
+    "add_new_company": "新規企業の追加",
+    "currency_set_alert": "会社の通貨は後から変更できません。"
   },
   "roles": {
     "add_new_role": "新規役割の追加",
@@ -803,6 +828,7 @@
     "tax_updated": "税金タイプの更新が正常に",
     "tax_deleted": "税金タイプの削除が正常に",
     "tax_already_in_use": "税金は既に使用中です",
+    "taxation_updated": "税務が正常に更新されました",
     "setting_updated": "更新が正常に更新",
     "invoice_setting_updated": "請求書設定が正常に更新",
     "estimate_setting_updated": "見積設定が正常に更新され",
@@ -848,6 +874,36 @@
     "recurring_invoice_updated": "繰り返し請求書が正常に更新されました",
     "recurring_invoice_deleted": "繰り返し請求が正常に削除されました",
     "password_reset_link": "パスワードのリセット・リンクが正常に送信されました。",
-    "company_created": "会社が正常に作成"
+    "company_created": "会社が正常に作成",
+    "invalid_due_amount_message": "請求書の合計金額は、この請求書の支払済み合計金額を下回ることはできません。続行するには、請求書を更新するか、関連する支払いを削除してください。",
+    "address_incomplete": "正しい住所を入力してください。",
+    "invalid_state": "正しい都道府県／州を入力してください。",
+    "invalid_city": "正しい市区町村を入力してください。",
+    "invalid_postal_code": "正しい郵便番号を入力してください。"
+  },
+  "modal": {
+    "shipping": "配送先住所を入力",
+    "billing": "請求先住所を入力",
+    "company_address": "会社の住所を入力",
+    "sales_tax_heading": "売上税を取得するには、以下の情報が必要です。"
+  },
+  "tucbook": {
+    "contacts": "連絡先",
+    "contacts_help": "この顧客に関するメール（請求書、見積書、支払い）を受け取る担当者を追加してください。上記のメールアドレスが引き続きメインのアドレスになります。",
+    "contact_person_name": "名前",
+    "contact_position": "役職",
+    "contact_primary": "主担当",
+    "contact_receives_emails": "メールを受信する",
+    "add_contact": "連絡先を追加",
+    "duplicate_email": "このメールアドレスは別の連絡先で既に使用されています",
+    "max_contacts": "連絡先は最大 25 件まで追加できます",
+    "document_type": "ドキュメントタイプ",
+    "document_type_invoice": "請求書",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply - 番号は BOS- で始まり、税金は課されません",
+    "bill_to": "請求先",
+    "ship_to": "配送先",
+    "recipients_help": "複数のメールアドレスはカンマで区切ります。下の連絡先をタップして追加または削除できます。",
+    "cc": "Cc"
   }
 }

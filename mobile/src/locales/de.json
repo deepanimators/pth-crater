@@ -37,6 +37,7 @@
       "account": "Kontoeinstellungen",
       "preferences": "Vorgaben"
     },
+    "taxation": "Besteuerung",
     "taxes": "Steuertypen",
     "add_tax": "Steuer hinzufügen",
     "edit_tax": "Steuer bearbeiten",
@@ -94,6 +95,7 @@
     "tabs": {
       "due": "Fällig",
       "draft": "Entwurf",
+      "sent": "Gesendet",
       "all": "ALL"
     },
     "invoice_date": "Rechnungsdatum",
@@ -128,6 +130,10 @@
       "draft": {
         "title": "Sie haben keine Entwurfsrechnungen",
         "description": "Dieser Abschnitt enthält die Liste der Entwürfe von Rechnungen."
+      },
+      "sent": {
+        "title": "Sie haben keine gesendeten Rechnungen",
+        "description": "Dieser Bereich enthält die Liste der gesendeten Rechnungen."
       },
       "all": {
         "title": "Sie haben keine Rechnungen erstellt"
@@ -253,7 +259,11 @@
       }
     },
     "title": "Kunden auswählen",
-    "placeholder": "Kunden auswählen"
+    "placeholder": "Kunden auswählen",
+    "portal_access": "Portalzugang",
+    "portal_access_description": "Möchten Sie diesem Kunden den Login im Kundenportal erlauben?",
+    "password": "Passwort",
+    "confirm_password": "Passwort bestätigen"
   },
   "payments": {
     "date": "Zahlungsdatum",
@@ -269,6 +279,7 @@
     "amount": "Betrag",
     "invoice": "Rechnung",
     "invoice_placeholder": "Rechnung auswählen",
+    "invoice_description": "Fälliger Betrag: {{due_amount}}",
     "send_receipt": "Zahlungseingang senden",
     "alertAmount": "Die eingegebene Zahlung ist mehr als der fällige Betrag dieser Rechnung.",
     "alert_description": "Sie werden diese Zahlung nicht wiederherstellen können.",
@@ -395,6 +406,7 @@
     "company_information": "Unternehmensinformationen",
     "preference": "Vorgaben",
     "notification": "Benachrichtigungen",
+    "taxation": "Besteuerung",
     "taxes": "Steuertypen",
     "expense_category": "Aufwand-Kategorien",
     "payment_modes": "Zahlungsmodi",
@@ -408,7 +420,12 @@
       "street_1": "Street1",
       "street_2": "Street2",
       "zip_code": "Postleitzahl",
-      "logo": "Firmenlogo"
+      "logo": "Firmenlogo",
+      "logo_note": "Wird als JPEG auf weißem Hintergrund gespeichert (max. ca. 35 KB), damit es in PDFs gedruckt wird.",
+      "payment_details": "Zahlungsdetails (Bank / Offline-Zahlung)",
+      "payment_details_hint": "Wird in Rechnungs-PDFs unter \"Offline Payment\" gedruckt (Bankname, Kontonummer, IFSC usw.).",
+      "gst_numbers": "GST-Nummern",
+      "gst_numbers_hint": "Eine GST-Nummer pro Zeile. Sie bilden die Dropdown-Liste „GST No“ in Rechnungen."
     },
     "account": {
       "name": "Name",
@@ -443,14 +460,16 @@
       "create_status": "Status erstellen",
       "active": "Aktiv",
       "on_hold": "Auf Zurückstellung",
-      "completed": "Abgeschlossen"
+      "completed": "Abgeschlossen",
+      "company_currency_unchangeable": "Die Währung des Unternehmens kann nicht geändert werden"
     },
     "notes": "Anmerkungen"
   },
   "login": {
     "email": "Geben Sie Ihre E-Mail ein",
     "password": "Geben Sie Ihr Kennwort ein",
-    "invalid": "Diese Berechtigungsnachweise stimmen nicht mit unseren Datensätzen überein."
+    "invalid": "Diese Berechtigungsnachweise stimmen nicht mit unseren Datensätzen überein.",
+    "invalid_biometry": "Bitte geben Sie Ihre Zugangsdaten manuell ein."
   },
   "logout": {
     "confirmation": "Sind Sie sicher, dass Sie sich abmelden möchten?",
@@ -644,6 +663,9 @@
       "button_title": "Steuertyp hinzufügen"
     }
   },
+  "taxation": {
+    "type": "Besteuerungsart"
+  },
   "touch_face_id": {
     "touch_id": "Touch-ID",
     "face_id": "Gesicht-ID",
@@ -663,7 +685,9 @@
     "permission": "Es tut mir leid, wir brauchen die Berechtigungen der Kamera, um diese Arbeit zu machen!",
     "camera": "Kamera",
     "gallery": "Galerie",
-    "document": "Dokument"
+    "document": "Dokument",
+    "too_large": "{{name}}: Diese Datei ist zu groß zum Hochladen (max. 48 KB bei diesem Hosting-Tarif). Bitte wählen Sie eine kleinere Datei.",
+    "image_too_large": "{{name}}: Das Bild ist auch nach der Komprimierung zu groß zum Hochladen. Bitte wählen Sie ein kleineres Bild."
   },
   "send_mail": {
     "from": "Von",
@@ -730,7 +754,8 @@
   },
   "company": {
     "switch_company": "SWITCH COMPANY",
-    "add_new_company": "Neue Firma hinzufügen"
+    "add_new_company": "Neue Firma hinzufügen",
+    "currency_set_alert": "Die Währung des Unternehmens kann später nicht mehr geändert werden."
   },
   "roles": {
     "add_new_role": "Neue Rolle hinzufügen",
@@ -803,6 +828,7 @@
     "tax_updated": "Steuerart erfolgreich aktualisiert",
     "tax_deleted": "Steuertyp erfolgreich gelöscht",
     "tax_already_in_use": "Steuer ist bereits im Einsatz",
+    "taxation_updated": "Besteuerung erfolgreich aktualisiert",
     "setting_updated": "Einstellung erfolgreich aktualisiert",
     "invoice_setting_updated": "Rechnungseinstellung erfolgreich aktualisiert",
     "estimate_setting_updated": "Abschätzungseinstellung erfolgreich aktualisiert",
@@ -848,6 +874,36 @@
     "recurring_invoice_updated": "Wiederkehrende Rechnung erfolgreich aktualisiert",
     "recurring_invoice_deleted": "Wiederkehrende Rechnung erfolgreich gelöscht",
     "password_reset_link": "Der Link zum Zurücksetzen des Kennworts wurde erfolgreich gesendet.",
-    "company_created": "Firma erfolgreich erstellt"
+    "company_created": "Firma erfolgreich erstellt",
+    "invalid_due_amount_message": "Der Gesamtbetrag der Rechnung darf nicht kleiner sein als der gezahlte Gesamtbetrag dieser Rechnung. Bitte aktualisieren Sie die Rechnung oder löschen Sie die zugehörigen Zahlungen, um fortzufahren.",
+    "address_incomplete": "Bitte geben Sie eine gültige Adresse ein.",
+    "invalid_state": "Bitte geben Sie ein gültiges Bundesland ein.",
+    "invalid_city": "Bitte geben Sie eine gültige Stadt ein.",
+    "invalid_postal_code": "Bitte geben Sie eine gültige Postleitzahl ein."
+  },
+  "modal": {
+    "shipping": "Lieferadresse eingeben",
+    "billing": "Rechnungsadresse eingeben",
+    "company_address": "Firmenadresse eingeben",
+    "sales_tax_heading": "Die folgenden Angaben sind erforderlich, um die Umsatzsteuer abzurufen."
+  },
+  "tucbook": {
+    "contacts": "Kontakte",
+    "contacts_help": "Fügen Sie Personen hinzu, die für diesen Kunden E-Mails (Rechnungen, Angebote, Zahlungen) erhalten sollen. Die obige E-Mail-Adresse bleibt die Hauptadresse.",
+    "contact_person_name": "Name",
+    "contact_position": "Position",
+    "contact_primary": "Primär",
+    "contact_receives_emails": "Erhält E-Mails",
+    "add_contact": "Kontakt hinzufügen",
+    "duplicate_email": "Diese E-Mail-Adresse wird bereits von einem anderen Kontakt verwendet",
+    "max_contacts": "Sie können bis zu 25 Kontakte hinzufügen",
+    "document_type": "Dokumenttyp",
+    "document_type_invoice": "Rechnung",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply – Nummern beginnen mit BOS- und es wird keine Steuer berechnet",
+    "bill_to": "Rechnung an",
+    "ship_to": "Lieferung an",
+    "recipients_help": "Trennen Sie mehrere E-Mail-Adressen mit Kommas. Tippen Sie unten auf einen Kontakt, um ihn hinzuzufügen oder zu entfernen.",
+    "cc": "Cc"
   }
 }

@@ -1,13 +1,26 @@
 {
   "header": {
     "invoices": "Faktúry",
+    "add_invoice": "Pridať faktúru",
+    "edit_invoice": "Upraviť faktúru",
+    "recurring_invoices": "Opakované faktúry",
+    "recurring_invoice": "Opakovaná faktúra",
+    "add_recurring_invoice": "Pridať opakovanú faktúru",
+    "edit_recurring_invoice": "Upraviť opakovanú faktúru",
+    "view_recurring_invoice": "Zobraziť opakovanú faktúru",
     "addInvoice": "Nová faktúra",
     "editInvoice": "Úprava faktúry",
     "estimates": "Cenový odhad",
+    "add_estimate": "Pridať ponuku",
+    "edit_estimate": "Upraviť ponuku",
     "addEstimate": "Nový cenový odhad",
     "editEstimate": "Upraviť cenový odhad",
     "template": "Výber vzhľadu",
     "customers": "Zákazníci",
+    "add_customer": "Pridať zákazníka",
+    "edit_customer": "Upraviť zákazníka",
+    "billing_address": "Fakturačná adresa",
+    "shipping_address": "Doručovacia adresa",
     "addCustomer": "Pridať zákazníka",
     "editCustomer": "Upraviť zákazníka",
     "selectCurrency": "Výber meny",
@@ -17,12 +30,21 @@
     "state": "Výber štátu",
     "city": "Výber mesta",
     "payments": "Platby",
+    "add_payment": "Pridať platbu",
+    "edit_payment": "Upraviť platbu",
     "addPayment": "Pridať platbu",
     "editPayment": "Upraviť platbu",
     "expenses": "Výdaje",
+    "add_expense": "Pridať výdavok",
+    "edit_expense": "Upraviť výdavok",
     "addExpense": "Pridať výdaj",
     "editExpense": "Upraviť výdaj",
     "more": "Viac",
+    "expense_category": "Kategórie výdavkov",
+    "add_category": "Pridať kategóriu",
+    "edit_category": "Upraviť kategóriu",
+    "add_note": "Pridať poznámku",
+    "edit_note": "Upraviť poznámku",
     "expenseCategory": "Kategórie výdajov",
     "addCategory": "Pridať kategóriu",
     "editCategory": "Upraviť kategóriu",
@@ -37,14 +59,25 @@
       "LanguageAndCurrency": "Jazyk a Mena",
       "endpoint": "API Endpoint"
     },
+    "taxation": "Dane",
     "taxes": "Typy daní",
+    "add_tax": "Pridať daň",
+    "edit_tax": "Upraviť daň",
+    "add_item": "Pridať položku",
+    "edit_item": "Upraviť položku",
     "addTaxes": "Pridať daň",
     "editTaxes": "Upraviť daň",
     "addItem": "Pridať položku",
     "editItem": "Upraviť položku",
     "items": "Položky",
+    "item_units": "Jednotky položiek",
+    "payment_modes": "Spôsoby platby",
     "units": "Jednotky",
     "reports": "Reporty",
+    "sales_report": "Prehľad tržieb",
+    "profit_and_lossReport": "Prehľad ziskov a strát",
+    "expenses_report": "Prehľad výdavkov",
+    "taxes_report": "Prehľad daní",
     "salesReport": "Report predajov",
     "profitAndLossReport": "Zisky a Straty",
     "expensesReport": "Výdaje",
@@ -52,6 +85,12 @@
     "customize": "Prispôsobenie",
     "filter": "Filter",
     "back": "Naspäť",
+    "send_mail_invoice": "Odoslať faktúru",
+    "send_mail_estimate": "Odoslať ponuku",
+    "send_mail_payment": "Odoslať platbu",
+    "custom_fields": "Vlastné polia",
+    "add_custom_field": "Pridať vlastné pole",
+    "edit_custom_field": "Upraviť vlastné pole",
     "addresses": "Adresy",
     "currencies": "Meny",
     "addCurrency": "Pridať menu",
@@ -66,6 +105,28 @@
     "addCustomField": "Pridať vlastné pole",
     "editCustomField": "Upraviť vlastné pole",
     "notes": "Poznámky",
+    "view_customer": "Zobraziť zákazníka",
+    "view_payment": "Zobraziť platbu",
+    "view_expense": "Zobraziť výdavok",
+    "view_invoice": "Zobraziť faktúru",
+    "view_estimate": "Zobraziť ponuku",
+    "view_item": "Zobraziť položku",
+    "view_tax": "Zobraziť daň",
+    "view_custom_field": "Zobraziť vlastné pole",
+    "view_note": "Zobraziť poznámku",
+    "view_category": "Zobraziť kategóriu",
+    "view_unit": "Zobraziť jednotku položky",
+    "view_payment_mode": "Zobraziť spôsob platby",
+    "add_company": "Pridať spoločnosť",
+    "roles": "Roly a oprávnenia",
+    "add_role": "Pridať rolu",
+    "edit_role": "Upraviť rolu",
+    "view_role": "Zobraziť rolu",
+    "users": "Používatelia",
+    "add_user": "Pridať používateľa",
+    "edit_user": "Upraviť používateľa",
+    "view_user": "Zobraziť používateľa",
+    "companies": "Spoločnosti",
     "viewCustomer": "Zobraziť zákazníka",
     "viewPayment": "Zobraziť platbu",
     "viewExpense": "Zobraziť náklady",
@@ -79,6 +140,13 @@
     "viewUnit": "Zobraziť jednotku položky",
     "viewPaymentMode": "Zobraziť režim platby"
   },
+  "tab_navigation": {
+    "invoices": "Faktúry",
+    "customers": "Zákazníci",
+    "payments": "Platby",
+    "expenses": "Výdavky",
+    "more": "Viac"
+  },
   "tabNavigation": {
     "invoices": "Faktúry",
     "customers": "Zákazníci",
@@ -89,18 +157,27 @@
   "invoices": {
     "title": "Faktúry",
     "tabs": {
+      "draft": "Koncepty",
+      "sent": "Odoslané",
+      "all": "Všetky",
       "DUE": "Termín",
       "DRAFT": "Koncept",
       "ALL": "Všetko"
     },
+    "invoice_date": "Dátum faktúry",
+    "due_date": "Dátum splatnosti",
     "invoiceDate": "Dátum Vystavenia",
     "dueDate": "Dátum splatnosti",
     "discount": "Zľava",
+    "invoice_number": "Číslo faktúry",
+    "reference_number": "Referenčné číslo",
     "invoiceNumber": "Číslo faktúry",
     "referenceNumber": "Referenčné číslo",
     "template": "Vzhľad",
+    "template_placeholder": "Vyberte alebo pridajte novú šablónu",
     "templatePlaceholder": "Vybrať alebo vytvoriť nový vzhľad",
     "customer": "Zákazník",
+    "customer_placeholder": "Vyberte alebo pridajte nového zákazníka",
     "customerPlaceholder": "Vybrať alebo vytvoriť nového zákazníka",
     "items": "Položky",
     "unit": "Jednotky",
@@ -110,8 +187,12 @@
     "termsCondition": "Podmienky",
     "taxPlaceholder": "+ Pridať daň",
     "subtotal": "Medzisúčet",
+    "total_amount": "CELKOVÁ SUMA",
     "totalAmount": "Súčet",
     "status": "Stav",
+    "status_placeholder": "Vyberte stav",
+    "from_date": "Od dátumu",
+    "to_date": "Do dátumu",
     "statusPlaceholder": "Vyberte stav",
     "paidStatus": "Stav platby",
     "paidStatusPlaceholder": "Vyberte stav platby",
@@ -138,6 +219,9 @@
     "endsOn": "Koniec",
     "neverExpire": "Neobmedzená platnosť",
     "alert": {
+      "less_amount": "Celková suma nemôže byť menšia ako 0",
+      "remove_description": "Túto faktúru nebude možné obnoviť",
+      "draft_title": "Uložiť zmeny?",
       "lessAmount": "Celková suma nesmie byt nižšia ako 0",
       "removeDescription": "Túto faktúru nebudete môcť obnoviť",
       "paymentAttachedTitle": "Akcia neúspešná",
@@ -146,6 +230,8 @@
       "alreadyInUseNumber": "Číslo faktúry sa už používa",
       "sendEmail": "Táto faktúra bude odoslaná zákazníkovi emailom",
       "clone": "Faktúra bude okopírovaná do novej",
+      "send_invoice": "Táto faktúra bude odoslaná zákazníkovi e-mailom",
+      "mark_as_sent": "Táto faktúra bude označená ako odoslaná",
       "sendInvoice": "Táto faktúra bude odoslaná zákazníkovi emailom",
       "markAsSent": "Označit faktúru ako odoslanú"
     },
@@ -158,38 +244,123 @@
         "title": "Niesú žiadne koncepty faktúr!",
         "description": "Táto sekcia bude obsahovať zoznam konceptov faktúr"
       },
+      "sent": {
+        "title": "Nemáte žiadne odoslané faktúry",
+        "description": "Táto sekcia bude obsahovať zoznam odoslaných faktúr."
+      },
       "all": {
         "title": "Ešte ste nevytvorili žiadnu faktúru!"
       },
       "title": "Zatiaľ žiadne faktúry!",
       "description": "Táto sekcia bude obsahovať zoznam faktúr",
+      "button_title": "Pridať novú faktúru",
       "buttonTitle": "Vytvoriť novú faktúru"
     },
     "actions": {
+      "send_invoice": "Odoslať faktúru",
+      "resend_invoice": "Odoslať faktúru znova",
       "downloadPdf": "Stiahnuť PDF",
       "sendInvoice": "Odoslať faktúru",
       "reSendInvoice": "Znova odoslať faktúru",
       "editInvoice": "Upraviť faktúru",
       "delete": "Zmazať",
+      "record_payment": "Zaznamenať platbu",
+      "mark_as_sent": "Označiť ako odoslané",
       "recordPayment": "Zaznamenať platbu",
       "markAsSent": "Označit ako odoslanú",
       "clone": "Okopírovať faktúru"
     }
   },
+  "recurring_invoices": {
+    "start_date": "Dátum začiatku",
+    "next_invoice_at": "Ďalšia faktúra",
+    "limit_by": "Obmedziť podľa",
+    "select_frequency": "Vyberte frekvenciu",
+    "display_frequency": "Frekvencia",
+    "basic_info": "ZÁKLADNÉ INFORMÁCIE",
+    "invoices": "FAKTÚRY",
+    "alert_description": "Túto opakovanú faktúru nebude možné obnoviť",
+    "from_start_at_date": "Od dátumu začiatku",
+    "to_start_at_date": "Do dátumu začiatku",
+    "auto_sent": {
+      "label": "Odoslať faktúru automaticky",
+      "description": "Povoľte, ak chcete faktúru po jej vytvorení automaticky odoslať zákazníkovi."
+    },
+    "status": {
+      "title": "Stav",
+      "placeholder": "Vyberte stav",
+      "empty": {
+        "title": "Nemáte žiadny stav",
+        "description": "Táto sekcia bude obsahovať zoznam stavov."
+      }
+    },
+    "tabs": {
+      "active": "Aktívne",
+      "on_hold": "Pozastavené",
+      "all": "Všetky"
+    },
+    "empty": {
+      "active": {
+        "title": "Nemáte žiadne aktívne opakované faktúry",
+        "description": "Táto sekcia bude obsahovať zoznam aktívnych opakovaných faktúr."
+      },
+      "on_hold": {
+        "title": "Nemáte žiadne pozastavené opakované faktúry",
+        "description": "Táto sekcia bude obsahovať zoznam pozastavených opakovaných faktúr."
+      },
+      "all": {
+        "title": "Nevytvorili ste žiadne opakované faktúry"
+      },
+      "title": "Zatiaľ žiadne opakované faktúry!",
+      "description": "Táto sekcia bude obsahovať zoznam opakovaných faktúr.",
+      "button_title": "Pridať novú opakovanú faktúru"
+    },
+    "limit_types": {
+      "none": "Žiadne",
+      "date": "Dátum ukončenia",
+      "count": "Počet"
+    },
+    "frequencies": {
+      "custom": "Vlastné",
+      "every_minute": "Každú minútu",
+      "every_30_minute": "Každých 30 minút",
+      "every_hour": "Každú hodinu",
+      "every_2_hour": "Každé 2 hodiny",
+      "twice_a_day": "Dvakrát denne",
+      "every_week": "Každý týždeň",
+      "every_15_days": "Každých 15 dní",
+      "first_day_of_month": "Prvý deň v mesiaci",
+      "every_6_month": "Každých 6 mesiacov",
+      "every_year": "Každý rok"
+    },
+    "dropdown": {
+      "edit": "Upraviť",
+      "delete": "Odstrániť"
+    }
+  },
   "customers": {
+    "display_name": "Zobrazovaný názov",
+    "contact_name": "Meno hlavného kontaktu",
     "displayName": "Zobrazované meno",
     "contactName": "Meno primárneho kontaktu",
     "email": "Email",
     "name": "Meno",
     "phone": "Telefón",
     "website": "Webové stránky",
+    "billing_address": "Fakturačná adresa",
+    "shipping_address": "Doručovacia adresa",
     "currency": "Mena",
     "billingAddress": "Fakturačná adresa",
     "shippingAddress": "Doručovacia Adresa",
     "customer": "Zákazník",
+    "filter_display_name": "Zobrazovaný názov",
+    "filter_contact_name": "Meno kontaktu",
+    "alert_description": "Tohto zákazníka nebude možné obnoviť",
+    "prefix": "Predpona",
     "company": "Firma",
     "enablePortal": "Povoliť portál",
     "password": "Heslo",
+    "confirm_password": "Potvrdiť heslo",
     "filterDisplayName": "Zobrazované meno",
     "filterContactName": "Kontaktné meno",
     "alertEmailAlreadyInUse": "Emailová adresa sa uz používa",
@@ -200,18 +371,24 @@
       "state": "Štát",
       "city": "Mesto",
       "address": "Adresa",
+      "street_1": "Ulica 1",
+      "street_2": "Ulica 2",
       "street1": "Ulica 1",
       "street2": "Ulica 2",
       "addressStreet1": "Ulica adresy 1",
       "addressStreet2": "Ulica adresy 2",
       "phone": "Telefón",
+      "zip_code": "PSČ",
+      "same_as": "Kopírovať z fakturačnej adresy",
       "zipcode": "PSČ",
       "sameAs": "Kopírovať podľa fakturačnej adresy"
     },
+    "remove_customer": "Odstrániť",
     "removeCustomer": "Zmazať",
     "empty": {
       "title": "Zatiaľ žiadny zákazníci!",
       "description": "Táto sekcia bude obsahovať zoznam zákazníkov",
+      "button_title": "Pridať nového zákazníka",
       "buttonTitle": "Pridať nového zákazníka",
       "country": {
         "title": "Nie je dostupná krajina"
@@ -224,7 +401,9 @@
       }
     },
     "title": "Vybrať zákazníka",
-    "placeholder": "Vybrať zákazníka"
+    "placeholder": "Vybrať zákazníka",
+    "portal_access": "Prístup do portálu",
+    "portal_access_description": "Chcete tomuto zákazníkovi povoliť prihlásenie do zákazníckeho portálu?"
   },
   "payments": {
     "date": "Dátum platby",
@@ -234,6 +413,10 @@
     "mode": "Spôsob platby",
     "modes": "Spôsoby platieb",
     "prefix": "Predpona",
+    "add_mode": "Pridať spôsob platby",
+    "edit_mode": "Upraviť spôsob platby",
+    "mode_hint": "Názov spôsobu",
+    "mode_placeholder": "Vyberte spôsob platby",
     "addMode": "Pridať spôsob platby",
     "editMode": "Upraviť spôsob platby",
     "modeHint": "Názov",
@@ -242,9 +425,15 @@
     "notes": "Poznámky",
     "notesPlaceholder": "Dodatočné poznámky",
     "invoice": "Faktúra",
+    "invoice_placeholder": "Vyberte faktúru",
+    "invoice_description": "Splatná suma: {{due_amount}}",
+    "send_receipt": "Odoslať potvrdenie o platbe",
     "invoicePlaceholder": "Vybrať faktúru",
     "sendReceipt": "Odoslať potvrdenie o platbe",
     "alertAmount": "Zadaná platba je vyššia ako suma na faktúre",
+    "alert_description": "Túto platbu nebude možné obnoviť",
+    "alert_mode": "Tento spôsob platby nebude možné obnoviť",
+    "remove_payment": "Odstrániť",
     "alertDescription": "Nebude možné obnoviť túto platbu",
     "alertMode": "Nebude možné obnoviť spôsob platby",
     "alreadyInUseMode": "Tento spôsob platby sa uz používa",
@@ -255,10 +444,24 @@
       "title": "Zatiaľ žiadne platby!",
       "modeTitle": "Zatiaľ žiadne spôsoby platieb!",
       "description": "Táto sekcia bude obsahovať zoznam platieb",
+      "button_title": "Pridať novú platbu",
       "buttonTitle": "Pridať novú platbu"
     },
     "alert": {
+      "send_payment": "Potvrdenie o platbe bude odoslané e-mailom na zadanú adresu",
       "sendPayment": "Toto potvrdenie o platbe bude zaslané e-mailom na uvedenú adresu"
+    }
+  },
+  "payment_modes": {
+    "empty": {
+      "title": "Zatiaľ žiadne spôsoby platby!",
+      "description": "Táto sekcia bude obsahovať zoznam spôsobov platby."
+    }
+  },
+  "item_units": {
+    "empty": {
+      "title": "Zatiaľ žiadne jednotky položiek!",
+      "description": "Táto sekcia bude obsahovať zoznam jednotiek položiek."
     }
   },
   "paymentMode": {
@@ -271,12 +474,19 @@
   "expenses": {
     "receipt": "Doklad o zaplatení",
     "date": "Dátum výdaju",
+    "from_date": "Od dátumu",
+    "to_date": "Do dátumu",
     "fromDate": "Od dátumu",
     "toDate": "Do dátumu",
     "amount": "Čiastka",
     "category": "Kategória",
+    "category_placeholder": "Vyberte kategóriu",
     "categoryPlaceholder": "Vybrať kategóriu",
     "notes": "Poznámky",
+    "notes_placeholder": "Ďalšie poznámky",
+    "view_receipt": "Zobraziť doklad",
+    "alert_description": "Tento výdavok nebude možné obnoviť",
+    "remove_expense": "Odstrániť",
     "notesPlaceholder": "Dodatočné poznámky",
     "viewReceipt": "Zobraziť doklad",
     "alertDescription": "Nebude možné obnoviť tento výdaj",
@@ -285,6 +495,7 @@
     "empty": {
       "title": "Zatiaľ žiadne výdaje!",
       "description": "Táto sekcia bude obsahovať zoznam výdajov",
+      "button_title": "Pridať nový výdavok",
       "buttonTitle": "Pridať nový výdaj"
     }
   },
@@ -294,14 +505,28 @@
     "description": "Popis (voliteľné)",
     "quantity": "Množstvo",
     "price": "Cena",
+    "subtotal": "MEDZISÚČET",
+    "discount_type": "Typ zľavy",
     "subTotal": "Medzisúčet",
     "discountType": "Typ zľavy",
     "discount": "Zľava",
+    "final_discount": "ZĽAVA",
+    "final_amount": "SUMA",
     "finalDiscount": "Zľava",
     "finalAmount": "Čiastka",
     "taxes": "Dane",
+    "select_tax": "Vyberte alebo pridajte nové dane",
     "selectTax": "Vybrať alebo pridať novú daň",
     "unit": "Jednotka",
+    "unit_hint": "Názov jednotky",
+    "add_hint": "Pridať jednotku položky",
+    "edit_hint": "Upraviť jednotku položky",
+    "unit_placeholder": "Vyberte jednotku",
+    "alert_description": "Túto položku nebude možné obnoviť",
+    "alert_unit": "Túto jednotku položky nebude možné obnoviť",
+    "less_amount": "Celková suma nemôže byť menšia ako 0",
+    "already_attach_title": "Akcia zlyhala",
+    "already_attach_description": "Položku, ktorá sa už používa, nie je možné odstrániť",
     "unitHint": "Názov jednotky",
     "addUnit": "Pridať jednotku položky",
     "editUnit": "Upraviť jednotku položky",
@@ -315,31 +540,39 @@
     "empty": {
       "title": "Zatiaľ žiadne položky!",
       "description": "Táto sekcia bude obsahovať zoznam položiek",
+      "button_title": "Pridať nové položky",
       "buttonTitle": "Pridať novú položku"
     }
   },
   "more": {
     "estimate": "cenový odhad",
+    "recurring_invoice": "Opakované faktúry",
     "recurringInvoice": "Pravidelné",
     "items": "Položky",
     "reports": "Reporty",
     "settings": "Nastavenia",
-    "logout": "Odhlásiť sa"
+    "logout": "Odhlásiť sa",
+    "users": "Používatelia"
   },
   "categories": {
     "title": "Názov kategórie",
     "description": "Popis",
+    "alert_description": "Túto kategóriu nebude možné obnoviť",
     "alertDescription": "Nebude možne obnoviť túto kategóriu",
     "alreadyUsed": "Kategória už existuje",
     "empty": {
       "title": "Zatiaľ žiadne kategórie!",
       "description": "Táto sekcia bude obsahovať zoznam kategórii",
+      "button_title": "Pridať novú kategóriu",
       "buttonTitle": "Pridať novú kategóriu"
     }
   },
   "notes": {
+    "notes": "Poznámky",
     "title": "Názov poznámky",
     "description": "Popis",
+    "model_placeholder": "Vyberte typ",
+    "alert_description": "Túto poznámku nebude možné obnoviť",
     "model": "Model",
     "modelPlaceholder": "Vybrať typ",
     "alertDescription": "Nebude možné obnoviť túto poznámku",
@@ -347,10 +580,18 @@
     "empty": {
       "title": "Zatiľ žiadne poznámky!",
       "description": "Táto sekcia bude obsahovať zoznam poznámok",
+      "button_title": "Pridať novú poznámku",
       "buttonTitle": "Pridať novú poznámku"
+    },
+    "placeholder": {
+      "invoice": "Ďalšie poznámky viditeľné na faktúre",
+      "estimate": "Ďalšie poznámky viditeľné na ponuke",
+      "payment": "Ďalšie poznámky viditeľné na platbe"
     },
     "type": "Typ poznámky",
     "select": "Vybrať poznámku",
+    "insert_note": "+ Vložiť poznámku",
+    "insert_fields": "+ Vložiť polia",
     "insertNote": "+ Pridať poznámku",
     "insertFields": "+ Pridať polia"
   },
@@ -358,16 +599,24 @@
     "empty": {
       "title": "Zatiaľ žiadne jednotky!",
       "description": "Táto časť bude obsahovať zoznam jednotiek položiek.",
+      "button_title": "Pridať novú jednotku položky",
       "buttonTitle": "Pridať novú jednotku položky"
     }
   },
   "settings": {
+    "account_settings": "Nastavenia účtu",
+    "company_information": "Údaje o spoločnosti",
     "accountSettings": "Nastavenie účtu",
     "companyInformation": "Informácie o firme",
     "preference": "Preferencie",
     "LanguageAndCurrency": "Jazyk a Mena",
     "notification": "Upozornenia",
+    "taxation": "Dane",
     "taxes": "Typy daní",
+    "expense_category": "Kategórie výdavkov",
+    "payment_modes": "Spôsoby platby",
+    "item_units": "Jednotky položiek",
+    "touch_or_Face_id": "Touch / Face ID",
     "expenseCategory": "Kategórie výdajov",
     "customize": "Prispôsobenie",
     "endpoint": "API Endpoint",
@@ -376,22 +625,35 @@
       "email": "Email",
       "phone": "Telefón",
       "address": "Adresa",
+      "street_1": "Ulica 1",
+      "street_2": "Ulica 2",
+      "zip_code": "PSČ",
       "street1": "Ulica1",
       "street2": "Ulica2",
       "zipcode": "PSČ",
       "website": "Webové stránky",
-      "logo": "Logo firmy"
+      "logo": "Logo firmy",
+      "logo_note": "Uložené ako JPEG na bielom pozadí (max. ~35 KB), aby sa vytlačilo v PDF.",
+      "payment_details": "Platobné údaje (banka / offline platba)",
+      "payment_details_hint": "Tlačí sa vo faktúrach PDF pod nadpisom \"Offline Payment\" (názov banky, číslo účtu, IFSC atď.).",
+      "gst_numbers": "Čísla GST",
+      "gst_numbers_hint": "Jedno číslo GST na riadok. Stanú sa rozbaľovacím zoznamom „GST No“ na faktúrach."
     },
     "account": {
       "name": "Meno",
       "email": "Email",
       "password": "Heslo",
+      "confirm_password": "Potvrdiť heslo",
       "confirmPassword": "Potvrdiť heslo",
       "version": "Verzia",
       "avatar": "Profilová fotka"
     },
     "notifications": {
       "send": "Odoslať notifikáciu",
+      "invoice_viewed": "Faktúra zobrazená",
+      "invoice_viewed_description": "Keď si zákazník zobrazí odkaz na faktúru odoslaný e-mailom.",
+      "estimate_viewed": "Ponuka zobrazená",
+      "estimate_viewed_description": "Keď si zákazník zobrazí odkaz na ponuku odoslaný e-mailom.",
       "invoiceViewed": "Faktúra bola zobrazená",
       "invoiceViewedUpdated": "Nastavenie upozornení bolo úspešne aktualizované",
       "invoiceViewedDescription": "Keď zákazník zobrazí odkaz na faktúru odoslaný e-mailom.",
@@ -401,8 +663,26 @@
     },
     "preferences": {
       "currency": "Mena",
+      "currency_placeholder": "Vyberte menu",
       "currencyPlaceholder": "Vybrať menu",
       "language": "Jazyk",
+      "language_placeholder": "Vyberte jazyk",
+      "time_zone": "Časové pásmo",
+      "time_zone_placeholder": "Vyberte časové pásmo",
+      "date_format": "Formát dátumu",
+      "date_format_placeholder": "Vyberte formát dátumu",
+      "fiscal_year": "Účtovné obdobie",
+      "fiscal_year_placeholder": "Vyberte účtovné obdobie",
+      "discount_per_item": "Zľava na položku",
+      "discount_per_item_placeholder": "Povoľte, ak chcete pridávať zľavu k jednotlivým položkám faktúry. Predvolene sa zľavy pridávajú priamo k faktúre.",
+      "tax_per_item": "Daň na položku",
+      "tax_per_item_placeholder": "Povoľte, ak chcete pridávať daň k jednotlivým položkám faktúry. Predvolene sa dane pridávajú priamo k faktúre.",
+      "retrospective_edits": "Spätné úpravy",
+      "create_status": "Stav pri vytvorení",
+      "active": "Aktívne",
+      "on_hold": "Pozastavené",
+      "completed": "Dokončené",
+      "company_currency_unchangeable": "Menu spoločnosti nie je možné zmeniť",
       "languagePlaceholder": "Vybrať jazyk",
       "timeZone": "Časové pásmo",
       "timeZonePlaceholder": "Vybrať časové pásmo",
@@ -422,18 +702,31 @@
   "login": {
     "email": "Emailová adresa",
     "password": "Heslo",
-    "invalid": "Zlé prihlasovacie údaje"
+    "invalid": "Zlé prihlasovacie údaje",
+    "invalid_biometry": "Zadajte svoje prihlasovacie údaje ručne."
   },
   "logout": {
     "confirmation": "Ste si istý, že sa chcete odhlasiť?",
     "title": "Odhlásiť sa"
   },
   "forgot": {
+    "email_label": "Zadajte svoj e-mail a pošleme vám odkaz na obnovenie hesla",
+    "email_placeholder": "Zadajte svoj e-mail",
+    "email_send_description": "Odkaz na obnovenie hesla bol odoslaný na váš e-mail. Postupujte podľa pokynov v e-maile a vytvorte nové heslo.",
+    "email_send_error": "Na túto e-mailovú adresu sa nepodarilo odoslať e-mail.",
     "emailLabel": "Zadajte svoj e-mail a pošleme vám odkaz na obnovenie hesla ",
     "emailPlaceholder": "Zadajte email",
     "emailSendTitle": "Skontrolujte svoju emailovú schránku",
     "emailSendDescription": " Odkaz na zmenu hesla Vám bol zaslaný na email, prosim postupujte podľa instrukcii v emaily",
     "emailSendError": "Nie je možné zaslať na uvedenú emailovú adresu"
+  },
+  "lost_internet": {
+    "title": "Pripojenie stratené",
+    "description": "Skontrolujte nastavenia mobilných dát alebo Wi-Fi, overte pripojenie na internet a skúste to znova."
+  },
+  "update_app": {
+    "title": "Verzia aplikácie je zastaraná!",
+    "description": "Táto verzia aplikácie je zastaraná. Nainštalujte najnovšiu aktualizáciu, aby ste mohli TUC Book ďalej používať."
   },
   "lostInternet": {
     "title": "Strata pripojenia",
@@ -444,6 +737,10 @@
     "description": "Táto verzia aplikácie je zastaraná. Ak chcete ďalej používať TUC Book, nainštalujte si najnovšiu aktualizáciu. "
   },
   "endpoint": {
+    "endpoint_url": "URL koncového bodu",
+    "endpoint_desc": "Uvedená adresa URL sa použije na pripojenie k vašej vlastnej inštalácii TUC Book.",
+    "url_placeholder": "Napr.: https://crmapp.pthapp.co.in",
+    "alert_invalid_url": "Neplatná adresa URL",
     "endpointURL": "URL Adresa serveru",
     "endpointDesc": "Vyššie uvedená adresa URL sa použije na spojenie s vašim serverom TUC Book",
     "urlPlaceHolder": "Eg: https://crmapp.pthapp.co.in",
@@ -451,17 +748,29 @@
   },
   "estimates": {
     "tabs": {
+      "sent": "Odoslané",
+      "draft": "Koncepty",
+      "all": "Všetky",
       "SENT": "Odoslané",
       "DRAFT": "Koncept",
       "ALL": "Všetko"
     },
+    "estimate_date": "Dátum ponuky",
+    "expiry_date": "Dátum vypršania platnosti",
+    "estimate_number": "Číslo ponuky",
     "estimateDate": "Dátum cenového odhadu",
     "expiryDate": "Dátum Ukončenia Platnosti",
     "discount": "DISCOUNT",
     "estimateNumber": "Číslo cenového odhadu",
     "template": "Vzhľad",
+    "template_placeholder": "Vyberte alebo pridajte novú šablónu",
     "templatePlaceholder": "Vybrať alebo pridať nový vzhľad",
     "customer": "Zákazník",
+    "customer_placeholder": "Vyberte alebo pridajte nového zákazníka",
+    "tax_placeholder": "+ Pridať daň",
+    "add_item": "Pridať položku",
+    "from_date": "Od dátumu",
+    "to_date": "Do dátumu",
     "customerPlaceholder": "Vybrať alebo pridať nového zákazníka",
     "items": "Položky",
     "unit": "Jednotka",
@@ -472,11 +781,21 @@
     "fromDate": "Od dátumu",
     "toDate": "Do dátumu",
     "status": "Stav",
+    "status_placeholder": "Vyberte stav",
+    "total_amount": "CELKOVÁ SUMA",
     "statusPlaceholder": "Vybrať stav",
     "subtotal": "Medzisúčet",
     "tax": "Daň",
     "totalAmount": "Celková čiastka",
     "alert": {
+      "convert_to_invoice_description": "Naozaj chcete túto ponuku previesť na faktúru?",
+      "remove_description": "Túto ponuku nebude možné obnoviť",
+      "less_amount": "Celková suma nemôže byť menšia ako 0",
+      "draft_title": "Uložiť zmeny?",
+      "send_estimate": "Táto ponuka bude odoslaná zákazníkovi e-mailom",
+      "mark_as_sent": "Táto ponuka bude označená ako odoslaná",
+      "mark_as_accept": "Táto ponuka bude označená ako prijatá",
+      "mark_as_reject": "Táto ponuka bude označená ako zamietnutá",
       "convertToInvoiceDescription": "Ste si isty, že chcete zmeniť cenový odhadu na faktúru?",
       "removeDescription": "Nebude možne obnovit túto cenovú ponuku",
       "lessAmount": "Celková suma nesmie byt nižšia ako 0",
@@ -500,14 +819,21 @@
         "title": "Niesu zatiaľ vytvorené žiadne cenové ponuky!",
         "description": "Táto sekcia bude obsahovať zoznam všetkých cenových ponúk"
       },
+      "button_title": "Pridať novú ponuku",
       "buttonTitle": "Pridať novú cenovú ponuku"
     },
     "actions": {
+      "send_estimate": "Odoslať ponuku",
+      "resend_estimate": "Odoslať ponuku znova",
       "downloadPdf": "Stiahnuť PDF",
       "sendEstimate": "Odoslať cenový odhad",
       "reSendEstimate": "Znova odoslať cenový odhad",
       "editEstimate": "Upraviť cenový odhad",
       "delete": "Zmazať",
+      "convert_to_invoice": "Previesť na faktúru",
+      "mark_as_sent": "Označiť ako odoslané",
+      "mark_as_accepted": "Označiť ako prijaté",
+      "mark_as_rejected": "Označiť ako zamietnuté",
       "convertToInvoice": "Konvertovať na faktúru",
       "markAsSent": "Označit ako odoslanú",
       "markAsAccepted": "Označit ako akceptovanú",
@@ -529,7 +855,32 @@
     "empty": {
       "title": "Zatiaľ žiadne meny!",
       "description": "Táto sekcia bude obsahovať zoznam mien",
+      "button_title": "Pridať novú menu",
       "buttonTitle": "Pridať novú menu"
+    }
+  },
+  "custom_fields": {
+    "name": "Názov",
+    "model": "Model",
+    "model_placeholder": "Vyberte model",
+    "type": "Typ",
+    "type_placeholder": "Vyberte typ",
+    "required": "Povinné",
+    "label": "Označenie",
+    "default_value": "Predvolená hodnota",
+    "display_in_Portal": "Zobraziť v portáli",
+    "placeholder": "Zástupný text",
+    "order": "Poradie",
+    "yes": "Áno",
+    "no": "Nie",
+    "check": "Predvolene zaškrtnuté",
+    "options": "Možnosti",
+    "remove_alert_description": "Toto vlastné pole nebude možné obnoviť",
+    "already_in_use": "Model polí, ktoré sa už používajú, nie je možné zmeniť.",
+    "empty": {
+      "title": "Zatiaľ žiadne vlastné polia!",
+      "description": "Táto sekcia bude obsahovať zoznam vlastných polí.",
+      "button_title": "Pridať nové vlastné pole"
     }
   },
   "customFields": {
@@ -565,6 +916,34 @@
       "description": "Táto sekcia bude obsahovať zoznam dostupných jazykov"
     }
   },
+  "time_zones": {
+    "title": "Vyberte časové pásmo",
+    "empty": {
+      "title": "Zatiaľ žiadne časové pásma!",
+      "description": "Táto sekcia bude obsahovať zoznam časových pásiem."
+    }
+  },
+  "date_formats": {
+    "title": "Vyberte formát dátumu",
+    "empty": {
+      "title": "Zatiaľ žiadne formáty dátumu!",
+      "description": "Táto sekcia bude obsahovať zoznam formátov dátumu."
+    }
+  },
+  "fiscal_years": {
+    "title": "Vyberte účtovné obdobie",
+    "empty": {
+      "title": "Zatiaľ žiadne účtovné obdobia!",
+      "description": "Táto sekcia bude obsahovať zoznam účtovných období."
+    }
+  },
+  "retrospective_edits": {
+    "title": "Vyberte spätné úpravy",
+    "empty": {
+      "title": "Žiadne spätné úpravy!",
+      "description": "Táto sekcia bude obsahovať zoznam spätných úprav."
+    }
+  },
   "timeZones": {
     "title": "Vybrať časovú zónu",
     "empty": {
@@ -594,9 +973,16 @@
   },
   "reports": {
     "sales": "Predaje",
+    "profit_and_loss": "Zisk a strata",
     "profitAndLoss": "Zisky a straty",
     "expenses": "Výdaje",
     "taxes": "Daňe",
+    "date_range": "Vyberte obdobie",
+    "from_date": "Od dátumu",
+    "to_date": "Do dátumu",
+    "report_type": "Typ prehľadu",
+    "by_customer": "Podľa zákazníka",
+    "by_item": "Podľa položky",
     "dateRange": "Vyberte rozsah dátumu",
     "fromDate": "Od dátumu",
     "toDate": "Do dátumu",
@@ -604,6 +990,18 @@
     "byCustomer": "Podľa zákazníka",
     "byItem": "Podľa položky",
     "today": "Dnes",
+    "this_week": "Tento týždeň",
+    "this_month": "Tento mesiac",
+    "this_quarter": "Tento štvrťrok",
+    "this_year": "Tento rok",
+    "current_fiscal_quarter": "Aktuálny fiškálny štvrťrok",
+    "current_fiscal_year": "Aktuálny fiškálny rok",
+    "previous_week": "Minulý týždeň",
+    "previous_month": "Minulý mesiac",
+    "previous_quarter": "Minulý štvrťrok",
+    "previous_year": "Minulý rok",
+    "previous_fiscal_quarter": "Predchádzajúci fiškálny štvrťrok",
+    "previous_fiscal_year": "Predchádzajúci fiškálny rok",
     "thisWeek": "Tento týždeň",
     "thisMonth": "Tento mesiac",
     "thisQuarter": "Tento štvrťrok",
@@ -623,14 +1021,49 @@
     "type": "Názov dane",
     "description": "Popis",
     "percentage": "Percentá dane",
+    "compound_tax": "Zložená daň",
+    "alert_description": "Túto daň nebude možné obnoviť",
     "compoundTax": "Zložená daň",
     "alertDescription": "Nebude možné obnoviť daň",
     "alreadyUsed": "Táto daň už existuje",
     "empty": {
       "title": "Zatiaľ žiadne typy daní!",
       "description": "Táto sekcia bude obsahovať zoznam daní.",
+      "button_title": "Pridať typ dane",
       "buttonTitle": "Pridať typ dane"
     }
+  },
+  "taxation": {
+    "type": "Typ dane"
+  },
+  "touch_face_id": {
+    "touch_id": "Touch ID",
+    "face_id": "Face ID",
+    "finger": "Odtlačok prsta",
+    "face": "Tvár",
+    "not_compatible": "Vaše zariadenie nie je kompatibilné.",
+    "hardware_not_available": "Hardvér {{type}} nie je k dispozícii.",
+    "activated": "{{type}} aktivované",
+    "enable_login": "Prihlásenie pomocou {{type}}",
+    "enable_login_hint": "Teraz môžete použiť {{type}} na rýchlejší a jednoduchší prístup k účtu.",
+    "subtitle_1": "Overte sa pomocou funkcie aplikácie",
+    "subtitle_2": "{{type}} namiesto zadávania hesla.",
+    "login": "Prihlásiť sa pomocou {{type}}"
+  },
+  "file_picker": {
+    "file": "Kliknutím vyberte súbor",
+    "permission": "Ospravedlňujeme sa, na fungovanie potrebujeme povolenie na prístup k fotogalérii!",
+    "camera": "Fotoaparát",
+    "gallery": "Galéria",
+    "document": "Dokument",
+    "too_large": "{{name}}: tento súbor je príliš veľký na nahratie (max. 48 KB pri tomto hostingovom pláne). Vyberte menší súbor.",
+    "image_too_large": "{{name}}: obrázok je príliš veľký na nahratie aj po komprimácii. Vyberte menší obrázok."
+  },
+  "send_mail": {
+    "from": "Od",
+    "to": "Komu",
+    "subject": "Predmet",
+    "body": "Text"
   },
   "customizes": {
     "prefix": {
@@ -684,6 +1117,7 @@
     "alreadyInUse": "{{field}} sa už používa",
     "action": {
       "discard": "Zahodiť",
+      "save_as_draft": "Uložiť ako koncept",
       "saveAsDraft": "Uložiť ako koncept",
       "emailNotExist": "Email používateľa neexistuje"
     },
@@ -704,11 +1138,18 @@
     "done": "Hotovo",
     "skip": "Vynechať",
     "clear": "Vyčistiť",
+    "view_pdf": "Zobraziť PDF",
+    "sing_in": "Prihlásiť sa",
     "viewPdf": "Zobraziť PDF",
     "singIn": "Zaregistrovať sa",
     "singInGoogle": "Prihlásiť sa pomocou google účtu",
     "forget": "Zabudol si heslo?",
     "update": "Aktualizovať",
+    "update_capital": "AKTUALIZOVAŤ",
+    "choose_template": "Vybrať šablónu",
+    "generate_report": " Vygenerovať prehľad",
+    "recovery_email": "Odoslať odkaz na obnovenie",
+    "recovery_email_again": "Odoslať znova",
     "updateCapital": "Aktualizovať",
     "chooseTemplate": "Vybrať vzhľad",
     "generateReport": " Vygenerovať report",
@@ -716,15 +1157,22 @@
     "recoveryEmailAgain": "Znova odoslať",
     "cancel": "Zrušiť",
     "send": "Odoslať",
-    "change": "Zmeniť"
+    "change": "Zmeniť",
+    "set_up_now": "Nastaviť teraz",
+    "later": "Urobím to neskôr",
+    "refresh": "Obnoviť",
+    "preview": "Ukážka"
   },
   "filter": {
     "empty": {
+      "filter_title": "Nenašli sa žiadne výsledky",
       "filterTitle": "Neboli nájdene žiadne výsledky!"
     }
   },
   "search": {
     "title": "Hľadať",
+    "no_result": "Žiadne výsledky pre „{{search}}“",
+    "no_search_result": "Žiadne výsledky pre",
     "noResult": "Žiadne výsledky pre \"{{search}}\"",
     "noSearchResult": "Žiadne výsledky pre"
   },
@@ -740,20 +1188,179 @@
     "field": "{{hint}} povinne pole",
     "choose": "Vyberte aspoň jednu položku",
     "email": "Zadajte platnú emailovú adresu",
+    "password_compare": "Heslá sa nezhodujú",
+    "minimum_number": "musí byť väčšie ako 0",
+    "maximum_number": "musí byť menšie ako {{maxNumber}}",
+    "maximum_character": "{{fieldName}} musí mať menej ako {{maxCharacter}} znakov.",
     "passwordCompare": "Heslá sa nezhodujú",
     "minimumNumber": "musí byť väčší ako 0",
     "maximumNumber": "musí byť menší ako {{maxNumber}}",
     "maximumCharacter": "{{fieldName}} musí byť menší ako {{maxCharacter}} znakov.",
     "character": "Iba znaky",
     "numeric": "musí byť číslo",
+    "more_than_due": "{{hint}} nesmie byť vyššie ako splatná suma.",
     "moreThanDue": "{{hint}} Nemalo by byť vačšia ako suma.",
     "url": "Nesprávna adresa (eg: https://crmapp.pthapp.co.in)",
     "wrong": "Niečo neprebehlo v poriadku, odskúšajte prosím znova.",
+    "min_character": "Zadajte aspoň {{minCharacter}} znakov",
+    "cron": "Zadajte platný formát cron.",
     "alreadyTaken": "Už sa používa",
     "minCharacter": "Prosím použite minimálne {{minCharacter}} znakov"
   },
   "company": {
+    "switch_company": "PREPNÚŤ SPOLOČNOSŤ",
+    "add_new_company": "Pridať novú spoločnosť",
+    "currency_set_alert": "Menu spoločnosti nebude možné neskôr zmeniť.",
     "text_switch_company": "SPÍNAJTE SPOLOČNOSŤ",
     "text_add_new_company": "Pridať novú spoločnosť"
+  },
+  "roles": {
+    "add_new_role": "Pridať novú rolu",
+    "alert_description": "Túto rolu nebude možné obnoviť",
+    "empty": {
+      "title": "Zatiaľ žiadne roly!",
+      "description": "Táto sekcia bude obsahovať zoznam rolí."
+    },
+    "name": "Názov",
+    "permissions": "Oprávnenia",
+    "select_all": "Vybrať všetko",
+    "none": "Žiadne",
+    "select_role_for": "Vyberte rolu pre {{name}}"
+  },
+  "users": {
+    "add_new_user": "Pridať nového používateľa",
+    "alert_description": "Tohto používateľa nebude možné obnoviť",
+    "empty": {
+      "title": "Zatiaľ žiadni používatelia!",
+      "description": "Táto sekcia bude obsahovať zoznam používateľov."
+    },
+    "name": "Meno",
+    "email": "E-mail",
+    "phone": "Telefón",
+    "password": "Heslo",
+    "role": "Rola",
+    "roles": "Roly",
+    "role_placeholder": "Vyberte rolu"
+  },
+  "exchange_rate": {
+    "label": "Výmenný kurz",
+    "selected_currency": "1 {{selectedCurrency}} = ",
+    "exchange_help_text": "Zadajte výmenný kurz na prepočet z {{selectedCurrency}} na {{baseCurrency}}."
+  },
+  "actions": {
+    "new_estimate": "Nová ponuka",
+    "new_invoice": "Nová faktúra",
+    "new_payment": "Nová platba",
+    "new_expense": "Nový výdavok"
+  },
+  "companies": {
+    "empty": {
+      "title": "Zatiaľ žiadne spoločnosti!",
+      "description": "Táto sekcia bude obsahovať zoznam spoločností."
+    }
+  },
+  "notification": {
+    "success": "Úspech!",
+    "error": "Chyba!",
+    "login_success": "Prihlásenie bolo úspešné",
+    "customer_created": "Zákazník bol úspešne vytvorený",
+    "customer_updated": "Zákazník bol úspešne aktualizovaný",
+    "customer_deleted": "Zákazník bol úspešne odstránený",
+    "role_created": "Rola bola úspešne vytvorená",
+    "role_updated": "Rola bola úspešne aktualizovaná",
+    "role_deleted": "Rola bola úspešne odstránená",
+    "expense_category_created": "Kategória výdavkov bola úspešne vytvorená",
+    "expense_category_updated": "Kategória výdavkov bola úspešne aktualizovaná",
+    "expense_category_deleted": "Kategória výdavkov bola úspešne odstránená",
+    "expense_already_in_use": "Kategória výdavkov sa už používa",
+    "note_created": "Poznámka bola úspešne vytvorená",
+    "note_updated": "Poznámka bola úspešne aktualizovaná",
+    "note_deleted": "Poznámka bola úspešne odstránená",
+    "note_already_in_use": "Poznámka sa už používa",
+    "custom_field_created": "Vlastné pole bolo úspešne vytvorené",
+    "custom_field_updated": "Vlastné pole bolo úspešne aktualizované",
+    "custom_field_deleted": "Vlastné pole bolo úspešne odstránené",
+    "custom_field_already_in_use": "Vlastné pole sa už používa",
+    "tax_created": "Typ dane bol úspešne vytvorený",
+    "tax_updated": "Typ dane bol úspešne aktualizovaný",
+    "tax_deleted": "Typ dane bol úspešne odstránený",
+    "tax_already_in_use": "Daň sa už používa",
+    "taxation_updated": "Dane boli úspešne aktualizované",
+    "setting_updated": "Nastavenie bolo úspešne aktualizované",
+    "invoice_setting_updated": "Nastavenie faktúr bolo úspešne aktualizované",
+    "estimate_setting_updated": "Nastavenie ponúk bolo úspešne aktualizované",
+    "payment_setting_updated": "Nastavenie platieb bolo úspešne aktualizované",
+    "payment_mode_created": "Spôsob platby bol úspešne vytvorený",
+    "payment_mode_updated": "Spôsob platby bol úspešne aktualizovaný",
+    "payment_mode_deleted": "Spôsob platby bol úspešne odstránený",
+    "payment_mode_already_in_use": "Spôsob platby sa už používa",
+    "item_unit_created": "Jednotka položky bola úspešne vytvorená",
+    "item_unit_updated": "Jednotka položky bola úspešne aktualizovaná",
+    "item_unit_deleted": "Jednotka položky bola úspešne odstránená",
+    "item_unit_already_in_use": "Jednotka položky sa už používa",
+    "preference_updated": "Predvoľby boli úspešne aktualizované",
+    "company_updated": "Údaje o spoločnosti boli úspešne aktualizované",
+    "account_updated": "Nastavenia účtu boli úspešne aktualizované",
+    "user_created": "Používateľ bol úspešne vytvorený",
+    "user_updated": "Používateľ bol úspešne aktualizovaný",
+    "user_deleted": "Používateľ bol úspešne odstránený",
+    "item_created": "Položka bola úspešne vytvorená",
+    "item_updated": "Položka bola úspešne aktualizovaná",
+    "item_deleted": "Položka bola úspešne odstránená",
+    "estimate_created": "Ponuka bola úspešne vytvorená",
+    "estimate_updated": "Ponuka bola úspešne aktualizovaná",
+    "estimate_deleted": "Ponuka bola úspešne odstránená",
+    "estimate_sent": "Ponuka bola úspešne odoslaná",
+    "estimate_mark_as_sent": "Ponuka bola úspešne označená ako odoslaná",
+    "estimate_marked_as_accepted": "Ponuka bola označená ako prijatá",
+    "estimate_marked_as_rejected": "Ponuka bola označená ako zamietnutá",
+    "expense_created": "Výdavok bol úspešne vytvorený",
+    "expense_updated": "Výdavok bol úspešne aktualizovaný",
+    "expense_deleted": "Výdavok bol úspešne odstránený",
+    "payment_created": "Platba bola úspešne vytvorená",
+    "payment_updated": "Platba bola úspešne aktualizovaná",
+    "payment_deleted": "Platba bola úspešne odstránená",
+    "payment_sent": "Platba bola úspešne odoslaná",
+    "invoice_created": "Faktúra bola úspešne vytvorená",
+    "invoice_updated": "Faktúra bola úspešne aktualizovaná",
+    "invoice_deleted": "Faktúra bola úspešne odstránená",
+    "invoice_marked_as_sent": "Faktúra bola úspešne označená ako odoslaná",
+    "invoice_sent": "Faktúra bola úspešne odoslaná",
+    "invoice_cloned": "Faktúra bola úspešne naklonovaná",
+    "recurring_invoice_created": "Opakovaná faktúra bola úspešne vytvorená",
+    "recurring_invoice_updated": "Opakovaná faktúra bola úspešne aktualizovaná",
+    "recurring_invoice_deleted": "Opakovaná faktúra bola úspešne odstránená",
+    "password_reset_link": "Odkaz na obnovenie hesla bol úspešne odoslaný.",
+    "company_created": "Spoločnosť bola úspešne vytvorená",
+    "invalid_due_amount_message": "Celková suma faktúry nemôže byť nižšia ako celková zaplatená suma tejto faktúry. Ak chcete pokračovať, aktualizujte faktúru alebo odstráňte súvisiace platby.",
+    "address_incomplete": "Zadajte platnú adresu.",
+    "invalid_state": "Zadajte platný štát/kraj.",
+    "invalid_city": "Zadajte platné mesto.",
+    "invalid_postal_code": "Zadajte platné PSČ."
+  },
+  "modal": {
+    "shipping": "Zadať doručovaciu adresu",
+    "billing": "Zadať fakturačnú adresu",
+    "company_address": "Zadať adresu spoločnosti",
+    "sales_tax_heading": "Nižšie uvedené informácie sú potrebné na získanie dane z predaja."
+  },
+  "tucbook": {
+    "contacts": "Kontakty",
+    "contacts_help": "Pridajte osoby, ktoré majú dostávať e-maily (faktúry, ponuky, platby) pre tohto zákazníka. Vyššie uvedený e-mail zostáva hlavnou adresou.",
+    "contact_person_name": "Meno",
+    "contact_position": "Pozícia",
+    "contact_primary": "Hlavný",
+    "contact_receives_emails": "Prijíma e-maily",
+    "add_contact": "Pridať kontakt",
+    "duplicate_email": "Tento e-mail už používa iný kontakt",
+    "max_contacts": "Môžete pridať až 25 kontaktov",
+    "document_type": "Typ dokladu",
+    "document_type_invoice": "Faktúra",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply – čísla začínajú BOS- a neúčtuje sa žiadna daň",
+    "bill_to": "Fakturovať na",
+    "ship_to": "Doručiť na",
+    "recipients_help": "Viacero e-mailových adries oddeľte čiarkami. Ťuknutím na kontakt nižšie ho pridáte alebo odstránite.",
+    "cc": "Cc"
   }
 }

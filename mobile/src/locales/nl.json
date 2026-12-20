@@ -37,6 +37,7 @@
       "account": "Accountinstellingen",
       "preferences": "Voorkeuren"
     },
+    "taxation": "Belasting",
     "taxes": "Belastingtypen",
     "add_tax": "Belasting toevoegen",
     "edit_tax": "Belasting bewerken",
@@ -94,6 +95,7 @@
     "tabs": {
       "due": "Vervalt op",
       "draft": "Concept",
+      "sent": "Verzonden",
       "all": "ALLE"
     },
     "invoice_date": "Factuurdatum",
@@ -128,6 +130,10 @@
       "draft": {
         "title": "U hebt geen conceptfacturen",
         "description": "Deze sectie bevat de lijst van conceptfacturen."
+      },
+      "sent": {
+        "title": "U heeft geen verzonden facturen",
+        "description": "Dit gedeelte bevat de lijst met verzonden facturen."
       },
       "all": {
         "title": "U hebt geen facturen gemaakt"
@@ -253,7 +259,11 @@
       }
     },
     "title": "Een klant selecteren",
-    "placeholder": "Klant selecteren"
+    "placeholder": "Klant selecteren",
+    "portal_access": "Portaaltoegang",
+    "portal_access_description": "Wilt u deze klant toestaan in te loggen op het klantenportaal?",
+    "password": "Wachtwoord",
+    "confirm_password": "Wachtwoord bevestigen"
   },
   "payments": {
     "date": "Betaaldatum",
@@ -269,6 +279,7 @@
     "amount": "Bedrag",
     "invoice": "Factuur",
     "invoice_placeholder": "Factuur selecteren",
+    "invoice_description": "Openstaand bedrag: {{due_amount}}",
     "send_receipt": "Betalingsontvangst verzenden",
     "alertAmount": "De opgegeven betaling is meer dan het verschuldigde bedrag van deze factuur.",
     "alert_description": "U kunt deze betaling niet herstellen",
@@ -395,6 +406,7 @@
     "company_information": "Bedrijfsinformatie",
     "preference": "Voorkeuren",
     "notification": "Kennisgevingen",
+    "taxation": "Belasting",
     "taxes": "Belastingtypen",
     "expense_category": "Kostencategorieën",
     "payment_modes": "Betalingswijzen",
@@ -408,7 +420,12 @@
       "street_1": "Straat1",
       "street_2": "Straat2",
       "zip_code": "Postcode",
-      "logo": "Bedrijfslogo"
+      "logo": "Bedrijfslogo",
+      "logo_note": "Opgeslagen als JPEG op een witte achtergrond (max. ~35 KB) zodat het in pdf's wordt afgedrukt.",
+      "payment_details": "Betalingsgegevens (bank / offlinebetaling)",
+      "payment_details_hint": "Wordt in factuur-pdf's afgedrukt onder \"Offline Payment\" (banknaam, rekeningnummer, IFSC enz.).",
+      "gst_numbers": "GST-nummers",
+      "gst_numbers_hint": "Eén GST-nummer per regel. Ze worden de keuzelijst 'GST No' op facturen."
     },
     "account": {
       "name": "Naam",
@@ -443,14 +460,16 @@
       "create_status": "Status maken",
       "active": "Actief",
       "on_hold": "Aangehouden",
-      "completed": "Voltooid"
+      "completed": "Voltooid",
+      "company_currency_unchangeable": "De bedrijfsvaluta kan niet worden gewijzigd"
     },
     "notes": "Opmerkingen"
   },
   "login": {
     "email": "Voer uw e-mail in",
     "password": "Voer uw wachtwoord in",
-    "invalid": "Deze legitimatiegegevens komen niet overeen met onze records."
+    "invalid": "Deze legitimatiegegevens komen niet overeen met onze records.",
+    "invalid_biometry": "Voer uw inloggegevens handmatig in."
   },
   "logout": {
     "confirmation": "Weet u zeker dat u zich wilt afmelden?",
@@ -644,6 +663,9 @@
       "button_title": "Belastingtype toevoegen"
     }
   },
+  "taxation": {
+    "type": "Belastingtype"
+  },
   "touch_face_id": {
     "touch_id": "Touch-ID",
     "face_id": "Gezicht-ID",
@@ -663,7 +685,9 @@
     "permission": "Sorry, we hebben camera nodig om dit te laten werken!",
     "camera": "Camera",
     "gallery": "Galerij",
-    "document": "Document"
+    "document": "Document",
+    "too_large": "{{name}}: dit bestand is te groot om te uploaden (max. 48 KB bij dit hostingabonnement). Kies een kleiner bestand.",
+    "image_too_large": "{{name}}: de afbeelding is zelfs na compressie te groot om te uploaden. Kies een kleinere afbeelding."
   },
   "send_mail": {
     "from": "Van",
@@ -730,7 +754,8 @@
   },
   "company": {
     "switch_company": "BEDRIJF WISSELEN",
-    "add_new_company": "Nieuw bedrijf toevoegen"
+    "add_new_company": "Nieuw bedrijf toevoegen",
+    "currency_set_alert": "De bedrijfsvaluta kan later niet meer worden gewijzigd."
   },
   "roles": {
     "add_new_role": "Nieuwe rol toevoegen",
@@ -803,6 +828,7 @@
     "tax_updated": "Belastingtype is bijgewerkt",
     "tax_deleted": "Belastingtype is gewist",
     "tax_already_in_use": "Belasting is al in gebruik",
+    "taxation_updated": "Belasting succesvol bijgewerkt",
     "setting_updated": "Instelling is bijgewerkt",
     "invoice_setting_updated": "Factuurinstelling is bijgewerkt",
     "estimate_setting_updated": "Schatting van instelling is bijgewerkt",
@@ -848,6 +874,36 @@
     "recurring_invoice_updated": "Terugkerende factuur is bijgewerkt",
     "recurring_invoice_deleted": "Terugkerende factuur is gewist",
     "password_reset_link": "De link voor het opnieuw instellen van het wachtwoord is verzonden.",
-    "company_created": "Bedrijf is gemaakt"
+    "company_created": "Bedrijf is gemaakt",
+    "invalid_due_amount_message": "Het totale factuurbedrag mag niet lager zijn dan het totaal betaalde bedrag voor deze factuur. Werk de factuur bij of verwijder de gekoppelde betalingen om door te gaan.",
+    "address_incomplete": "Voer een geldig adres in.",
+    "invalid_state": "Voer een geldige staat/provincie in.",
+    "invalid_city": "Voer een geldige plaats in.",
+    "invalid_postal_code": "Voer een geldige postcode in."
+  },
+  "modal": {
+    "shipping": "Verzendadres invoeren",
+    "billing": "Factuuradres invoeren",
+    "company_address": "Bedrijfsadres invoeren",
+    "sales_tax_heading": "De onderstaande informatie is vereist om de verkoopbelasting op te halen."
+  },
+  "tucbook": {
+    "contacts": "Contactpersonen",
+    "contacts_help": "Voeg personen toe die e-mails (facturen, offertes, betalingen) voor deze klant moeten ontvangen. Het e-mailadres hierboven blijft het hoofdadres.",
+    "contact_person_name": "Naam",
+    "contact_position": "Functie",
+    "contact_primary": "Primair",
+    "contact_receives_emails": "Ontvangt e-mails",
+    "add_contact": "Contactpersoon toevoegen",
+    "duplicate_email": "Dit e-mailadres wordt al door een andere contactpersoon gebruikt",
+    "max_contacts": "U kunt maximaal 25 contactpersonen toevoegen",
+    "document_type": "Documenttype",
+    "document_type_invoice": "Factuur",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply - nummers beginnen met BOS- en er wordt geen belasting berekend",
+    "bill_to": "Factureren aan",
+    "ship_to": "Verzenden naar",
+    "recipients_help": "Scheid meerdere e-mailadressen met komma's. Tik hieronder op een contactpersoon om deze toe te voegen of te verwijderen.",
+    "cc": "Cc"
   }
 }
