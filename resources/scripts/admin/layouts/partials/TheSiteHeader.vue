@@ -9,9 +9,10 @@
       items-center
       justify-between
       w-full
-      px-4
+      gap-2
+      px-3
       py-3
-      md:h-16 md:px-8
+      md:h-16 md:px-8 md:gap-0
       bg-gradient-to-r
       from-primary-500
       to-primary-400
@@ -29,7 +30,8 @@
         text-white
         brand-main
         font-base
-        order-2
+        order-1
+        min-w-0
         md:order-none
       "
     >
@@ -40,7 +42,7 @@
         <img
           :src="companyLogo"
           :alt="companyStore.selectedCompany && companyStore.selectedCompany.name"
-          class="object-contain w-auto h-8 md:h-10 max-w-[10rem] md:max-w-[14rem]"
+          class="object-contain w-auto h-7 md:h-10 max-w-[6rem] sm:max-w-[10rem] md:max-w-[14rem]"
         />
       </span>
       <img
@@ -78,7 +80,7 @@
       <BaseIcon name="MenuIcon" class="!w-6 !h-6 text-gray-500" />
     </div>
 
-    <ul class="flex float-right h-8 m-0 list-none md:h-9">
+    <ul class="flex order-2 float-right h-8 m-0 list-none shrink-0 md:order-none md:h-9">
       <li
         v-if="hasCreateAbilities"
         class="relative hidden float-left m-0 md:block"

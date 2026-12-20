@@ -108,9 +108,10 @@
                       overflow-hidden
                       text-base
                       font-semibold
-                      bg-gray-200
+                      bg-white
+                      border border-gray-200
                       rounded-md
-                      w-9
+                      w-12
                       h-9
                       text-primary-500
                     "

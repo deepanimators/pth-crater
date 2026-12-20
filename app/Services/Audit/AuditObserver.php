@@ -83,6 +83,17 @@ class AuditObserver
         ]);
     }
 
+    public function deleting(Model $model)
+    {
+        if (AuditService::enabled() && AuditFolder::handles($model)) {
+            try {
+                AuditFolder::snapshotBeforeDelete($model);
+            } catch (\Throwable $e) {
+                // never block a delete because of auditing
+            }
+        }
+    }
+
     public function deleted(Model $model)
     {
         if (! self::shouldAudit($model, 'deleted')) {

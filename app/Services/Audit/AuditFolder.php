@@ -33,6 +33,10 @@ class AuditFolder
 
         if ($event === 'created' || $event === 'reverse') {
             $entry['created'] = true;
+        } elseif ($entry['snap'] === null) {
+            // The parent `updated` event fires BEFORE Crater rewrites items/taxes with query-builder deletes
+            // (which raise no model events), so this is the last moment the old child rows exist.
+            $entry['snap'] = self::queryState(class_basename($model), $model->getKey());
         }
 
         if ($event === 'deleted') {
@@ -52,6 +56,16 @@ class AuditFolder
         $entry['changed'] = array_values(array_unique(array_merge($entry['changed'], $changed)));
     }
 
+    /** Before a parent is deleted its children still exist (FK cascade removes them afterwards): capture them. */
+    public static function snapshotBeforeDelete(Model $model): void
+    {
+        $entry = &self::entry(class_basename($model), $model->getKey(), AuditObserver::companyId($model), AuditObserver::label($model));
+
+        if ($entry['snap'] === null) {
+            $entry['snap'] = self::queryState(class_basename($model), $model->getKey());
+        }
+    }
+
     /** InvoiceItem / EstimateItem / Tax / CustomFieldValue changes. $action: created|updated|deleted */
     public static function childChange(Model $child, string $action): void
     {
@@ -63,6 +77,7 @@ class AuditFolder
 
         [$type, $id, $company] = $resolved;
         $entry = &self::entry($type, $id, $company, null);
+        $entry['touched'] = true;
         $bucket = self::bucketFor($child);
 
         if ($action === 'updated') {
@@ -108,21 +123,44 @@ class AuditFolder
         $new = $entry['new'];
         $changed = $entry['changed'];
 
+        // Old state = snapshot taken before the rewrite; new state = rows as they are now. Falls back to the
+        // events seen when no snapshot exists (children touched without a parent update).
+        $newState = (! $entry['deleted'] && ($entry['created'] || $entry['snap'] !== null || $entry['touched']))
+            ? self::queryState($entry['type'], $entry['id'])
+            : null;
+
         $childChanged = [];
         foreach (['items' => 'items', 'taxes' => 'taxes', 'fields' => 'custom_fields'] as $bucket => $name) {
-            [$o, $n] = [$entry[$bucket]['old'], $entry[$bucket]['new']];
+            if ($entry['created']) {
+                $o = [];
+                $n = $newState[$bucket] ?? $entry[$bucket]['new'];
+            } elseif ($entry['deleted']) {
+                $o = $entry['snap'][$bucket] ?? $entry[$bucket]['old'];
+                $n = [];
+            } elseif ($entry['snap'] !== null && $newState !== null) {
+                $o = $entry['snap'][$bucket];
+                $n = $newState[$bucket];
+            } else {
+                $o = $entry[$bucket]['old'];
+                $n = $entry[$bucket]['new'];
+            }
 
             if (self::canonicalList($o) === self::canonicalList($n)) {
+                if ($entry['created'] && $n !== []) {
+                    $new[$name] = $n;
+                }
                 continue;
             }
 
-            if ($o !== [] && ! $entry['created']) {
+            if ($o !== []) {
                 $old[$name] = $o;
             }
-            if ($n !== [] && ! $entry['deleted']) {
+            if ($n !== []) {
                 $new[$name] = $n;
             }
-            $childChanged[] = $name;
+            if (! $entry['created'] && ! $entry['deleted']) {
+                $childChanged[] = $name;
+            }
         }
 
         $changed = array_values(array_unique(array_merge($changed, $childChanged)));
@@ -175,6 +213,8 @@ class AuditFolder
                 'label' => $label,
                 'created' => false,
                 'deleted' => false,
+                'snap' => null,
+                'touched' => false,
                 'old' => [],
                 'new' => [],
                 'changed' => [],
@@ -193,6 +233,69 @@ class AuditFolder
         }
 
         return self::$buffer[$key];
+    }
+
+    /** Current items / document taxes / custom-field values of one invoice or estimate, summarised. */
+    protected static function queryState(string $type, $id): array
+    {
+        $meta = self::PARENTS[$type];
+        $fk = $meta['fk'];
+        $itemTable = $type === 'Invoice' ? 'invoice_items' : 'estimate_items';
+
+        $items = DB::table($itemTable)->where($fk, $id)->orderBy('id')->get()->map(function ($r) {
+            return self::summariseArray('item', (array) $r);
+        })->all();
+
+        $taxes = DB::table('taxes')->where($fk, $id)->orderBy('id')->get()->map(function ($r) {
+            return self::summariseArray('tax', (array) $r);
+        })->all();
+
+        $fields = DB::table('custom_field_values')
+            ->where('custom_field_valuable_type', 'Crater\\Models\\'.$type)
+            ->where('custom_field_valuable_id', $id)
+            ->orderBy('id')->get()->map(function ($r) {
+                return self::summariseArray('field', (array) $r);
+            })->all();
+
+        return ['items' => $items, 'taxes' => $taxes, 'fields' => $fields];
+    }
+
+    protected static function summariseArray(string $kind, array $a): array
+    {
+        $get = function ($k) use ($a) {
+            return $a[$k] ?? null;
+        };
+
+        if ($kind === 'tax') {
+            return self::scalars([
+                'name' => $get('name'),
+                'percent' => $get('percent'),
+                'amount' => $get('amount'),
+                'scope' => ($get('invoice_item_id') || $get('estimate_item_id')) ? 'item' : 'document',
+            ]);
+        }
+
+        if ($kind === 'field') {
+            $answer = null;
+            foreach (['string_answer', 'number_answer', 'boolean_answer', 'date_answer', 'time_answer', 'date_time_answer'] as $col) {
+                if ($get($col) !== null) {
+                    $answer = $get($col);
+                    break;
+                }
+            }
+
+            return self::scalars(['custom_field_id' => $get('custom_field_id'), 'value' => $answer]);
+        }
+
+        $out = [];
+        foreach (['name', 'description', 'quantity', 'price', 'discount_type', 'discount', 'discount_val', 'tax', 'total', 'unit_name'] as $k) {
+            $v = $get($k);
+            if ($v !== null) {
+                $out[$k] = $k === 'description' ? mb_substr((string) $v, 0, 200) : $v;
+            }
+        }
+
+        return self::scalars($out);
     }
 
     protected static function resolveParent(Model $child): ?array
@@ -243,38 +346,15 @@ class AuditFolder
 
     protected static function summarise(Model $child, bool $original): array
     {
-        $get = function ($key) use ($child, $original) {
-            return $original ? $child->getOriginal($key) : $child->getAttribute($key);
-        };
+        $attributes = $original ? array_merge($child->getAttributes(), $child->getOriginal()) : $child->getAttributes();
 
         switch (class_basename($child)) {
             case 'Tax':
-                return self::scalars([
-                    'name' => $get('name'),
-                    'percent' => $get('percent'),
-                    'amount' => $get('amount'),
-                    'scope' => ($get('invoice_item_id') || $get('estimate_item_id')) ? 'item' : 'document',
-                ]);
+                return self::summariseArray('tax', $attributes);
             case 'CustomFieldValue':
-                $answer = null;
-                foreach (['string_answer', 'number_answer', 'boolean_answer', 'date_answer', 'time_answer', 'date_time_answer'] as $col) {
-                    if ($get($col) !== null) {
-                        $answer = $get($col);
-                        break;
-                    }
-                }
-
-                return self::scalars(['custom_field_id' => $get('custom_field_id'), 'value' => $answer]);
+                return self::summariseArray('field', $attributes);
             default:
-                $out = [];
-                foreach (['name', 'description', 'quantity', 'price', 'discount_type', 'discount', 'discount_val', 'tax', 'total', 'unit_name'] as $k) {
-                    $v = $get($k);
-                    if ($v !== null) {
-                        $out[$k] = $k === 'description' ? mb_substr((string) $v, 0, 200) : $v;
-                    }
-                }
-
-                return self::scalars($out);
+                return self::summariseArray('item', $attributes);
         }
     }
 
