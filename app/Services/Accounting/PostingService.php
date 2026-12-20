@@ -178,7 +178,7 @@ class PostingService
             return 'removed';
         }
 
-        $taxRows = DB::table('taxes')->where('invoice_id', $id)->get(['name', 'amount', 'base_amount']);
+        $taxRows = $this->invoiceTaxRows([$id])->get($id, collect());
         $built = $this->buildInvoiceEntry($inv, $taxRows);
         $notes = $built['notes'];
 
@@ -225,6 +225,33 @@ class PostingService
         app(LedgerService::class)->replaceForSource((int) $expense->company_id, 'expense', $id, $entry);
 
         return $entry ? 'posted' : 'removed';
+    }
+
+    /**
+     * Tax rows of invoices, keyed by invoice id. Imported rows carry invoice_id; rows Crater writes for
+     * per-item taxes only carry invoice_item_id, so both ways of belonging to an invoice are covered
+     * (a row matching both is returned once).
+     *
+     * @param  array<int,int>  $invoiceIds
+     * @return \Illuminate\Support\Collection
+     */
+    public function invoiceTaxRows(array $invoiceIds)
+    {
+        if (! $invoiceIds) {
+            return collect();
+        }
+
+        $rows = collect();
+        foreach (array_chunk($invoiceIds, 400) as $chunk) {
+            $rows = $rows->merge(DB::table('taxes')
+                ->leftJoin('invoice_items', 'invoice_items.id', '=', 'taxes.invoice_item_id')
+                ->where(function ($q) use ($chunk) {
+                    $q->whereIn('taxes.invoice_id', $chunk)->orWhereIn('invoice_items.invoice_id', $chunk);
+                })
+                ->get(['taxes.name', 'taxes.amount', 'taxes.base_amount', DB::raw('coalesce(taxes.invoice_id, invoice_items.invoice_id) as owner_invoice_id')]));
+        }
+
+        return $rows->groupBy('owner_invoice_id');
     }
 
     // ---------------------------------------------------------------- bulk (backfill)

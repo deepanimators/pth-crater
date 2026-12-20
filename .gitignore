@@ -18,3 +18,5 @@ Homestead.yaml
 !storage/fonts/.gitkeep
 .DS_Store
 .vercel
+/public/build
+public/build

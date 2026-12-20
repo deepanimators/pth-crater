@@ -51,8 +51,7 @@ class AccountingBackfill extends Command
                 ->where('invoices.company_id', $companyId)
                 ->select('invoices.*', 'customers.name as customer_name')
                 ->orderBy('invoices.id')->get();
-            $taxes = DB::table('taxes')->whereIn('invoice_id', $invoices->pluck('id'))
-                ->get(['invoice_id', 'name', 'amount', 'base_amount'])->groupBy('invoice_id');
+            $taxes = $posting->invoiceTaxRows($invoices->pluck('id')->all());
 
             $skippedDraft = 0;
             foreach ($invoices as $inv) {
