@@ -212,7 +212,8 @@ class BackupService
         $counts = [];
 
         foreach ($tables as $t) {
-            $rows = $pdo->pgsqlCopyToArray('public."'.$t.'"', "\t", '\\N') ?: [];
+            // PDO wraps the NULL marker in E'...', so the backslash must be doubled to yield \N
+            $rows = $pdo->pgsqlCopyToArray('public."'.$t.'"', "\t", '\\\\N') ?: [];
             $files['data/'.$t.'.tsv'] = implode('', $rows);
             $counts[$t] = count($rows); // one COPY line per row, same snapshot
         }
