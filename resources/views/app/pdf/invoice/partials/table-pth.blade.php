@@ -59,7 +59,7 @@
             <td class="item-cell text-right" style="vertical-align: top;">{!! format_money_pdf($item->total, $currency) !!}</td>
         </tr>
         {{-- one row per description line so long descriptions can break across pages --}}
-        @foreach (preg_split('/\r\n|\r|\n/', trim((string) $item->description)) as $line)
+        @foreach (preg_split('/\r\n|\r|\n/', trim(html_entity_decode(strip_tags(preg_replace('/<br\s*\/?>/i', "\n", (string) $item->description))))) as $line)
             @if (trim($line) !== '')
                 <tr class="item-row">
                     <td></td>

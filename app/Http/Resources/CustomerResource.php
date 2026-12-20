@@ -42,7 +42,7 @@ class CustomerResource extends JsonResource
             'shipping' => $this->when($this->shippingAddress, function () {
                 return new AddressResource($this->shippingAddress);
             }),
-            'fields' => $this->when($this->fields.isNotEmpty(), function () {
+            'fields' => $this->when($this->fields->isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),
             'company' => $this->when($this->company, function () {

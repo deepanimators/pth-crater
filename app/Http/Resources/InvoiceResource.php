@@ -56,7 +56,7 @@ class InvoiceResource extends JsonResource
             'sales_tax_type' => $this->sales_tax_type,
             'sales_tax_address_type' => $this->sales_tax_address_type,
             'overdue' => $this->overdue,
-            'items' => $this->when($this->items.isNotEmpty(), function () {
+            'items' => $this->when($this->items->isNotEmpty(), function () {
                 return InvoiceItemResource::collection($this->items);
             }),
             'customer' => $this->when($this->customer, function () {
@@ -65,10 +65,10 @@ class InvoiceResource extends JsonResource
             'creator' => $this->when($this->creator, function () {
                 return new UserResource($this->creator);
             }),
-            'taxes' => $this->when($this->taxes.isNotEmpty(), function () {
+            'taxes' => $this->when($this->taxes->isNotEmpty(), function () {
                 return TaxResource::collection($this->taxes);
             }),
-            'fields' => $this->when($this->fields.isNotEmpty(), function () {
+            'fields' => $this->when($this->fields->isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),
             'company' => $this->when($this->company, function () {
