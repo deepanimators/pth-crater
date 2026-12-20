@@ -1,12 +1,12 @@
-# 05 – TUC Now Accounting: user guide
+# 05 – TUC Book Accounting: user guide
 
 This guide is for the business owner or bookkeeper. You do not need to be an accountant, but a few ideas help.
 
 ## The ideas in one minute
 
 - **Account**: a labelled bucket for money, such as "Bank", "Sales" or "CGST Payable". Accounts are grouped under five headings: Assets (what you own), Liabilities (what you owe), Equity (the owner's share), Income and Expenses.
-- **Journal entry**: a record that moves money between accounts. Every entry has at least two lines and the **debits always equal the credits**. TUC Now will not save an entry that does not balance.
-- **You rarely write journal entries by hand.** When you send an invoice, record a payment or add an expense, TUC Now posts the entry for you. You only enter journals by hand for things like opening balances, depreciation or corrections.
+- **Journal entry**: a record that moves money between accounts. Every entry has at least two lines and the **debits always equal the credits**. TUC Book will not save an entry that does not balance.
+- **You rarely write journal entries by hand.** When you send an invoice, record a payment or add an expense, TUC Book posts the entry for you. You only enter journals by hand for things like opening balances, depreciation or corrections.
 - Only the **owner** can see the Accounting menu.
 
 Everything below is under **Accounting** in the left menu.
@@ -32,7 +32,7 @@ Do this once, when you start using accounting.
 1. **Accounting → Bank Accounts → New**. Give the account a name (for example "SBI Current ••4321"), pick the ledger account it posts to (Bank) and save.
 2. Download a statement from your bank's website as **CSV** (or OFX if your bank offers it) for the period you want.
 3. Open the bank account and choose **Import statement**, pick the file, and check the column mapping: date, description, and either one amount column (negative = money out) or separate debit/credit columns. Check the preview and confirm.
-4. TUC Now reads the file in your browser and sends it in small batches. Lines already imported are skipped, so importing an overlapping statement is safe. You see how many were added and how many were duplicates.
+4. TUC Book reads the file in your browser and sends it in small batches. Lines already imported are skipped, so importing an overlapping statement is safe. You see how many were added and how many were duplicates.
 
 *Live bank connection (Plaid):* available only if your administrator has configured Plaid keys, and Plaid does not cover Indian banks. For India, importing statement files is the supported route today.
 
@@ -40,18 +40,18 @@ Do this once, when you start using accounting.
 
 Open **Accounting → Bank Transactions** and filter by status **Uncategorised**.
 
-- Click a line, choose the **account** it belongs to (for example "Bank Charges"), add a memo if you like, and save. TUC Now posts the entry: for a withdrawal, Dr that account / Cr the bank; for a deposit, Dr the bank / Cr that account.
+- Click a line, choose the **account** it belongs to (for example "Bank Charges"), add a memo if you like, and save. TUC Book posts the entry: for a withdrawal, Dr that account / Cr the bank; for a deposit, Dr the bank / Cr that account.
 - Tick **Create a rule** to remember it: next time a description containing the same words is categorised automatically.
 - **Rules** (**Accounting → Bank Transactions → Rules**): a rule says "if the description contains/starts with/matches *text*, and it is money in/out, use *account*". Rules run top to bottom by priority; the first match wins. Press **Auto-categorise** to apply them to everything uncategorised. Anything not clearly matched stays for you to decide.
 - **Ignore** a line that should not be in the books (for example a transfer you already recorded some other way).
 
 ## 5. Reconciling with your invoices and expenses
 
-For a **deposit**, TUC Now suggests an existing **payment** you recorded with the same amount near the same date, and ranks it higher when the customer name or invoice number appears in the bank description. For a **withdrawal**, it suggests an existing **expense**.
+For a **deposit**, TUC Book suggests an existing **payment** you recorded with the same amount near the same date, and ranks it higher when the customer name or invoice number appears in the bank description. For a **withdrawal**, it suggests an existing **expense**.
 
 - Click **Match** to link the bank line to the payment/expense. No second entry is created: the payment already put the money in the bank account.
 - If there is no payment yet, categorise the line as income or record the payment first, then match.
-- When every line in the statement period is categorised, matched or ignored, and the bank account balance in TUC Now equals the closing balance on your statement, the account is reconciled.
+- When every line in the statement period is categorised, matched or ignored, and the bank account balance in TUC Book equals the closing balance on your statement, the account is reconciled.
 
 ## 6. Manual journal entries
 

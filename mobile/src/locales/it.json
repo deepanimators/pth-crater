@@ -468,11 +468,11 @@
   },
   "update_app": {
     "title": "App Versione Scadente!",
-    "description": "Questa versione dell'app è fuori data. Si prega di installare l'ultimo aggiornamento per continuare a utilizzare TUC Now."
+    "description": "Questa versione dell'app è fuori data. Si prega di installare l'ultimo aggiornamento per continuare a utilizzare TUC Book."
   },
   "endpoint": {
     "endpoint_url": "URL endpoint",
-    "endpoint_desc": "Sopra URL verrà utilizzato per connettersi con la vostra installazione autoalimentata di TUC Now.",
+    "endpoint_desc": "Sopra URL verrà utilizzato per connettersi con la vostra installazione autoalimentata di TUC Book.",
     "url_placeholder": "Eg: https://crmapp.pthapp.co.in",
     "alert_invalid_url": "URL non valido"
   },

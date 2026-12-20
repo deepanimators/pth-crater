@@ -1,7 +1,7 @@
 {
     "expo": {
-        "name": "TUC Now",
-        "slug": "crater",
+        "name": "TUC Book",
+        "slug": "tucbook",
         "privacy": "public",
         "platforms": [
             "ios",
@@ -55,7 +55,7 @@
         "web": {
             "favicon": "./assets/favicon.png"
         },
-        "description": "TUC Now - invoicing, estimates, payments and expenses",
+        "description": "TUC Book by TUC Now Solutions - invoicing, estimates, payments and expenses",
         "androidStatusBar": {
             "backgroundColor": "#F9FBFF",
             "barStyle": "dark-content",

@@ -43,7 +43,7 @@ function get_page_title($company_id)
     $routeName = Route::currentRouteName();
 
     $pageTitle = null;
-    $defaultPageTitle = 'TUC Now - Invoicing Platform';
+    $defaultPageTitle = 'TUC Book - Invoicing Platform';
 
     if (\Storage::disk('local')->has('database_created')) {
         if ($routeName === 'customer.dashboard') {

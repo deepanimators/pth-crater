@@ -79,4 +79,4 @@ from asset/equity accounts, ending cash = cash+bank accounts), General ledger (l
 (0-30, 31-60, 61-90, 90+ by invoice due date from invoices table).
 
 ## Frontend (TASK F, last): new sidebar group "Accounting" (Chart of Accounts, Journal Entries, Bank Accounts, Bank Transactions, Reports
-→ Trial Balance, Balance Sheet, Income Statement, Cash Flow, General Ledger, AR Aging), guarded by ability; TUC Now naming; en.json strings.
+→ Trial Balance, Balance Sheet, Income Statement, Cash Flow, General Ledger, AR Aging), guarded by ability; TUC Book naming; en.json strings.

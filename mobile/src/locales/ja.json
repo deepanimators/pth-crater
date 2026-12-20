@@ -468,11 +468,11 @@
   },
   "update_app": {
     "title": "アプリケーション・バージョンが有効期限切れです !",
-    "description": "このバージョンのアプリケーションは古くなっています。 TUC Now を使用するには、最新の更新をインストールしてください。"
+    "description": "このバージョンのアプリケーションは古くなっています。 TUC Book を使用するには、最新の更新をインストールしてください。"
   },
   "endpoint": {
     "endpoint_url": "エンドポイント URL",
-    "endpoint_desc": "Above URL は、TUC Now のセルフ・ホスト・インストールとの接続に使用されます。",
+    "endpoint_desc": "Above URL は、TUC Book のセルフ・ホスト・インストールとの接続に使用されます。",
     "url_placeholder": "Eg: https://crmapp.pthapp.co.in",
     "alert_invalid_url": "無効な URL"
   },

@@ -28,7 +28,7 @@
     {{-- Footer --}}
     @slot('footer')
         @component('mail::footer')
-            Powered by TUC Now
+            Powered by TUC Book by TUC Now Solutions
         @endcomponent
     @endslot
 @endcomponent

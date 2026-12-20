@@ -38,7 +38,7 @@ Research done 20 Dec 2026 with web searches. Source links are listed per section
   - https://plaid.com/docs/api/products/transactions/
   - https://plaid.com/docs/transactions/sync-migration/
   - https://plaid.com/docs/transactions/webhooks/
-- **India**: the official route is the **Account Aggregator (AA) framework** (RBI-regulated NBFC-AAs; banks, NBFCs, depositories, GSTN are Financial Information Providers; businesses are Financial Information Users; strictly consent-based; the AA may not store data). An FIU needs to be a regulated entity or work through an FIU/TSP partner – so for TUC Now the practical path is statement **file import** now, AA via a partner later. (RBI page still shows the 2025 directions as draft in one place; confirm status before relying on it.)
+- **India**: the official route is the **Account Aggregator (AA) framework** (RBI-regulated NBFC-AAs; banks, NBFCs, depositories, GSTN are Financial Information Providers; businesses are Financial Information Users; strictly consent-based; the AA may not store data). An FIU needs to be a regulated entity or work through an FIU/TSP partner – so for TUC Book the practical path is statement **file import** now, AA via a partner later. (RBI page still shows the 2025 directions as draft in one place; confirm status before relying on it.)
   - https://financialservices.gov.in/account-aggregator-framework
   - https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=12936
 - **Statement file formats**: OFX (XML/SGML; each transaction in `STMTTRN`; `FITID` = bank transaction id used for de-duplication; `TRNAMT` negative = money out), MT940 (SWIFT tagged fields, `:61:` lines), CAMT.053 (ISO 20022 XML, successor to MT940). Indian banks mostly offer CSV/XLS/PDF, a few OFX/MT940 – CSV + OFX covers the common case.
@@ -73,11 +73,11 @@ Research done 20 Dec 2026 with web searches. Source links are listed per section
   - https://openstax.org/books/principles-financial-accounting/pages/16-3-prepare-the-statement-of-cash-flows-using-the-indirect-method
   - https://corporatefinanceinstitute.com/resources/accounting/indirect-method
 
-## 6. Feature matrix – TUC Now before this release vs. peers
+## 6. Feature matrix – TUC Book before this release vs. peers
 
 Legend: ✔ yes, ◐ partial, ✘ no. Peer columns reflect public documentation and are summarised, not exhaustive.
 
-| Capability | TUC Now (today) | QuickBooks Online | Xero | Zoho Books (India) | ERPNext |
+| Capability | TUC Book (today) | QuickBooks Online | Xero | Zoho Books (India) | ERPNext |
 |---|---|---|---|---|---|
 | Invoices, estimates, recurring | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Payments applied to invoices | ✔ | ✔ | ✔ | ✔ | ✔ |

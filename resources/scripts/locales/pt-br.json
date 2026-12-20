@@ -585,7 +585,7 @@
       "company_info": "Informação da Empresa",
       "company_name": "Nome da Empresa",
       "company_logo": "Logotipo da Empresa",
-      "section_description": "Informações sobre sua empresa que serão exibidas em Faturas, Orçamentos e outros documentos criados pela TUC Now.",
+      "section_description": "Informações sobre sua empresa que serão exibidas em Faturas, Orçamentos e outros documentos criados pela TUC Book.",
       "phone": "Telefone",
       "country": "Pais",
       "state": "Estado",
@@ -731,9 +731,9 @@
       "email": "Enviar Notificações para",
       "description": "Quais notificações por email você gostaria de receber quando algo mudar?",
       "invoice_viewed": "Fatura Visualizada",
-      "invoice_viewed_desc": "Quando o seu cliente visualiza uma Fatura enviada pelo painel do TUC Now.",
+      "invoice_viewed_desc": "Quando o seu cliente visualiza uma Fatura enviada pelo painel do TUC Book.",
       "estimate_viewed": "Orçamento Visualizado",
-      "estimate_viewed_desc": "Quando o seu cliente visualiza um Orçamento enviada pelo painel do TUC Now.",
+      "estimate_viewed_desc": "Quando o seu cliente visualiza um Orçamento enviada pelo painel do TUC Book.",
       "save": "Salvar",
       "email_save_message": "E-mail salvo com sucesso",
       "please_enter_email": "Por favor digite um E-mail"
@@ -742,7 +742,7 @@
       "title": "Tipos de Impostos",
       "add_tax": "Adicionar Imposto",
       "edit_tax": "Editar imposto",
-      "description": "Você pode adicionar ou remover impostos conforme desejar. O TUC Now suporta impostos sobre itens individuais e também na Fatura.",
+      "description": "Você pode adicionar ou remover impostos conforme desejar. O TUC Book suporta impostos sobre itens individuais e também na Fatura.",
       "add_new_tax": "Adicionar Novo Imposto",
       "tax_settings": "Configurações de Impostos",
       "tax_per_item": "Imposto por Item",
@@ -792,7 +792,7 @@
     },
     "update_app": {
       "title": "Atualizar Aplicativo",
-      "description": "Você pode atualizar facilmente o TUC Now, verifique se hà novas atualizações, clicando no botão abaixo",
+      "description": "Você pode atualizar facilmente o TUC Book, verifique se hà novas atualizações, clicando no botão abaixo",
       "check_update": "Verifique se há atualizações",
       "avail_update": "Nova atualização disponível",
       "next_version": "Próxima versão",
@@ -883,7 +883,7 @@
       "system_req": "Requisitos de Sistema",
       "php_req_version": "PHP (versão {version} obrigatória)",
       "check_req": "Verificar Requisitos",
-      "system_req_desc": "O TUC Now tem alguns requisitos de servidor. Verifique se o seu servidor possui a versão do PHP necessária e todas as extensões mencionadas abaixo."
+      "system_req_desc": "O TUC Book tem alguns requisitos de servidor. Verifique se o seu servidor possui a versão do PHP necessária e todas as extensões mencionadas abaixo."
     },
     "errors": {
       "migrate_failed": "Falha na migração",

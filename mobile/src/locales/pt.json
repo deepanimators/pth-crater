@@ -468,11 +468,11 @@
   },
   "update_app": {
     "title": "Versão Do App Expirado!",
-    "description": "Esta versão do app está desatualizada. Por favor, instale a atualização mais recente para continuar usando TUC Now."
+    "description": "Esta versão do app está desatualizada. Por favor, instale a atualização mais recente para continuar usando TUC Book."
   },
   "endpoint": {
     "endpoint_url": "URL do Terminal",
-    "endpoint_desc": "Acima URL será usada para se conectar com sua instalação autohospedada de TUC Now.",
+    "endpoint_desc": "Acima URL será usada para se conectar com sua instalação autohospedada de TUC Book.",
     "url_placeholder": "Eg: https://crmapp.pthapp.co.in",
     "alert_invalid_url": "URL inválida"
   },

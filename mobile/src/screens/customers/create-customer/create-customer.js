@@ -1,5 +1,5 @@
 import React, {Component} from 'react';
-import {Field, change, initialize} from 'redux-form';
+import {Field, FieldArray, change, initialize} from 'redux-form';
 import {pick} from 'lodash';
 import t from 'locales/use-translation';
 import {IProps, IStates} from './create-customer-type.d';
@@ -11,7 +11,14 @@ import {CurrencySelectModal} from '@/select-modal';
 import {routes} from '@/navigation';
 import {getApiFormattedCustomFields} from '@/utils';
 import options from './customer-dropdown';
-import {addressParams, isAddress} from 'stores/customer/helpers';
+import {
+  addressParams,
+  isAddress,
+  contactsToForm,
+  contactsToParams,
+  DOCUMENT_TYPES
+} from 'stores/customer/helpers';
+import {CustomerContacts} from './customer-contacts';
 import {
   BaseButton,
   BaseButtonGroup,
@@ -19,7 +26,8 @@ import {
   BaseSelect,
   BaseSwitch,
   CustomField,
-  DefaultLayout
+  DefaultLayout,
+  RadioButtonGroup
 } from '@/components';
 import {
   addCustomer,
@@ -70,9 +78,15 @@ export default class CreateCustomer extends Component<IProps, IStates> {
       'shipping',
       'fields',
       'enable_portal',
-      'password_added'
+      'password_added',
+      'document_type'
     ]);
-    data = {...data, isEditScreen: true};
+    data = {
+      ...data,
+      document_type: customer?.document_type ?? DOCUMENT_TYPES.INVOICE,
+      contacts: contactsToForm(customer?.contacts),
+      isEditScreen: true
+    };
     dispatch(initialize(CREATE_CUSTOMER_FORM, data));
     this.setState({isFetchingInitialData: false});
   };
@@ -97,7 +111,9 @@ export default class CreateCustomer extends Component<IProps, IStates> {
         ...values,
         customFields: getApiFormattedCustomFields(values?.customFields),
         billing: addressParams(values?.billing),
-        shipping: addressParams(values?.shipping)
+        shipping: addressParams(values?.shipping),
+        document_type: values?.document_type ?? DOCUMENT_TYPES.INVOICE,
+        contacts: contactsToParams(values?.contacts)
       },
       onSuccess
     };
@@ -223,6 +239,31 @@ export default class CreateCustomer extends Component<IProps, IStates> {
           hint={t('customers.prefix')}
           refLinkFn={ref => (customerRefs.prefix = ref)}
           disabled={disabled}
+        />
+
+        <Field
+          name="document_type"
+          component={RadioButtonGroup}
+          hint={t('tucbook.document_type')}
+          options={[
+            {key: DOCUMENT_TYPES.INVOICE, label: t('tucbook.document_type_invoice')},
+            {
+              key: DOCUMENT_TYPES.BILL_OF_SUPPLY,
+              label: t('tucbook.document_type_bill_of_supply')
+            }
+          ]}
+          initialValue={this.props.formValues?.document_type ?? DOCUMENT_TYPES.INVOICE}
+          theme={theme}
+          disabled={disabled}
+        />
+
+        <FieldArray
+          name="contacts"
+          component={CustomerContacts}
+          theme={theme}
+          disabled={disabled}
+          dispatch={this.props.dispatch}
+          formName={CREATE_CUSTOMER_FORM}
         />
 
         <CustomField {...this.props} />

@@ -31,7 +31,7 @@ Ordered by value for a GST-registered Indian small business. Each item lists why
 - Payments apply to one invoice and cannot exceed it; advances/overpayments are not possible yet.
 - Expenses have no GST, so Input GST is never posted automatically.
 - Combined GST tax types (e.g. "GST 18%") post to Other Taxes Payable unless named CGST/SGST/IGST.
-- Reports cover one company at a time (no consolidation across Portmytech and TUC Now).
+- Reports cover one company at a time (no consolidation across Portmytech and TUC Book).
 - Statement upload is limited by the host's ~64 KB request limit; the browser splits files into small batches automatically. Very large statements (> ~20,000 lines) take a few minutes.
 - Backups are encrypted exports; downloading is capped at ~4.4 MB by the host (fine for current size).
 

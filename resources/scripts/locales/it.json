@@ -690,7 +690,7 @@
     "no_reviews_found": "Non ci sono ancora recensioni per questo modulo!",
     "module_not_purchased": "Modulo non acquistato",
     "module_not_found": "Modulo non trovato",
-    "version_not_supported": "This module version doesn't support the current version of TUC Now",
+    "version_not_supported": "This module version doesn't support the current version of TUC Book",
     "last_updated": "Ultimo aggiornamento il",
     "connect_installation": "Collega la tua installazione",
     "api_token_description": "Accedi a {url} e collega questa installazione inserendo l'API Token. I moduli acquistati verranno visualizzati qui dopo aver stabilito la connessione.",
@@ -1244,7 +1244,7 @@
     },
     "disk": {
       "title": "Disco File | Dischi File",
-      "description": "Per impostazione predefinita, TUC Now utilizzerà il disco locale per salvare backup, avatar e altri file di immagine. Puoi configurare più di un driver disco come DigitalOcean, S3 e Dropbox in base alle tue preferenze.",
+      "description": "Per impostazione predefinita, TUC Book utilizzerà il disco locale per salvare backup, avatar e altri file di immagine. Puoi configurare più di un driver disco come DigitalOcean, S3 e Dropbox in base alle tue preferenze.",
       "created_at": "creato il",
       "dropbox": "dropbox",
       "name": "Nome",
@@ -1289,7 +1289,7 @@
       "disk_setting_description": " Abilita questa opzione, se vuoi salvare automaticamente una copia di ogni PDF Fattura, Preventivo e Ricevuta di Pagamento sul tuo disco predefinito. Attivare questa opzione diminuirà il tempo di caricamento durante la visualizzazione dei PDF.",
       "select_disk": "Seleziona Disco",
       "disk_settings": "Impostazioni Disco",
-      "confirm_delete": "I file e le cartelle esistenti nel disco specificato non saranno toccati, ma la configurazione del disco sarà eliminata dal TUC Now",
+      "confirm_delete": "I file e le cartelle esistenti nel disco specificato non saranno toccati, ma la configurazione del disco sarà eliminata dal TUC Book",
       "action": "Azione",
       "edit_file_disk": "Modifica Disco File",
       "success_create": "Disco aggiunto correttamente",
@@ -1368,7 +1368,7 @@
     },
     "verify_domain": {
       "title": "Verifica Dominio",
-      "desc": "TUC Now utilizza l'autenticazione basata su sessione, che richiede la verifica del dominio per scopi di sicurezza. Inserisci il dominio su cui accederai alla tua applicazione web.",
+      "desc": "TUC Book utilizza l'autenticazione basata su sessione, che richiede la verifica del dominio per scopi di sicurezza. Inserisci il dominio su cui accederai alla tua applicazione web.",
       "app_domain": "Dominio App",
       "verify_now": "Verifica Ora",
       "success": "Dominio Verificato Con Successo.",
@@ -1397,7 +1397,7 @@
       "system_req": "Requisiti di Sistema",
       "php_req_version": "Php (versione {version} richiesta)",
       "check_req": "Controllo Requisiti",
-      "system_req_desc": "TUC Now ha alcuni requisiti di sistema. Assicurati che il server ha la versione di php richiesta e tutte le estensioni necessarie."
+      "system_req_desc": "TUC Book ha alcuni requisiti di sistema. Assicurati che il server ha la versione di php richiesta e tutte le estensioni necessarie."
     },
     "errors": {
       "migrate_failed": "Migrazione Fallita",

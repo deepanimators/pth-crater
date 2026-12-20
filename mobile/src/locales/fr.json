@@ -468,7 +468,7 @@
   },
   "update_app": {
     "title": "Version de l'application expirée !",
-    "description": "Cette version de l'application est hors de date. Veuillez installer la dernière mise à jour pour continuer à utiliser TUC Now."
+    "description": "Cette version de l'application est hors de date. Veuillez installer la dernière mise à jour pour continuer à utiliser TUC Book."
   },
   "endpoint": {
     "endpoint_url": "URL du noeud final",

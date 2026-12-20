@@ -864,7 +864,7 @@
       "company_info": "Dane firmy",
       "company_name": "Nazwa firmy",
       "company_logo": "Logo firmy",
-      "section_description": "Informacje o Twojej firmie, które będą wyświetlane na fakturach, ofertach i innych dokumentach stworzonych przez TUC Now.",
+      "section_description": "Informacje o Twojej firmie, które będą wyświetlane na fakturach, ofertach i innych dokumentach stworzonych przez TUC Book.",
       "phone": "Telefon",
       "country": "Kraj",
       "state": "Województwo",
@@ -1126,7 +1126,7 @@
       "title": "Rodzaje opodatkowania",
       "add_tax": "Dodaj podatek",
       "edit_tax": "Edytuj podatek",
-      "description": "Możesz dodawać lub usuwać podatki. TUC Now obsługuje podatki od poszczególnych produktów, jak również na fakturze.",
+      "description": "Możesz dodawać lub usuwać podatki. TUC Book obsługuje podatki od poszczególnych produktów, jak również na fakturze.",
       "add_new_tax": "Dodaj nowy podatek",
       "tax_settings": "Ustawienia podatku",
       "tax_per_item": "Podatek na produkt",
@@ -1244,7 +1244,7 @@
     },
     "disk": {
       "title": "Dysk plików | Dyski plików",
-      "description": "Domyślnie TUC Now użyje twojego lokalnego dysku do zapisywania kopii zapasowych, awatara i innych plików obrazu. Możesz skonfigurować więcej niż jeden serwer dysku, taki jak DigitalOcean, S3 i Dropbox, zgodnie z Twoimi preferencjami.",
+      "description": "Domyślnie TUC Book użyje twojego lokalnego dysku do zapisywania kopii zapasowych, awatara i innych plików obrazu. Możesz skonfigurować więcej niż jeden serwer dysku, taki jak DigitalOcean, S3 i Dropbox, zgodnie z Twoimi preferencjami.",
       "created_at": "utworzono w",
       "dropbox": "dropbox",
       "name": "Nazwa",
@@ -1368,7 +1368,7 @@
     },
     "verify_domain": {
       "title": "Weryfikacja domeny",
-      "desc": "TUC Now używa uwierzytelniania opartego na sesji, które wymaga weryfikacji domeny dla celów bezpieczeństwa. Wprowadź domenę, na której będziesz mieć dostęp do swojej aplikacji internetowej.",
+      "desc": "TUC Book używa uwierzytelniania opartego na sesji, które wymaga weryfikacji domeny dla celów bezpieczeństwa. Wprowadź domenę, na której będziesz mieć dostęp do swojej aplikacji internetowej.",
       "app_domain": "Domena aplikacji",
       "verify_now": "Potwierdź teraz",
       "success": "Pomyślnie zweryfikowano domenę.",
@@ -1397,7 +1397,7 @@
       "system_req": "Wymagania systemowe",
       "php_req_version": "Minimalna wersja Php (wymagana wersja {version})",
       "check_req": "Sprawdź wymagania",
-      "system_req_desc": "TUC Now posiada kilka wymagań serwera. Upewnij się, że Twój serwer ma wymaganą wersję php oraz wszystkie rozszerzenia wymienione poniżej."
+      "system_req_desc": "TUC Book posiada kilka wymagań serwera. Upewnij się, że Twój serwer ma wymaganą wersję php oraz wszystkie rozszerzenia wymienione poniżej."
     },
     "errors": {
       "migrate_failed": "Migracja nie powiodła się",

@@ -472,7 +472,7 @@
   },
   "endpoint": {
     "endpoint_url": "URL крајње тачке",
-    "endpoint_desc": "Изнад URL-а ће се користити за повезивање са вашом самохостованом инсталацијом TUC Now.",
+    "endpoint_desc": "Изнад URL-а ће се користити за повезивање са вашом самохостованом инсталацијом TUC Book.",
     "url_placeholder": "Нпр: https://crmapp.pthapp.co.in",
     "alert_invalid_url": "Неважећи URL"
   },

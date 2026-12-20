@@ -468,7 +468,7 @@
   },
   "update_app": {
     "title": "Phiên Bản Ứng Dụng Đã Hết Hạn!",
-    "description": "Phiên bản này của ứng dụng không được ngày. Hãy cài đặt bản cập nhật mới nhất để tiếp tục sử dụng TUC Now."
+    "description": "Phiên bản này của ứng dụng không được ngày. Hãy cài đặt bản cập nhật mới nhất để tiếp tục sử dụng TUC Book."
   },
   "endpoint": {
     "endpoint_url": "URL điểm cuối",

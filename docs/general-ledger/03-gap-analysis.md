@@ -3,7 +3,7 @@
 Priority: **P0** = required by the product brief, release blocker. **P1** = strongly expected by any accounting user, cheap enough to add in the same release. **P2** = valuable, scheduled in the roadmap.
 
 "Fixed by" names the work package in [CONTRACT.md](CONTRACT.md) / [04-design.md](04-design.md):
-**B1** schema + ledger core + chart of accounts · **B2** auto-posting + back-fill + reconciliation to documents · **B3** reports · **B4** bank accounts, statement import, categorisation rules, reconciliation · **F** frontend (Accounting menu, screens, TUC Now strings) · **Docs** this folder. (Names are indicative: map them to the actual task owners.)
+**B1** schema + ledger core + chart of accounts · **B2** auto-posting + back-fill + reconciliation to documents · **B3** reports · **B4** bank accounts, statement import, categorisation rules, reconciliation · **F** frontend (Accounting menu, screens, TUC Book strings) · **Docs** this folder. (Names are indicative: map them to the actual task owners.)
 
 ## A. Items in the user's brief
 
@@ -24,7 +24,7 @@ Priority: **P0** = required by the product brief, release blocker. **P1** = stro
 | A13 | No categorisation rules | P0 | B4 + F | Priority ordered rules (contains/starts with/regex, in/out direction), auto-categorise button, "create rule from this transaction". |
 | A14 | No categorisation → journal entries | P0 | B4 | Categorised bank line posts `Dr/Cr bank ↔ chosen account`; changing or ignoring the line voids the entry. |
 | A15 | No reconciliation / matching | P0 | B4 + F | Suggest matches to existing payments (deposits) and expenses (withdrawals) by amount + date window + name similarity; matched lines do **not** post a second entry. |
-| A16 | No Accounting menu / UI | P0 | F | Sidebar group, owner-only, TUC Now naming. |
+| A16 | No Accounting menu / UI | P0 | F | Sidebar group, owner-only, TUC Book naming. |
 | A17 | No opening balances | P0 | B1 + F | Manual journal against 3900 Opening Balance Equity with a guided screen. |
 | A18 | No manual journal entries | P0 | B1 + F | Required for depreciation, accruals, corrections. |
 

@@ -468,7 +468,7 @@
   },
   "update_app": {
     "title": "App-Version abgelaufen!",
-    "description": "Diese Version der App ist nicht mehr aktuell. Bitte installieren Sie das neueste Update, um TUC Now zu verwenden."
+    "description": "Diese Version der App ist nicht mehr aktuell. Bitte installieren Sie das neueste Update, um TUC Book zu verwenden."
   },
   "endpoint": {
     "endpoint_url": "Endpunkt-URL",

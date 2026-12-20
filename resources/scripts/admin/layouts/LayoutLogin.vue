@@ -149,7 +149,7 @@ const pageDescription = computed(() => {
     return window.login_page_description
   }
 
-  return 'TUC Now helps you track expenses, record payments & generate beautiful invoices & estimates.'
+  return 'TUC Book helps you track expenses, record payments & generate beautiful invoices & estimates.'
 })
 
 const copyrightText = computed(() => {

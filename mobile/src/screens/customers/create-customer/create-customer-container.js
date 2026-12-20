@@ -35,7 +35,9 @@ const mapStateToProps = (state, {route}) => ({
     customFields: null,
     billing: null,
     shipping: null,
-    enable_portal: false
+    enable_portal: false,
+    document_type: 'INVOICE',
+    contacts: []
   }
 });
 

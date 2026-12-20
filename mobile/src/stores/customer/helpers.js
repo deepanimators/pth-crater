@@ -147,10 +147,10 @@ export const validateContacts = contacts => {
     if (!`${c?.name ?? ''}`.trim()) row.name = 'validation.required';
     const email = `${c?.email ?? ''}`.trim();
     if (!EMAIL.test(email)) row.email = 'validation.email';
-    else if (seen[email.toLowerCase()]) row.email = 'tucnow.duplicate_email';
+    else if (seen[email.toLowerCase()]) row.email = 'tucbook.duplicate_email';
     else seen[email.toLowerCase()] = true;
     if (Object.keys(row).length) errors[i] = row;
   });
-  if ((contacts ?? []).length > 25) errors._max = 'tucnow.max_contacts';
+  if ((contacts ?? []).length > 25) errors._max = 'tucbook.max_contacts';
   return errors;
 };

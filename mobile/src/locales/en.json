@@ -482,11 +482,11 @@
   },
   "update_app": {
     "title": "App Version Expired!",
-    "description": "This version of the app is out of date. Please install the latest update to keep using TUC Now."
+    "description": "This version of the app is out of date. Please install the latest update to keep using TUC Book."
   },
   "endpoint": {
     "endpoint_url": "Endpoint URL",
-    "endpoint_desc": "Above URL will be used to connect with your self-hosted installation of TUC Now.",
+    "endpoint_desc": "Above URL will be used to connect with your self-hosted installation of TUC Book.",
     "url_placeholder": "Eg: https://crmapp.pthapp.co.in",
     "alert_invalid_url": "Invalid URL"
   },

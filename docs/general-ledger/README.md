@@ -1,6 +1,6 @@
-# TUC Now – Embedded General Ledger
+# TUC Book – Embedded General Ledger
 
-Documentation set for the accounting module added to TUC Now (Laravel 8 + Vue, Postgres on Neon, hosted on Vercel).
+Documentation set for the accounting module added to TUC Book (Laravel 8 + Vue, Postgres on Neon, hosted on Vercel).
 
 ## What it is
 
@@ -47,4 +47,4 @@ Invoices you send and payments you record post to the ledger automatically – n
 
 ## Naming
 
-User-facing text says **TUC Now**. Internal PHP namespaces remain `Crater\` (inherited from the open-source base) and are not renamed.
+User-facing text says **TUC Book**. Internal PHP namespaces remain `Crater\` (inherited from the open-source base) and are not renamed.

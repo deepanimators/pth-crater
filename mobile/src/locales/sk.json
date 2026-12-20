@@ -441,11 +441,11 @@
   },
   "updateApp": {
     "title": "Vypršala platnosť aplikácie",
-    "description": "Táto verzia aplikácie je zastaraná. Ak chcete ďalej používať TUC Now, nainštalujte si najnovšiu aktualizáciu. "
+    "description": "Táto verzia aplikácie je zastaraná. Ak chcete ďalej používať TUC Book, nainštalujte si najnovšiu aktualizáciu. "
   },
   "endpoint": {
     "endpointURL": "URL Adresa serveru",
-    "endpointDesc": "Vyššie uvedená adresa URL sa použije na spojenie s vašim serverom TUC Now",
+    "endpointDesc": "Vyššie uvedená adresa URL sa použije na spojenie s vašim serverom TUC Book",
     "urlPlaceHolder": "Eg: https://crmapp.pthapp.co.in",
     "alertInvalidUrl": "Neplatná adresa"
   },
