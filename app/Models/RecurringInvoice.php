@@ -371,7 +371,7 @@ class RecurringInvoice extends Model
             $data = [
                 'body' => CompanySetting::getSetting('invoice_mail_body', $this->company_id),
                 'from' => config('mail.from.address'),
-                'to' => $this->customer->email,
+                'to' => \Crater\Support\Recipients::forCustomer($this->customer),
                 'subject' => 'New Invoice',
                 'invoice' => $invoice->toArray(),
                 'customer' => $invoice->customer->toArray(),

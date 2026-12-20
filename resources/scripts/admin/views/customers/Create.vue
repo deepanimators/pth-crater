@@ -177,6 +177,23 @@
 
         <BaseDivider class="mb-5 md:mb-8" />
 
+        <!-- Contacts -->
+
+        <div class="grid grid-cols-5 gap-4 mb-8">
+          <h6 class="col-span-5 text-lg font-semibold text-left lg:col-span-1">
+            {{ $t('customers.contacts') }}
+          </h6>
+
+          <div class="col-span-5 lg:col-span-4">
+            <CustomerContactsEditor
+              v-model="customerStore.currentCustomer.contacts"
+              :errors="contactErrors"
+            />
+          </div>
+        </div>
+
+        <BaseDivider class="mb-5 md:mb-8" />
+
         <!-- Portal Access-->
 
         <div class="grid grid-cols-5 gap-4 mb-8">
@@ -615,6 +632,8 @@ import { useCustomFieldStore } from '@/scripts/admin/stores/custom-field'
 import CustomerCustomFields from '@/scripts/admin/components/custom-fields/CreateCustomFields.vue'
 import { useGlobalStore } from '@/scripts/admin/stores/global'
 import CopyInputField from '@/scripts/admin/components/CopyInputField.vue'
+import CustomerContactsEditor from '@/scripts/admin/components/CustomerContactsEditor.vue'
+import { validateContacts } from '@/scripts/helpers/email-list'
 import { useCompanyStore } from '@/scripts/admin/stores/company'
 
 const customerStore = useCustomerStore()
@@ -625,6 +644,17 @@ const companyStore = useCompanyStore()
 const customFieldValidationScope = 'customFields'
 
 const { t } = useI18n()
+
+const contactErrors = ref({})
+
+function checkContacts() {
+  contactErrors.value = validateContacts(customerStore.currentCustomer.contacts, {
+    name: t('customers.contact_name_required'),
+    email: t('customers.contact_invalid'),
+    duplicate: t('customers.contact_invalid'),
+  })
+  return Object.keys(contactErrors.value).length === 0
+}
 
 const documentTypeOptions = computed(() => [
   { value: 'INVOICE', label: t('customers.document_type_invoice') },
@@ -751,6 +781,10 @@ customerStore.fetchCustomerInitialSettings(isEdit.value)
 
 async function submitCustomerData() {
   v$.value.$touch()
+
+  if (!checkContacts()) {
+    return true
+  }
 
   if (v$.value.$invalid) {
     return true

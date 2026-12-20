@@ -43,6 +43,11 @@ class CustomerResource extends JsonResource
             'shipping' => $this->when($this->shippingAddress, function () {
                 return new AddressResource($this->shippingAddress);
             }),
+            'contacts' => $this->when($this->relationLoaded('contacts'), function () {
+                return $this->contacts->map(function ($c) {
+                    return $c->only(['id', 'name', 'email', 'phone', 'position', 'is_primary', 'receive_emails']);
+                })->values();
+            }),
             'fields' => $this->when($this->fields->isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),

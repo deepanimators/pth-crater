@@ -15,6 +15,7 @@ export default function () {
     shipping: { ...addressStub },
     customFields: [],
     fields: [],
+    contacts: [],
     enable_portal: false,
   }
 }

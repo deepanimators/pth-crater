@@ -35,6 +35,11 @@ class SendInvoiceRequest extends FormRequest
             ],
             'to' => [
                 'required',
+                new \Crater\Rules\EmailList(),
+            ],
+            'cc' => [
+                'nullable',
+                new \Crater\Rules\EmailListOptional(),
             ],
         ];
     }

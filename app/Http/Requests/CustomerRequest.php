@@ -57,6 +57,39 @@ class CustomerRequest extends FormRequest
                 'nullable',
                 'in:INVOICE,BILL_OF_SUPPLY',
             ],
+            'contacts' => [
+                'nullable',
+                'array',
+                'max:25',
+            ],
+            'contacts.*.name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+            'contacts.*.email' => [
+                'required',
+                'email',
+                'distinct:ignore_case',
+            ],
+            'contacts.*.phone' => [
+                'nullable',
+                'string',
+                'max:50',
+            ],
+            'contacts.*.position' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
+            'contacts.*.is_primary' => [
+                'nullable',
+                'boolean',
+            ],
+            'contacts.*.receive_emails' => [
+                'nullable',
+                'boolean',
+            ],
             'enable_portal' => [
 
                 'boolean'
@@ -158,6 +191,14 @@ class CustomerRequest extends FormRequest
                 'company_id' => $this->header('company'),
             ])
             ->toArray();
+    }
+
+    /**
+     * Submitted contacts, or null when the client did not send the field.
+     */
+    public function getContacts()
+    {
+        return $this->has('contacts') ? ($this->validated()['contacts'] ?? []) : null;
     }
 
     public function getShippingAddress()

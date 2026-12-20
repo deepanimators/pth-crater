@@ -24,6 +24,32 @@
       />
     </BaseDescriptionList>
 
+    <div v-if="selectedViewCustomer?.contacts?.length" class="mt-5">
+      <p class="mb-2 text-sm font-medium text-gray-500">
+        {{ $t('customers.contacts') }}
+      </p>
+      <div
+        v-for="c in selectedViewCustomer.contacts"
+        :key="c.id"
+        class="py-2 text-sm border-b border-gray-100"
+      >
+        <span class="font-medium text-gray-900">{{ c.name }}</span>
+        <span v-if="c.position" class="text-gray-500"> · {{ c.position }}</span>
+        <span
+          v-if="c.is_primary"
+          class="px-2 ml-2 text-xs text-white rounded-full bg-primary-500"
+        >
+          {{ $t('customers.contact_primary') }}
+        </span>
+        <div class="text-gray-600">
+          {{ c.email }}<span v-if="c.phone"> · {{ c.phone }}</span>
+          <span v-if="!c.receive_emails" class="ml-2 text-xs text-gray-400">
+            (no emails)
+          </span>
+        </div>
+      </div>
+    </div>
+
     <BaseDescriptionList class="mt-5">
       <BaseDescriptionListItem
         :content-loading="contentLoading"

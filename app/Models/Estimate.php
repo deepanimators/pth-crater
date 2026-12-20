@@ -363,7 +363,17 @@ class Estimate extends Model implements HasMedia
             $this->save();
         }
 
-        \Mail::to($data['to'])->send(new SendEstimateMail($data));
+        $to = \Crater\Support\Recipients::parse($data['to']);
+        $cc = \Crater\Support\Recipients::parse($data['cc'] ?? []);
+        $data['to'] = implode(', ', $to);
+
+        $mailer = \Mail::to($to);
+
+        if ($cc) {
+            $mailer->cc($cc);
+        }
+
+        $mailer->send(new SendEstimateMail($data));
 
         return [
             'success' => true,

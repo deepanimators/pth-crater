@@ -134,7 +134,7 @@ class CustomerStatsController extends Controller
 
         $customer = Customer::find($customer->id);
 
-        return (new CustomerResource($customer))
+        return (new CustomerResource($customer->loadMissing('contacts')))
             ->additional(['meta' => [
                 'chartData' => $chartData
             ]]);

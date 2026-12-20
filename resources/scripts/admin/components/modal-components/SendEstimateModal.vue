@@ -35,11 +35,22 @@
             required
             :error="v$.to.$error && v$.to.$errors[0].$message"
           >
-            <BaseInput
+            <RecipientsInput
               v-model="estimateMailForm.to"
-              type="text"
+              :choices="recipientOptions"
               :invalid="v$.to.$error"
-              @input="v$.to.$touch()"
+              @touch="v$.to.$touch()"
+            />
+          </BaseInputGroup>
+          <BaseInputGroup
+            label="CC"
+            :error="v$.cc.$error && v$.cc.$errors[0].$message"
+          >
+            <RecipientsInput
+              v-model="estimateMailForm.cc"
+              :invalid="v$.cc.$error"
+              placeholder="cc@example.com"
+              @touch="v$.cc.$touch()"
             />
           </BaseInputGroup>
           <BaseInputGroup
@@ -165,7 +176,8 @@ const estimateMailFields = ref([
 let estimateMailForm = reactive({
   id: null,
   from: null,
-  to: null,
+  to: '',
+  cc: '',
   subject: 'New Estimate',
   body: null,
 })
@@ -187,7 +199,10 @@ const rules = {
   },
   to: {
     required: helpers.withMessage(t('validation.required'), required),
-    email: helpers.withMessage(t('validation.email_incorrect'), email),
+    emails: helpers.withMessage(t('validation.email_incorrect'), isValidEmailList),
+  },
+  cc: {
+    emails: helpers.withMessage(t('validation.email_incorrect'), isValidOptionalEmailList),
   },
   subject: {
     required: helpers.withMessage(t('validation.required'), required),
@@ -216,7 +231,8 @@ async function setInitialData() {
   }
 
   if (modalData.value) {
-    estimateMailForm.to = modalData.value.customer.email
+    estimateMailForm.to = defaultRecipients(modalData.value.customer)
+    estimateMailForm.cc = ''
   }
 
   estimateMailForm.body =

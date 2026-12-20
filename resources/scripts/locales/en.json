@@ -237,7 +237,16 @@
     "updated_message": "Customer updated successfully",
     "address_updated_message": "Address Information Updated succesfully",
     "deleted_message": "Customer deleted successfully | Customers deleted successfully",
-    "edit_currency_not_allowed": "Cannot change currency once transactions created."
+    "edit_currency_not_allowed": "Cannot change currency once transactions created.",
+    "contacts": "Contacts",
+    "contacts_help": "Add people who should receive emails (invoices, estimates, payments) for this customer. The email above stays the main address.",
+    "contact_position": "Position",
+    "contact_primary": "Primary",
+    "contact_receives_emails": "Receives emails",
+    "add_contact": "Add contact",
+    "contact_invalid": "Enter a valid email address",
+    "contact_name_required": "Name is required",
+    "contact_person_name": "Name"
   },
   "items": {
     "title": "Items",

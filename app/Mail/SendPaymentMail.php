@@ -35,7 +35,7 @@ class SendPaymentMail extends Mailable
     {
         $log = EmailLog::create([
             'from' => $this->data['from'],
-            'to' => $this->data['to'],
+            'to' => is_array($this->data['to']) ? implode(', ', $this->data['to']) : $this->data['to'],
             'subject' => $this->data['subject'],
             'body' => $this->data['body'],
             'mailable_type' => Payment::class,

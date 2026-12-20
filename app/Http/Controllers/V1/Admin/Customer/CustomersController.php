@@ -26,7 +26,7 @@ class CustomersController extends Controller
 
         $customers = Customer::with([
             'creator', 'billingAddress.country', 'shippingAddress.country', 'fields.customField',
-            'company.address', 'currency', 'media',
+            'company.address', 'currency', 'media', 'contacts',
         ])
             ->whereCompany()
             ->applyFilters($request->all())

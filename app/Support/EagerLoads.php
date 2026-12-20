@@ -16,6 +16,7 @@ class EagerLoads
             $prefix.'.shippingAddress.country',
             $prefix.'.fields.customField',
             $prefix.'.media',
+            $prefix.'.contacts',
         ];
     }
 
@@ -64,7 +65,7 @@ class EagerLoads
     {
         return [
             'creator', 'billingAddress.country', 'shippingAddress.country', 'fields.customField',
-            'company.address', 'currency', 'media',
+            'company.address', 'currency', 'media', 'contacts',
         ];
     }
 

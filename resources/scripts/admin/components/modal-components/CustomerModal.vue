@@ -134,6 +134,13 @@
             </BaseInputGrid>
           </BaseTab>
 
+          <BaseTab :title="$t('customers.contacts')" class="!mt-2">
+            <CustomerContactsEditor
+              v-model="customerStore.currentCustomer.contacts"
+              :errors="contactErrors"
+            />
+          </BaseTab>
+
           <BaseTab :title="$t('customers.portal_access')">
             <BaseInputGrid class="col-span-5 lg:col-span-4">
               <div class="md:col-span-2">
@@ -492,6 +499,8 @@ import { useCompanyStore } from '@/scripts/admin/stores/company'
 import { useGlobalStore } from '@/scripts/admin/stores/global'
 import { useInvoiceStore } from '@/scripts/admin/stores/invoice'
 import CopyInputField from '@/scripts/admin/components/CopyInputField.vue'
+import CustomerContactsEditor from '@/scripts/admin/components/CustomerContactsEditor.vue'
+import { validateContacts } from '@/scripts/helpers/email-list'
 import { useNotificationStore } from '@/scripts/stores/notification'
 import { useRecurringInvoiceStore } from '@/scripts/admin/stores/recurring-invoice'
 
@@ -507,6 +516,17 @@ const notificationStore = useNotificationStore()
 let isFetchingInitialData = ref(false)
 
 const { t } = useI18n()
+
+const contactErrors = ref({})
+
+function checkContacts() {
+  contactErrors.value = validateContacts(customerStore.currentCustomer.contacts, {
+    name: t('customers.contact_name_required'),
+    email: t('customers.contact_invalid'),
+    duplicate: t('customers.contact_invalid'),
+  })
+  return Object.keys(contactErrors.value).length === 0
+}
 
 const documentTypeOptions = computed(() => [
   { value: 'INVOICE', label: t('customers.document_type_invoice') },
@@ -627,6 +647,10 @@ async function setInitialData() {
 
 async function submitCustomerData() {
   v$.value.$touch()
+
+  if (!checkContacts()) {
+    return true
+  }
 
   if (v$.value.$invalid && customerStore.currentCustomer.email === '') {
     notificationStore.showNotification({

@@ -34,11 +34,22 @@
             required
             :error="v$.to.$error && v$.to.$errors[0].$message"
           >
-            <BaseInput
+            <RecipientsInput
               v-model="invoiceMailForm.to"
-              type="text"
+              :choices="recipientOptions"
               :invalid="v$.to.$error"
-              @input="v$.to.$touch()"
+              @touch="v$.to.$touch()"
+            />
+          </BaseInputGroup>
+          <BaseInputGroup
+            label="CC"
+            :error="v$.cc.$error && v$.cc.$errors[0].$message"
+          >
+            <RecipientsInput
+              v-model="invoiceMailForm.cc"
+              :invalid="v$.cc.$error"
+              placeholder="cc@example.com"
+              @touch="v$.cc.$touch()"
             />
           </BaseInputGroup>
           <BaseInputGroup
@@ -153,6 +164,13 @@ import { useNotificationStore } from '@/scripts/stores/notification'
 import { useI18n } from 'vue-i18n'
 import { useInvoiceStore } from '@/scripts/admin/stores/invoice'
 import { useVuelidate } from '@vuelidate/core'
+import RecipientsInput from '@/scripts/admin/components/RecipientsInput.vue'
+import {
+  isValidEmailList,
+  isValidOptionalEmailList,
+  defaultRecipients,
+  recipientChoices,
+} from '@/scripts/helpers/email-list'
 import { required, email, helpers } from '@vuelidate/validators'
 import { useMailDriverStore } from '@/scripts/admin/stores/mail-driver'
 
@@ -180,7 +198,8 @@ const invoiceMailFields = ref([
 const invoiceMailForm = reactive({
   id: null,
   from: null,
-  to: null,
+  to: '',
+  cc: '',
   subject: 'New Invoice',
   body: null,
 })
@@ -188,6 +207,10 @@ const invoiceMailForm = reactive({
 const modalActive = computed(() => {
   return modalStore.active && modalStore.componentName === 'SendInvoiceModal'
 })
+
+const recipientOptions = computed(() =>
+  recipientChoices(modalData.value && modalData.value.customer)
+)
 
 const modalTitle = computed(() => {
   return modalStore.title
@@ -204,7 +227,10 @@ const rules = {
   },
   to: {
     required: helpers.withMessage(t('validation.required'), required),
-    email: helpers.withMessage(t('validation.email_incorrect'), email),
+    emails: helpers.withMessage(t('validation.email_incorrect'), isValidEmailList),
+  },
+  cc: {
+    emails: helpers.withMessage(t('validation.email_incorrect'), isValidOptionalEmailList),
   },
   subject: {
     required: helpers.withMessage(t('validation.required'), required),
@@ -233,7 +259,8 @@ async function setInitialData() {
   }
 
   if (modalData.value) {
-    invoiceMailForm.to = modalData.value.customer.email
+    invoiceMailForm.to = defaultRecipients(modalData.value.customer)
+    invoiceMailForm.cc = ''
   }
 
   invoiceMailForm.body = companyStore.selectedCompanySettings.invoice_mail_body

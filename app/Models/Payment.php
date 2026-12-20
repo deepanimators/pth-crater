@@ -135,7 +135,17 @@ class Payment extends Model implements HasMedia
     {
         $data = $this->sendPaymentData($data);
 
-        \Mail::to($data['to'])->send(new SendPaymentMail($data));
+        $to = \Crater\Support\Recipients::parse($data['to']);
+        $cc = \Crater\Support\Recipients::parse($data['cc'] ?? []);
+        $data['to'] = implode(', ', $to);
+
+        $mailer = \Mail::to($to);
+
+        if ($cc) {
+            $mailer->cc($cc);
+        }
+
+        $mailer->send(new SendPaymentMail($data));
 
         return [
             'success' => true,

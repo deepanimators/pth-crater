@@ -470,7 +470,17 @@ class Invoice extends Model implements HasMedia
     {
         $data = $this->sendInvoiceData($data);
 
-        \Mail::to($data['to'])->send(new SendInvoiceMail($data));
+        $to = \Crater\Support\Recipients::parse($data['to']);
+        $cc = \Crater\Support\Recipients::parse($data['cc'] ?? []);
+        $data['to'] = implode(', ', $to);
+
+        $mailer = \Mail::to($to);
+
+        if ($cc) {
+            $mailer->cc($cc);
+        }
+
+        $mailer->send(new SendInvoiceMail($data));
 
         if ($this->status == Invoice::STATUS_DRAFT) {
             $this->status = Invoice::STATUS_SENT;

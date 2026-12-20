@@ -179,6 +179,39 @@ class Customer extends Authenticatable implements HasMedia
         return true;
     }
 
+    public function contacts()
+    {
+        return $this->hasMany(CustomerContact::class)->orderByDesc('is_primary')->orderBy('id');
+    }
+
+    /**
+     * Replace the customer's contacts with the submitted set.
+     */
+    public static function syncContacts($customer, $contacts)
+    {
+        if ($contacts === null) {
+            return;
+        }
+
+        $customer->contacts()->delete();
+
+        $hasPrimary = collect($contacts)->contains(function ($c) {
+            return ! empty($c['is_primary']);
+        });
+
+        foreach (array_values($contacts) as $i => $contact) {
+            $customer->contacts()->create([
+                'company_id' => $customer->company_id,
+                'name' => $contact['name'],
+                'email' => $contact['email'],
+                'phone' => $contact['phone'] ?? null,
+                'position' => $contact['position'] ?? null,
+                'is_primary' => $hasPrimary ? ! empty($contact['is_primary']) : false,
+                'receive_emails' => array_key_exists('receive_emails', $contact) ? (bool) $contact['receive_emails'] : true,
+            ]);
+        }
+    }
+
     public static function createCustomer($request)
     {
         $customer = Customer::create($request->getCustomerPayload());
@@ -201,7 +234,9 @@ class Customer extends Authenticatable implements HasMedia
             $customer->addCustomFields($customFields);
         }
 
-        $customer = Customer::with('billingAddress', 'shippingAddress', 'fields')->find($customer->id);
+        self::syncContacts($customer, $request->getContacts());
+
+        $customer = Customer::with('billingAddress', 'shippingAddress', 'fields', 'contacts')->find($customer->id);
 
         return $customer;
     }
@@ -236,7 +271,9 @@ class Customer extends Authenticatable implements HasMedia
             $customer->updateCustomFields($customFields);
         }
 
-        $customer = Customer::with('billingAddress', 'shippingAddress', 'fields')->find($customer->id);
+        self::syncContacts($customer, $request->getContacts());
+
+        $customer = Customer::with('billingAddress', 'shippingAddress', 'fields', 'contacts')->find($customer->id);
 
         return $customer;
     }
