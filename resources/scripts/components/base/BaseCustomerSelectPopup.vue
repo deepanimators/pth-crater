@@ -93,6 +93,17 @@
               {{ selectedCustomer.billing.name }}
             </label>
 
+            <label
+              v-if="selectedCustomer.billing.address_street_1"
+              class="relative w-11/12 text-sm break-words"
+            >
+              {{ selectedCustomer.billing.address_street_1 }}<span
+                v-if="selectedCustomer.billing.address_street_2"
+                >,
+                {{ selectedCustomer.billing.address_street_2 }}</span
+              >
+            </label>
+
             <label class="relative w-11/12 text-sm truncate">
               <span v-if="selectedCustomer.billing.city">
                 {{ selectedCustomer.billing.city }}
@@ -141,6 +152,17 @@
               class="relative w-11/12 text-sm truncate"
             >
               {{ selectedCustomer.shipping.name }}
+            </label>
+
+            <label
+              v-if="selectedCustomer.shipping.address_street_1"
+              class="relative w-11/12 text-sm break-words"
+            >
+              {{ selectedCustomer.shipping.address_street_1 }}<span
+                v-if="selectedCustomer.shipping.address_street_2"
+                >,
+                {{ selectedCustomer.shipping.address_street_2 }}</span
+              >
             </label>
 
             <label class="relative w-11/12 text-sm truncate">

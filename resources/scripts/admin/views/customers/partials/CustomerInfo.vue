@@ -115,7 +115,7 @@
           v-if="field.type === 'Switch'"
           class="text-sm font-bold leading-5 text-black non-italic"
         >
-          <span v-if="field.default_answer === 1"> Yes </span>
+          <span v-if="field.default_answer === 1 || field.default_answer === true"> Yes </span>
           <span v-else> No </span>
         </p>
         <p v-else class="text-sm font-bold leading-5 text-black non-italic">

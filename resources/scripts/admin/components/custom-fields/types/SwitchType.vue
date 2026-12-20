@@ -15,7 +15,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const inputValue = computed({
-  get: () => props.modelValue === 1,
+  get: () => props.modelValue === 1 || props.modelValue === true,
   set: (value) => {
     const intVal = value ? 1 : 0
 

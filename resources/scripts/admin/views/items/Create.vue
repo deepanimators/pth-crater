@@ -253,9 +253,9 @@ async function loadData() {
   if (isEdit.value) {
     let id = route.params.id
     await itemStore.fetchItem(id)
-    itemStore.currentItem.tax_per_item === 1
-      ? (taxPerItem.value = 'YES')
-      : (taxPerItem.value = 'NO')
+    const itemTaxPerItem = itemStore.currentItem.tax_per_item
+    taxPerItem.value =
+      itemTaxPerItem === 1 || itemTaxPerItem === true ? 'YES' : 'NO'
   }
 
   isFetchingInitialData.value = false

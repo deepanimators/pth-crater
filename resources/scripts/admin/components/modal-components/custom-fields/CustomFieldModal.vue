@@ -276,7 +276,8 @@ const defaultValueComponent = computed(() => {
 })
 
 const isRequiredField = computed({
-  get: () => customFieldStore.currentCustomField.is_required === 1,
+  get: () => customFieldStore.currentCustomField.is_required === 1 ||
+    customFieldStore.currentCustomField.is_required === true,
   set: (value) => {
     const intVal = value ? 1 : 0
     customFieldStore.currentCustomField.is_required = intVal
