@@ -36,7 +36,7 @@ const props = defineProps({
 })
 
 function getCraterLogo() {
-  const imgUrl = new URL('/img/crater-logo.png', import.meta.url)
+  const imgUrl = new URL('/img/tns-logo-color.png', import.meta.url)
   return imgUrl
 }
 </script>

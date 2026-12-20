@@ -34,7 +34,7 @@
       "
     >
       <img v-if="adminLogo" :src="adminLogo" class="h-14" />
-      <MainLogo v-else class="h-6" light-color="white" dark-color="white" />
+      <MainLogo v-else class="h-14" light-color="white" dark-color="white" />
     </router-link>
 
     <!-- toggle button-->

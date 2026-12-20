@@ -22,7 +22,7 @@
                 font-base
               "
             >
-              <MainLogo v-if="!customerLogo" class="h-6" />
+              <MainLogo v-if="!customerLogo" class="h-10" />
               <img v-else :src="customerLogo" class="h-6" />
             </a>
           </div>
