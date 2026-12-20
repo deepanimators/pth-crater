@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 class AuditObserver
 {
     /** Never part of a diff. */
-    protected const IGNORED = ['updated_at', 'created_at', 'deleted_at', 'unique_hash'];
+    protected const IGNORED = ['updated_at', 'created_at', 'deleted_at', 'unique_hash', 'remember_token'];
 
     /** Changes to only these keys count as a status change, not a content edit. */
     protected const STATUS_KEYS = ['status', 'paid_status', 'due_amount', 'base_due_amount', 'overdue', 'sent', 'viewed'];

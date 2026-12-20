@@ -5,6 +5,11 @@ use Crater\Http\Controllers\V1\Admin\Auth\ForgotPasswordController;
 use Crater\Http\Controllers\V1\Admin\Auth\ResetPasswordController;
 use Crater\Http\Controllers\V1\Admin\Accounting\AccountsController as AccountingAccountsController;
 use Crater\Http\Controllers\V1\Admin\Accounting\JournalEntriesController;
+use Crater\Http\Controllers\V1\Admin\Accounting\BankAccountsController;
+use Crater\Http\Controllers\V1\Admin\Accounting\BankTransactionsController;
+use Crater\Http\Controllers\V1\Admin\Accounting\PlaidController;
+use Crater\Http\Controllers\V1\Admin\Accounting\RulesController as AccountingRulesController;
+use Crater\Http\Controllers\V1\Admin\Accounting\TransactionCategoriesController;
 use Crater\Http\Controllers\V1\Admin\Accounting\ReportsController as AccountingReportsController;
 use Crater\Http\Controllers\V1\Admin\Backup\BackupsController;
 use Crater\Http\Controllers\V1\Admin\Backup\DownloadBackupController;
@@ -189,6 +194,9 @@ Route::prefix('/v1')->group(function () {
     });
 
 
+    // Plaid webhook (public by design; inert until Plaid is configured, see PlaidController::webhook)
+    Route::post('/accounting/plaid/webhook', [PlaidController::class, 'webhook']);
+
     Route::middleware(['auth:sanctum', 'company'])->group(function () {
         Route::middleware(['bouncer'])->group(function () {
 
@@ -361,6 +369,43 @@ Route::prefix('/v1')->group(function () {
 
                 Route::get('/reports/{report}', [AccountingReportsController::class, 'show'])
                     ->where('report', 'trial-balance|balance-sheet|income-statement|cash-flow|general-ledger|ar-aging');
+
+                // Banking: accounts, statement import, transactions, categorisation, rules, Plaid
+                Route::get('/bank-accounts/summary', [BankAccountsController::class, 'summary']);
+                Route::post('/bank-accounts/{bank_account}/import/preview', [BankAccountsController::class, 'importPreview']);
+                Route::post('/bank-accounts/{bank_account}/import', [BankAccountsController::class, 'import']);
+                Route::get('/bank-accounts/{bank_account}/reconciliation', [BankAccountsController::class, 'reconciliation']);
+                Route::apiResource('bank-accounts', BankAccountsController::class);
+
+                Route::post('/bank-transactions/auto-categorize', [BankTransactionsController::class, 'autoCategorize']);
+                Route::post('/bank-transactions/{bank_transaction}/categorize', [BankTransactionsController::class, 'categorize']);
+                Route::post('/bank-transactions/{bank_transaction}/match', [BankTransactionsController::class, 'match']);
+                Route::post('/bank-transactions/{bank_transaction}/ignore', [BankTransactionsController::class, 'ignore']);
+                Route::post('/bank-transactions/{bank_transaction}/undo', [BankTransactionsController::class, 'undo']);
+                Route::apiResource('bank-transactions', BankTransactionsController::class)->only(['index', 'show']);
+
+                Route::apiResource('rules', AccountingRulesController::class);
+                Route::apiResource('transaction-categories', TransactionCategoriesController::class)->only(['index', 'store', 'update', 'destroy']);
+
+                Route::post('/plaid/link-token', [PlaidController::class, 'linkToken']);
+                Route::post('/plaid/exchange', [PlaidController::class, 'exchange']);
+                Route::post('/plaid/sync', [PlaidController::class, 'sync']);
+            });
+
+
+            // Audit log (owner only, read-only)
+            //----------------------------------
+
+            Route::prefix('/audit-logs')->group(function () {
+                Route::get('/verify', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'verify']);
+
+                Route::get('/export', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'export']);
+
+                Route::get('/for/{type}/{id}', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'forModel']);
+
+                Route::get('/{id}', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'show'])->whereNumber('id');
+
+                Route::get('/', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'index']);
             });
 
 

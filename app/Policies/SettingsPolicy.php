@@ -33,6 +33,11 @@ class SettingsPolicy
         return $user->isOwner();
     }
 
+    public function viewAuditLog(User $user)
+    {
+        return $user->isOwner();
+    }
+
     public function manageFileDisk(User $user)
     {
         if ($user->isOwner()) {
