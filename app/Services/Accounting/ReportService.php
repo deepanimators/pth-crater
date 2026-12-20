@@ -727,7 +727,8 @@ class ReportService
     public function arAging(Carbon $asOf, bool $detail = false): array
     {
         $outstanding = 'COALESCE(i.base_due_amount, i.due_amount)';
-        $days = '(?::date - i.due_date)';
+        // imported invoices may lack a due date: age them from the invoice date instead
+        $days = '(?::date - COALESCE(i.due_date, i.invoice_date))';
 
         $rows = DB::table('invoices as i')
             ->leftJoin('customers as c', 'c.id', '=', 'i.customer_id')
@@ -789,13 +790,13 @@ class ReportService
                 ->whereRaw($outstanding.' > 0')
                 ->selectRaw("i.id, i.invoice_number, i.invoice_date, i.due_date, i.customer_id, c.name as customer_name, "
                     ."$outstanding as outstanding, ($days) as days_past_due", [$asOf->toDateString()])
-                ->orderBy('c.name')->orderBy('i.due_date')
+                ->orderBy('c.name')->orderByRaw('COALESCE(i.due_date, i.invoice_date)')
                 ->get();
 
             $data['invoices'] = $inv->map(function ($r) {
                 return [
                     'invoice_id' => $r->id, 'invoice_number' => $r->invoice_number, 'invoice_date' => $r->invoice_date,
-                    'due_date' => $r->due_date, 'customer_id' => $r->customer_id, 'customer_name' => $r->customer_name,
+                    'due_date' => $r->due_date ?: $r->invoice_date, 'customer_id' => $r->customer_id, 'customer_name' => $r->customer_name,
                     'outstanding' => (int) $r->outstanding, 'days_past_due' => (int) $r->days_past_due,
                 ];
             })->all();

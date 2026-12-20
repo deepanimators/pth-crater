@@ -85,7 +85,7 @@ class AccountingBackfill extends Command
             }
 
             $orphans = $posting->purgeOrphans($companyId);
-            $posted = $posting->bulkReplace($companyId, $items);
+            $posted = $posting->bulkReplace($companyId, $items, false);
 
             $this->line("posted {$posted} journal entries ({$invoices->count()} invoices incl. {$skippedDraft} draft skipped, {$payments->count()} payments, {$expenses->count()} expenses); orphan journals removed: {$orphans}");
 

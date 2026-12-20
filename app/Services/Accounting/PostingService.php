@@ -233,10 +233,13 @@ class PostingService
      * Replace the journals of many sources in one go (few queries): used by the backfill. Each item is
      * ['source_type','source_id','entry'=>array|null]. Returns number of entries posted.
      */
-    public function bulkReplace(int $companyId, array $items): int
+    public function bulkReplace(int $companyId, array $items, bool $lock = true): int
     {
-        return DB::transaction(function () use ($companyId, $items) {
-            DB::table('companies')->where('id', $companyId)->lockForUpdate()->value('id');
+        return DB::transaction(function () use ($companyId, $items, $lock) {
+            if ($lock) {
+                // serialises JE numbering; the maintenance backfill runs without it (no concurrent writers)
+                DB::table('companies')->where('id', $companyId)->lockForUpdate()->value('id');
+            }
 
             // delete previous postings for those sources
             $bySource = [];

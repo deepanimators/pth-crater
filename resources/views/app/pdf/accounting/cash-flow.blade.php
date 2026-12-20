@@ -6,7 +6,7 @@
     <tr class="section"><td colspan="2">Operating activities</td></tr>
     <tr><td style="padding-left:16px">Net income</td><td class="r">{!! $m($data['net_income']) !!}</td></tr>
     @foreach ($data['operating_adjustments'] as $r)
-        <tr><td style="padding-left:16px">{{ $r['amount'] >= 0 ? 'Decrease / add-back:' : 'Increase / deduction:' }} {{ $r['name'] }}</td><td class="r">{!! $m($r['amount']) !!}</td></tr>
+        <tr><td style="padding-left:16px">{{ $r['account_id'] ? 'Change in '.$r['name'] : $r['name'] }}</td><td class="r">{!! $m($r['amount']) !!}</td></tr>
     @endforeach
     <tr class="sub"><td>Net cash from operating activities</td><td class="r">{!! $m($data['net_operating']) !!}</td></tr>
     <tr class="section"><td colspan="2">Investing activities</td></tr>

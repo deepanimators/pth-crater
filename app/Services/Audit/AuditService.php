@@ -134,8 +134,12 @@ class AuditService
         DB::beginTransaction();
 
         try {
-            // Serialise writers per chain; the lock lives until the surrounding transaction ends.
-            DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', [$key]);
+            // Serialise writers per chain, but NEVER block the request on it: a long transaction elsewhere
+            // (import, backfill, test run) holds the same lock until it ends, and a plain
+            // pg_advisory_xact_lock() made logins and saves wait for minutes. Wait a bounded time, then
+            // write anyway (an exceedingly rare chain fork is flagged by the verify endpoint, which is
+            // far better than a hung request).
+            self::acquireChainLock($key, in_array($data['event'], ['login', 'logout', 'failed_login'], true) ? 300 : 2000);
 
             $prev = $companyId === null
                 ? DB::selectOne('SELECT hash FROM audit_logs WHERE company_id IS NULL ORDER BY id DESC LIMIT 1')
@@ -167,6 +171,28 @@ class AuditService
 
             throw $e;
         }
+    }
+
+    /** Try to take the per-chain advisory lock for at most $maxMs milliseconds; returns whether it was taken. */
+    protected static function acquireChainLock(string $key, int $maxMs): bool
+    {
+        $deadline = microtime(true) + ($maxMs / 1000);
+
+        do {
+            // set_config(..., true) == SET LOCAL; folded into the same round trip as the lock attempt.
+            $row = DB::selectOne(
+                "SELECT set_config('lock_timeout', '2s', true), set_config('statement_timeout', '8s', true), pg_try_advisory_xact_lock(hashtext(?)) AS got",
+                [$key]
+            );
+
+            if ($row && ($row->got === true || $row->got === 't' || $row->got === 1 || $row->got === '1')) {
+                return true;
+            }
+
+            usleep(50000);
+        } while (microtime(true) < $deadline);
+
+        return false;
     }
 
     /** Fields covered by the hash, in a fixed order. */
