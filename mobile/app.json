@@ -60,6 +60,11 @@
             "backgroundColor": "#F9FBFF",
             "barStyle": "dark-content",
             "translucent": true
+        },
+        "extra": {
+            "apiBaseUrl": "https://crmapp.pthapp.co.in",
+            "lockApiBaseUrl": true,
+            "enforceAppVersion": false
         }
     }
 }

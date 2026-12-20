@@ -4,7 +4,7 @@ import {MainLayout, ListView} from '@/components';
 import {MORE_MENU} from 'stores/more/helpers';
 import t from 'locales/use-translation';
 import {alertMe} from '@/constants';
-import {logoutSuccess} from 'stores/auth/actions';
+import {logout} from 'stores/auth/actions';
 import {IProps} from './more-list-type.d';
 
 export default class More extends React.Component<IProps> {
@@ -29,7 +29,7 @@ export default class More extends React.Component<IProps> {
       title: t('logout.confirmation'),
       showCancel: true,
       okText: t('logout.title'),
-      okPress: () => dispatch?.(logoutSuccess())
+      okPress: () => dispatch?.(logout())
     });
   };
 

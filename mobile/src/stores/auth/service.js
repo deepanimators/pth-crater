@@ -17,3 +17,11 @@ export const login = data => {
 export const sendRecoveryEmail = email => {
   return Request.post('/auth/password/email', {email});
 };
+
+/**
+ * Revoke the current API token
+ * @returns {*}
+ */
+export const logout = () => {
+  return Request.post('/auth/logout', {});
+};

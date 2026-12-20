@@ -175,6 +175,13 @@ function* updateCompany({payload}) {
     yield put(setSelectedCompany(data));
     if (logo) {
       yield call(req.uploadCompanyLogo, logo, data?.id);
+      // the company payload fetched above predates the upload: refresh it so the
+      // new logo (and the company list) show immediately instead of the old one
+      try {
+        const fresh = yield call(req.fetchCompany);
+        yield put(setSelectedCompany(fresh?.data ?? data));
+        yield call(fetchCompanies);
+      } catch (e) {}
     }
     navigation.goBack();
     showNotification({message: t('notification.company_updated')});

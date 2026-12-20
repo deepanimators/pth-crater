@@ -12,6 +12,8 @@ import {routes} from '@/navigation';
 import {IProps, IStates} from './login-type.d';
 import t from 'locales/use-translation';
 import {biometricAuthentication, STATUS_BAR_CONTENT} from '@/utils';
+import {getDeviceName} from '@/utils/device-name';
+import {LOCK_API_BASE_URL} from '../../../../config';
 import {BaseInput, AssetImage, Text, AssetSvg, BaseButton} from '@/components';
 import {login, biometryAuthLogin} from 'stores/auth/actions';
 import {keyboardType, keyboardReturnKeyType} from '@/helpers/keyboard';
@@ -36,7 +38,7 @@ export default class Login extends React.Component<IProps, IStates> {
     await this.setState({isLoading: true});
     const params = {
       ...values,
-      device_name: values.username
+      device_name: getDeviceName()
     };
     this.props.dispatch(login(params, () => this.setState({isLoading: false})));
   };
@@ -71,18 +73,20 @@ export default class Login extends React.Component<IProps, IStates> {
           backgroundColor={theme?.backgroundColor}
         />
 
-        <TouchableOpacity
-          onPress={() => navigation.navigate(routes.ENDPOINTS)}
-          style={styles.setting}
-          hitSlop={hitSlop(20, 20, 20, 20)}
-        >
-          <AssetSvg
-            name={AssetSvg.icons.setting}
-            width={35}
-            height={35}
-            fill={theme?.icons?.primaryBgColor}
-          />
-        </TouchableOpacity>
+        {!LOCK_API_BASE_URL && (
+          <TouchableOpacity
+            onPress={() => navigation.navigate(routes.ENDPOINTS)}
+            style={styles.setting}
+            hitSlop={hitSlop(20, 20, 20, 20)}
+          >
+            <AssetSvg
+              name={AssetSvg.icons.setting}
+              width={35}
+              height={35}
+              fill={theme?.icons?.primaryBgColor}
+            />
+          </TouchableOpacity>
+        )}
 
         <ScrollView
           contentContainerStyle={{

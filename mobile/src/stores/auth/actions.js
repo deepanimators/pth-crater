@@ -38,6 +38,17 @@ export function loginSuccess() {
 }
 
 /**
+ * Logout requested by the user (revokes the API token when biometric login is off)
+ * @returns {{type: string, payload: *}}
+ */
+export function logout() {
+  return {
+    type: types.LOGOUT,
+    payload: null
+  };
+}
+
+/**
  * Logout success
  * @param payload
  * @returns {{type: string, payload: *}}

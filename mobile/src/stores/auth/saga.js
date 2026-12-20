@@ -1,9 +1,9 @@
-import {call, put, takeLatest} from 'redux-saga/effects';
+import {call, put, select, takeLatest} from 'redux-saga/effects';
 import t from 'locales/use-translation';
 import * as types from './types';
 import * as req from './service';
 import {showNotification} from '@/utils';
-import {loginSuccess, saveIdToken} from './actions';
+import {loginSuccess, logoutSuccess, saveIdToken} from './actions';
 import {checkOTAUpdate} from '../common/actions';
 import {fetchBootstrap} from '../common/saga';
 
@@ -49,6 +49,27 @@ function* biometryLogin({payload}) {
 }
 
 /**
+ * Logout saga. Biometric login re-uses the stored token, so the token is only
+ * revoked (server side) and forgotten when biometric login is not enabled.
+ * @returns {IterableIterator<*>}
+ */
+function* logout() {
+  try {
+    const biometryAuthType = yield select(
+      state => state?.common?.biometryAuthType
+    );
+    if (!biometryAuthType) {
+      try {
+        yield call(req.logout);
+      } catch (e) {}
+      yield put(saveIdToken(null));
+    }
+  } finally {
+    yield put(logoutSuccess());
+  }
+}
+
+/**
  * Send recovery mail saga
  * @returns {IterableIterator<*>}
  */
@@ -66,6 +87,7 @@ function* sendRecoveryMail({payload}) {
 
 export default function* authSaga() {
   yield takeLatest(types.LOGIN, login);
+  yield takeLatest(types.LOGOUT, logout);
   yield takeLatest(types.BIOMETRY_AUTH_LOGIN, biometryLogin);
   yield takeLatest(types.SEND_FORGOT_PASSWORD_MAIL, sendRecoveryMail);
 }

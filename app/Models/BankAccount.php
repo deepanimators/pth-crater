@@ -13,6 +13,7 @@ class BankAccount extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'last_synced_at' => 'datetime',
+        'statement_closing_balance' => 'integer',
     ];
 
     public function ledgerAccount()
