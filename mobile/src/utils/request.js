@@ -4,6 +4,19 @@ import {routes} from '@/navigation';
 import {checkConnection, hasValue} from '@/constants';
 import {navigateTo} from '@/navigation/navigation-action';
 import {logoutSuccess} from 'stores/auth/actions';
+import {API_BASE_URL, MAX_REQUEST_BODY_BYTES} from '../../config';
+
+const REQUEST_TIMEOUT = 60 * 1000;
+
+/**
+ * Errors are thrown in the same `{status, data}` shape an axios response has so
+ * every saga's `handleError(e)` keeps working for network/size failures too.
+ */
+const createError = (status, message, extra = {}) => ({
+  status,
+  data: {message, ...extra},
+  headers: {}
+});
 
 type IProps = {
   path: string,
@@ -92,8 +105,10 @@ export default class Request {
     } = props;
     const reduxStore = store.getState();
     const {idToken} = reduxStore.auth;
-    const {endpointApi, endpointURL} = reduxStore.common;
     const {selectedCompany} = reduxStore.company;
+    const endpointURL = reduxStore.common.endpointURL ?? API_BASE_URL;
+    const endpointApi =
+      reduxStore.common.endpointApi ?? `${API_BASE_URL}/api/v1`;
     let apiUrl = props['base-url'] ? endpointURL : endpointApi;
 
     if (isPing) {
@@ -109,11 +124,22 @@ export default class Request {
       return;
     }
 
+    // The hosting edge answers 403 to bodies above ~64 KB before they reach the
+    // API, so refuse oversized images here with a readable message instead.
+    if (image && (image.base64?.length ?? 0) > MAX_REQUEST_BODY_BYTES) {
+      throw createError(
+        413,
+        'Image is too large to upload. Please choose a smaller image.'
+      );
+    }
+
+    // `company` is only sent when known; the API falls back to the user's first
+    // company (it used to default to company 1, which is wrong for other tenants).
     const defaultHeaders = {
-      Authorization: `Bearer ${idToken}`,
+      ...(idToken ? {Authorization: `Bearer ${idToken}`} : {}),
       Accept: 'application/json',
       'Content-Type': image ? 'multipart/form-data' : 'application/json',
-      company: selectedCompany?.id ?? 1,
+      ...(selectedCompany?.id ? {company: selectedCompany.id} : {}),
       ...headers
     };
 
@@ -126,6 +152,7 @@ export default class Request {
       url,
       headers: defaultHeaders,
       data: params,
+      timeout: REQUEST_TIMEOUT,
       ...axiosProps
     })
       .then(function(response) {
@@ -137,10 +164,31 @@ export default class Request {
 
         return data;
       })
-      .catch(function({response}) {
-        const {status} = response;
-        if (status === 401) {
+      .catch(function(error) {
+        const response = error?.response;
+
+        // No response at all: offline, DNS, TLS or timeout.
+        if (!response) {
+          throw createError(
+            0,
+            error?.code === 'ECONNABORTED'
+              ? 'The request timed out. Please try again.'
+              : 'Unable to reach the server. Check your connection.'
+          );
+        }
+
+        const {status, headers: responseHeaders} = response;
+
+        if (status === 401 && idToken) {
           store?.dispatch?.(logoutSuccess());
+        }
+
+        // Blocked by the hosting firewall (not by the API): oversized body.
+        if (status === 403 && responseHeaders?.['x-vercel-mitigated']) {
+          throw createError(
+            403,
+            'The request was blocked by the server firewall (it may be too large).'
+          );
         }
 
         throw response;

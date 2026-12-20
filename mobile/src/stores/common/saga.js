@@ -7,7 +7,14 @@ import {setI18nManagerValue, showNotification} from '@/utils';
 import t from 'locales/use-translation';
 import {routes, resetNavigation} from '@/navigation';
 import {hasValue} from '@/constants';
-import {APP_VERSION} from '../../../config';
+import {
+  APP_VERSION,
+  API_BASE_URL,
+  LOCK_API_BASE_URL,
+  ENFORCE_APP_VERSION,
+  normalizeBaseUrl
+} from '../../../config';
+import compareVersion from '@/utils/compare-version';
 import {navigateTo} from '@/navigation/navigation-action';
 import {setLastOTACheckDate} from './actions';
 import {PermissionService} from '@/services';
@@ -37,7 +44,11 @@ export function* fetchTaxAndDiscountPerItem() {
  * @returns {IterableIterator<*>}
  */
 function* saveEndpointURL({payload}) {
-  const {url, navigation, onResult} = payload;
+  const {navigation, onResult} = payload;
+  // A locked server (app.json `extra.apiBaseUrl`) cannot be replaced by the user.
+  const url = LOCK_API_BASE_URL
+    ? API_BASE_URL
+    : normalizeBaseUrl(payload.url);
   try {
     yield call(req.pingUrl, url);
     yield put({type: types.SAVE_ENDPOINT_URL_SUCCESS, payload: url});
@@ -100,10 +111,14 @@ function* checkOTAUpdate(payload) {
     const currentVersion = APP_VERSION;
     const newVersion = response?.version;
 
+    // The API reports the web/server version; it is only a store-update gate
+    // when explicitly enabled. Compare full semver (parseInt('6.0.2') === 6 hid
+    // every minor/patch release).
     if (
+      ENFORCE_APP_VERSION &&
       currentVersion &&
       newVersion &&
-      parseInt(currentVersion) < parseInt(newVersion)
+      compareVersion(currentVersion, newVersion) === -1
     ) {
       yield put(setLastOTACheckDate(null));
       yield navigateTo({route: routes.UPDATE_APP_VERSION});

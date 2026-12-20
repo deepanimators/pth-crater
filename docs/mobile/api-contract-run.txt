@@ -1,2 +1,170 @@
 PHP Deprecated:  Monolog\Logger::addRecord(): Implicitly marking parameter $datetime as nullable is deprecated, the explicit nullable type must be used instead in /private/tmp/claude-503/-Users-deepak-Downloads-Projects-PTH-Carter/2c67e73b-c0da-41be-9fbd-cbc29380ff82/scratchpad/local/vendor/monolog/monolog/src/Monolog/Logger.php on line 312
 PHP Deprecated:  Illuminate\Log\Logger::__construct(): Implicitly marking parameter $dispatcher as nullable is deprecated, the explicit nullable type must be used instead in /private/tmp/claude-503/-Users-deepak-Downloads-Projects-PTH-Carter/2c67e73b-c0da-41be-9fbd-cbc29380ff82/scratchpad/local/vendor/laravel/framework/src/Illuminate/Log/Logger.php on line 43
+c1 200 24401ms GET /api/v1/bootstrap
+    {current_user:{id:int, name:str, email:str, phone:null, role:str, contact_name:null, company_name:null, website:null, enable_portal:null, currency_id:null, facebook_id:null, google_id:null, github_id:null, created_at:str, updated_at:str, avatar:str, is_owner:bool, roles:[{…} ×1], formatted_created_at:str, companies:[{…} ×2]}, current_user_settings:{language:str}, current_user_abilities:[{…} ×47], companies:[{…} ×2], current_company:{id:int, name:str, logo:str, logo_path:str, unique_hash:str, owner_id:int, slug:str, address:{…}, roles:[{…} ×1]}, current_company_settings:{invoice_auto_generate:str, payment_auto_generate:str, estimate_auto_generate:str, save_pdf_to_disk:str, invoice_mail_body:str, estimate_mail_body:str, payment_mail_body:str, invoice_company_address_format:str, invoice_shipping_address_format:str, invoice_billing_address_format:str, estimate_company_addres
+c1 200 15975ms GET /api/v1/customers?limit=3&page=1&orderByField=created_at&orderBy=desc
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×15], path:str, per_page:str, to:int, total:int, customer_total_count:int}}
+c1 200 14146ms GET /api/v1/customers?limit=3&display_name=ski
+    {data:[{…} ×1], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int, customer_total_count:int}}
+c1 200 14156ms GET /api/v1/customers?limit=3&search=ski
+    {data:[{…} ×2], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int, customer_total_count:int}}
+c1 200 27545ms GET /api/v1/invoices?limit=3&page=1&orderByField=created_at&orderBy=desc
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×15], path:str, per_page:str, to:int, total:int, invoice_total_count:int}}
+c1 200 26980ms GET /api/v1/invoices?limit=3&status=DUE
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×15], path:str, per_page:str, to:int, total:int, invoice_total_count:int}}
+c1 200 23597ms GET /api/v1/invoices?limit=3&search=ski
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×15], path:str, per_page:str, to:int, total:int, invoice_total_count:int}}
+c1 200 3947ms GET /api/v1/estimates?limit=3&page=1
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int, estimate_total_count:int}}
+c1 200 37751ms GET /api/v1/payments?limit=3&page=1
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×15], path:str, per_page:str, to:int, total:int, payment_total_count:int}}
+c1 200 22789ms GET /api/v1/expenses?limit=3&page=1
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int, expense_total_count:int}}
+c1 200 9437ms GET /api/v1/items?limit=3&page=1
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×5], path:str, per_page:str, to:int, total:int, tax_types:[{…} ×3], item_total_count:int}}
+c1 200 5522ms GET /api/v1/tax-types?limit=3
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int}}
+c1 200 5492ms GET /api/v1/units?limit=3
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×7], path:str, per_page:str, to:int, total:int}}
+c1 200 6287ms GET /api/v1/categories?limit=3
+    {data:[{…} ×1], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int}}
+c1 200 5522ms GET /api/v1/payment-methods?limit=3
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×5], path:str, per_page:str, to:int, total:int}}
+c1 200 5491ms GET /api/v1/notes?limit=3
+    {data:[{…} ×2], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int}}
+c1 200 4714ms GET /api/v1/custom-fields?limit=all&type=Invoice
+    {data:[{…} ×1]}
+c1 200 9433ms GET /api/v1/users?limit=3
+    {data:[{…} ×1], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int, user_total_count:int}}
+c1 200 3150ms GET /api/v1/roles?limit=3
+    {data:[{…} ×1]}
+c1 200 2374ms GET /api/v1/abilities
+    {abilities:[{…} ×47]}
+c1 200 3933ms GET /api/v1/companies
+    {data:[{…} ×2]}
+c1 200 5512ms GET /api/v1/current-company
+    {data:{id:int, name:str, logo:str, logo_path:str, unique_hash:str, owner_id:int, slug:str, address:{…}, roles:[{…} ×1]}}
+c1 200 2340ms GET /api/v1/me
+    {data:{id:int, name:str, email:str, phone:null, role:str, contact_name:null, company_name:null, website:null, enable_portal:null, currency_id:null, facebook_id:null, google_id:null, github_id:null, created_at:str, updated_at:str, avatar:str, is_owner:bool, roles:[{…} ×1], formatted_created_at:str, companies:[{…} ×2]}}
+c1 200 3143ms GET /api/v1/me/settings?settings[]=language
+    {language:str}
+c1 200 3142ms GET /api/v1/company/settings?settings[]=tax_per_item&settings[]=discount_per_item&settings[]=payment_details&settings[]=gst_numbers
+    {tax_per_item:str, discount_per_item:str, payment_details:str, gst_numbers:str}
+c1 200 6294ms GET /api/v1/next-number?key=invoice&userId=12
+    {success:bool, nextNumber:str}
+c1 200 6289ms GET /api/v1/next-number?key=invoice&userId=5
+    {success:bool, nextNumber:str}
+c1 200 6293ms GET /api/v1/next-number?key=estimate&userId=5
+    {success:bool, nextNumber:str}
+c1 200 6295ms GET /api/v1/next-number?key=payment&userId=5
+    {success:bool, nextNumber:str}
+c1 200 3150ms GET /api/v1/currencies
+    {data:[{…} ×72]}
+c1 200 1573ms GET /api/v1/countries
+    {data:[{…} ×246]}
+c1 200 2371ms GET /api/v1/timezones
+    {time_zones:[{…} ×419]}
+c1 200 2348ms GET /api/v1/date/formats
+    {date_formats:[{…} ×8]}
+c1 200 2373ms GET /api/v1/invoices/templates
+    {invoiceTemplates:[{…} ×3]}
+c1 200 2342ms GET /api/v1/estimates/templates
+    {estimateTemplates:[{…} ×3]}
+c1 200 3944ms GET /api/v1/recurring-invoices?limit=3
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int, recurring_invoice_total_count:int}}
+c1 200 2352ms GET /api/v1/recurring-invoice-frequency?frequency=0 0 1 * *
+    {success:bool, next_invoice_at:str}
+c1 200 2368ms GET /api/v1/mail/config
+    {mail_driver:str, mail_host:str, mail_port:int, mail_username:null, mail_password:null, mail_encryption:str, from_name:str, from_mail:str, mail_mailgun_endpoint:str, mail_mailgun_domain:null, mail_mailgun_secret:null, mail_ses_key:null, mail_ses_secret:null}
+c1 200 1572ms GET /api/v1/app/version
+    {version:str}
+c1 200 2337ms GET /api/v1/auth/check
+    int
+c2 200 12590ms GET /api/v1/bootstrap
+    {current_user:{id:int, name:str, email:str, phone:null, role:str, contact_name:null, company_name:null, website:null, enable_portal:null, currency_id:null, facebook_id:null, google_id:null, github_id:null, created_at:str, updated_at:str, avatar:str, is_owner:bool, roles:[{…} ×1], formatted_created_at:str, companies:[{…} ×2]}, current_user_settings:{language:str}, current_user_abilities:[{…} ×47], companies:[{…} ×2], current_company:{id:int, name:str, logo:str, logo_path:str, unique_hash:str, owner_id:int, slug:str, address:{…}, roles:[{…} ×1]}, current_company_settings:{invoice_shipping_address_format:str, invoice_billing_address_format:str, invoice_auto_generate:str, payment_auto_generate:str, estimate_auto_generate:str, save_pdf_to_disk:str, invoice_mail_body:str, estimate_mail_body:str, payment_mail_body:str, invoice_company_address_format:str, estimate_company_addres
+c2 200 15726ms GET /api/v1/customers?limit=3&page=1&orderByField=created_at&orderBy=desc
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×15], path:str, per_page:str, to:int, total:int, customer_total_count:int}}
+c2 200 14157ms GET /api/v1/customers?limit=3&display_name=ski
+    {data:[{…} ×1], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int, customer_total_count:int}}
+c2 200 14158ms GET /api/v1/customers?limit=3&search=ski
+    {data:[{…} ×2], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int, customer_total_count:int}}
+c2 200 3946ms GET /api/v1/invoices?limit=3&page=1&orderByField=created_at&orderBy=desc
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int, invoice_total_count:int}}
+c2 200 3910ms GET /api/v1/invoices?limit=3&status=DUE
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int, invoice_total_count:int}}
+c2 200 3952ms GET /api/v1/invoices?limit=3&search=ski
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int, invoice_total_count:int}}
+c2 200 3926ms GET /api/v1/estimates?limit=3&page=1
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int, estimate_total_count:int}}
+c2 200 3936ms GET /api/v1/payments?limit=3&page=1
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int, payment_total_count:int}}
+c2 200 3915ms GET /api/v1/expenses?limit=3&page=1
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int, expense_total_count:int}}
+c2 200 9445ms GET /api/v1/items?limit=3&page=1
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×5], path:str, per_page:str, to:int, total:int, tax_types:[{…} ×3], item_total_count:int}}
+c2 200 5520ms GET /api/v1/tax-types?limit=3
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int}}
+c2 200 5488ms GET /api/v1/units?limit=3
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×6], path:str, per_page:str, to:int, total:int}}
+c2 200 3185ms GET /api/v1/categories?limit=3
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int}}
+c2 200 5481ms GET /api/v1/payment-methods?limit=3
+    {data:[{…} ×3], links:{first:str, last:str, prev:null, next:str}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×4], path:str, per_page:str, to:int, total:int}}
+c2 200 3140ms GET /api/v1/notes?limit=3
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int}}
+c2 200 3172ms GET /api/v1/custom-fields?limit=all&type=Invoice
+    {data:[]}
+c2 200 9413ms GET /api/v1/users?limit=3
+    {data:[{…} ×1], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:int, last_page:int, links:[{…} ×3], path:str, per_page:str, to:int, total:int, user_total_count:int}}
+c2 200 3142ms GET /api/v1/roles?limit=3
+    {data:[{…} ×1]}
+c2 200 2380ms GET /api/v1/abilities
+    {abilities:[{…} ×47]}
+c2 200 3913ms GET /api/v1/companies
+    {data:[{…} ×2]}
+c2 200 5498ms GET /api/v1/current-company
+    {data:{id:int, name:str, logo:str, logo_path:str, unique_hash:str, owner_id:int, slug:str, address:{…}, roles:[{…} ×1]}}
+c2 200 2367ms GET /api/v1/me
+    {data:{id:int, name:str, email:str, phone:null, role:str, contact_name:null, company_name:null, website:null, enable_portal:null, currency_id:null, facebook_id:null, google_id:null, github_id:null, created_at:str, updated_at:str, avatar:str, is_owner:bool, roles:[{…} ×1], formatted_created_at:str, companies:[{…} ×2]}}
+c2 200 3208ms GET /api/v1/me/settings?settings[]=language
+    {language:str}
+c2 200 3085ms GET /api/v1/company/settings?settings[]=tax_per_item&settings[]=discount_per_item&settings[]=payment_details&settings[]=gst_numbers
+    {discount_per_item:str, tax_per_item:str, payment_details:str}
+c2 200 6289ms GET /api/v1/next-number?key=invoice&userId=12
+    {success:bool, nextNumber:str}
+c2 200 6358ms GET /api/v1/next-number?key=invoice&userId=5
+    {success:bool, nextNumber:str}
+c2 200 6225ms GET /api/v1/next-number?key=estimate&userId=5
+    {success:bool, nextNumber:str}
+c2 200 6292ms GET /api/v1/next-number?key=payment&userId=5
+    {success:bool, nextNumber:str}
+c2 200 3193ms GET /api/v1/currencies
+    {data:[{…} ×72]}
+c2 200 1542ms GET /api/v1/countries
+    {data:[{…} ×246]}
+c2 200 2409ms GET /api/v1/timezones
+    {time_zones:[{…} ×419]}
+c2 200 2293ms GET /api/v1/date/formats
+    {date_formats:[{…} ×8]}
+c2 200 2340ms GET /api/v1/invoices/templates
+    {invoiceTemplates:[{…} ×3]}
+c2 200 2382ms GET /api/v1/estimates/templates
+    {estimateTemplates:[{…} ×3]}
+c2 200 3915ms GET /api/v1/recurring-invoices?limit=3
+    {data:[], links:{first:str, last:str, prev:null, next:null}, meta:{current_page:int, from:null, last_page:int, links:[{…} ×3], path:str, per_page:str, to:null, total:int, recurring_invoice_total_count:int}}
+c2 200 2373ms GET /api/v1/recurring-invoice-frequency?frequency=0 0 1 * *
+    {success:bool, next_invoice_at:str}
+c2 200 2340ms GET /api/v1/mail/config
+    {mail_driver:str, mail_host:str, mail_port:int, mail_username:null, mail_password:null, mail_encryption:str, from_name:str, from_mail:str, mail_mailgun_endpoint:str, mail_mailgun_domain:null, mail_mailgun_secret:null, mail_ses_key:null, mail_ses_secret:null}
+c2 200 1574ms GET /api/v1/app/version
+    {version:str}
+c2 200 2377ms GET /api/v1/auth/check
+    int
+c1 200 25164ms GET /api/v1/invoices/310
+    {data:{id:int, invoice_date:str, due_date:str, invoice_number:str, reference_number:null, status:str, paid_status:str, tax_per_item:str, discount_per_item:str, notes:str, discount_type:str, discount:int, discount_val:int, sub_total:int, total:int, tax:int, due_amount:int, sent:bool, viewed:bool, unique_hash:str, template_name:str, customer_id:int, recurring_invoice_id:null, sequence_number:int, exchange_rate:int, base_discount_val:int, base_sub_total:int, base_total:int, creator_id:int, base_tax:int, base_due_amount:int, currency_id:int, formatted_created_at:str, invoice_pdf_url:str, formatted_invoice_date:str, formatted_due_date:str, allow_edit:bool, payment_module_enabled:bool, sales_tax_type:null, sales_tax_address_type:null, overdue:bool, items:[{…} ×1], customer:{…}, creator:{…}, taxes:[{…} ×2], fields:[{…} ×1], company:{…}, currency:{…}}}
+c1 200 13372ms GET /api/v1/customers/12
+    {data:{id:int, name:str, email:str, phone:str, contact_name:str, company_name:str, website:str, enable_portal:bool, password_added:bool, currency_id:int, company_id:int, facebook_id:null, google_id:null, github_id:null, created_at:str, formatted_created_at:str, updated_at:str, avatar:int, due_amount:null, base_due_amount:null, prefix:null, document_type:str, billing:{…}, shipping:{…}, contacts:[{…} ×1], company:{…}, currency:{…}}}
+c1 200 41679ms GET /api/v1/customers/12/stats
+    {data:{id:int, name:str, email:str, phone:str, contact_name:str, company_name:str, website:str, enable_portal:bool, password_added:bool, currency_id:int, company_id:int, facebook_id:null, google_id:null, github_id:null, created_at:str, formatted_created_at:str, updated_at:str, avatar:int, due_amount:null, base_due_amount:null, prefix:null, document_type:str, billing:{…}, shipping:{…}, contacts:[{…} ×1], company:{…}, currency:{…}}, meta:{chartData:{…}}}
+
+PAGINATION KEYS: ["data","links","meta"]
