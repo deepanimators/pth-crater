@@ -204,16 +204,27 @@
     </div>
 
     <!-- pdf -->
-    <div
-      class="flex flex-col min-h-0 mt-8 overflow-hidden"
-      style="height: 75vh"
+    <BasePdfViewer
+      v-if="shareableLink"
+      :url="shareableLink"
+      :title="estimate.estimate_number || 'PDF'"
+      :file-name="estimate.estimate_number || 'document'"
     >
-      <iframe
-        v-if="shareableLink"
-        :src="shareableLink"
-        class="flex-1 border border-gray-400 border-solid rounded-md"
-      />
-    </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-base font-semibold text-gray-900">{{ estimate.estimate_number }}</p>
+          <p class="text-sm text-gray-600">{{ estimate.customer?.name }}</p>
+        </div>
+        <div class="text-right">
+          <BaseFormatMoney
+            class="text-lg font-semibold text-gray-900"
+            :amount="estimate.total || 0"
+            :currency="estimate.customer?.currency"
+          />
+          <p v-if="estimate.status" class="text-xs text-gray-500">{{ estimate.status }}</p>
+        </div>
+      </div>
+    </BasePdfViewer>
   </BasePage>
 </template>
 

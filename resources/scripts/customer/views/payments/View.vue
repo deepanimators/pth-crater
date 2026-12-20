@@ -195,16 +195,26 @@
     </div>
 
     <!-- pdf -->
-    <div
-      class="flex flex-col min-h-0 mt-8 overflow-hidden"
-      style="height: 75vh"
+    <BasePdfViewer
+      v-if="shareableLink"
+      :url="shareableLink"
+      :title="payment.payment_number || 'PDF'"
+      :file-name="payment.payment_number || 'document'"
     >
-      <iframe
-        v-if="shareableLink"
-        :src="shareableLink"
-        class="flex-1 border border-gray-400 border-solid rounded-md"
-      />
-    </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-base font-semibold text-gray-900">{{ payment.payment_number }}</p>
+          <p class="text-sm text-gray-600">{{ payment.customer?.name }}</p>
+        </div>
+        <div class="text-right">
+          <BaseFormatMoney
+            class="text-lg font-semibold text-gray-900"
+            :amount="payment.amount || 0"
+            :currency="payment.customer?.currency"
+          />
+        </div>
+      </div>
+    </BasePdfViewer>
   </BasePage>
 </template>
 

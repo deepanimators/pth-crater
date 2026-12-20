@@ -6,7 +6,7 @@
       </h3>
       <slot />
     </div>
-    <div class="flex items-center">
+    <div class="flex flex-wrap items-center gap-y-2 mt-3 md:mt-0">
       <slot name="actions" />
     </div>
   </div>

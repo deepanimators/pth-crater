@@ -499,20 +499,27 @@ onSearched = debounce(onSearched, 500)
       </div>
     </div>
 
-    <div
-      class="flex flex-col min-h-0 mt-8 overflow-hidden"
-      style="height: 75vh"
+    <!-- pdf -->
+    <BasePdfViewer
+      v-if="shareableLink"
+      :url="shareableLink"
+      :title="invoiceData.invoice_number || 'PDF'"
+      :file-name="invoiceData.invoice_number || 'document'"
     >
-      <iframe
-        :src="`${shareableLink}`"
-        class="
-          flex-1
-          border border-gray-400 border-solid
-          bg-white
-          rounded-md
-          frame-style
-        "
-      />
-    </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-base font-semibold text-gray-900">{{ invoiceData.invoice_number }}</p>
+          <p class="text-sm text-gray-600">{{ invoiceData.customer?.name }}</p>
+        </div>
+        <div class="text-right">
+          <BaseFormatMoney
+            class="text-lg font-semibold text-gray-900"
+            :amount="invoiceData.total || 0"
+            :currency="invoiceData.customer?.currency"
+          />
+          <p v-if="invoiceData.status" class="text-xs text-gray-500">{{ invoiceData.status }}</p>
+        </div>
+      </div>
+    </BasePdfViewer>
   </BasePage>
 </template>

@@ -210,18 +210,27 @@
     </div>
 
     <!-- pdf -->
-    <div
-      class="flex flex-col min-h-0 mt-8 overflow-hidden"
-      style="height: 75vh"
+    <BasePdfViewer
+      v-if="shareableLink"
+      :url="shareableLink"
+      :title="invoice.invoice_number || 'PDF'"
+      :file-name="invoice.invoice_number || 'document'"
     >
-      <iframe
-        v-if="shareableLink"
-        ref="report"
-        :src="shareableLink"
-        class="flex-1 border border-gray-400 border-solid rounded-md"
-        @click="ViewReportsPDF"
-      />
-    </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-base font-semibold text-gray-900">{{ invoice.invoice_number }}</p>
+          <p class="text-sm text-gray-600">{{ invoice.customer?.name }}</p>
+        </div>
+        <div class="text-right">
+          <BaseFormatMoney
+            class="text-lg font-semibold text-gray-900"
+            :amount="invoice.total || 0"
+            :currency="invoice.customer?.currency"
+          />
+          <p v-if="invoice.status" class="text-xs text-gray-500">{{ invoice.status }}</p>
+        </div>
+      </div>
+    </BasePdfViewer>
   </BasePage>
 </template>
 

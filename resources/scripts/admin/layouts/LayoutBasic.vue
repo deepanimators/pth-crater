@@ -11,7 +11,7 @@
     <main
       class="h-screen h-screen-ios overflow-y-auto md:pl-56 xl:pl-64 min-h-0"
     >
-      <div class="pt-16 pb-16">
+      <div class="pt-20 pb-16 md:pt-16">
         <router-view />
       </div>
     </main>
