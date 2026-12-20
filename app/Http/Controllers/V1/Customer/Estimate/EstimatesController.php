@@ -21,10 +21,8 @@ class EstimatesController extends Controller
         $limit = $request->has('limit') ? $request->limit : 10;
 
         $estimates = Estimate::with([
-                'items',
-                'customer',
-                'taxes',
-                'creator',
+                'items.taxes.taxType', 'items.taxes.currency', 'items.fields.customField', 'customer.currency', 'customer.billingAddress.country', 'customer.shippingAddress.country', 'customer.fields.customField', 'creator',
+                'taxes.taxType', 'taxes.currency', 'fields.customField', 'company.address', 'currency',
             ])
             ->where('status', '<>', 'DRAFT')
             ->whereCustomer(Auth::guard('customer')->id())

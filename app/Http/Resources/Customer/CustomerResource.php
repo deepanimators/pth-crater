@@ -32,19 +32,19 @@ class CustomerResource extends JsonResource
             'avatar' => $this->avatar,
             'prefix' => $this->prefix,
             'document_type' => $this->document_type,
-            'billing' => $this->when($this->billingAddress()->exists(), function () {
+            'billing' => $this->when($this->billingAddress, function () {
                 return new AddressResource($this->billingAddress);
             }),
-            'shipping' => $this->when($this->shippingAddress()->exists(), function () {
+            'shipping' => $this->when($this->shippingAddress, function () {
                 return new AddressResource($this->shippingAddress);
             }),
-            'fields' => $this->when($this->fields()->exists(), function () {
+            'fields' => $this->when($this->fields->isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanyResource(\Crater\Models\Company::findCached($this->company_id));
             }),
-            'currency' => $this->when($this->currency()->exists(), function () {
+            'currency' => $this->when($this->currency, function () {
                 return new CurrencyResource($this->currency);
             }),
         ];

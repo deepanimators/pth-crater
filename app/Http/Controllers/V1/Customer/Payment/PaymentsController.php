@@ -6,6 +6,7 @@ use Crater\Http\Controllers\Controller;
 use Crater\Http\Resources\Customer\PaymentResource;
 use Crater\Models\Company;
 use Crater\Models\Payment;
+use Crater\Support\EagerLoads;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -20,7 +21,9 @@ class PaymentsController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : 10;
 
-        $payments = Payment::with(['customer', 'invoice', 'paymentMethod', 'creator'])
+        $payments = Payment::with(array_merge([
+                'paymentMethod', 'fields.customField', 'company.address', 'currency', 'transaction',
+            ], EagerLoads::customer(), EagerLoads::invoice()))
             ->whereCustomer(Auth::guard('customer')->id())
             ->leftJoin('invoices', 'invoices.id', '=', 'payments.invoice_id')
             ->applyFilters($request->only([

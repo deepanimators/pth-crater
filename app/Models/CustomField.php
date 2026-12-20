@@ -47,7 +47,9 @@ class CustomField extends Model
 
     public function getInUseAttribute()
     {
-        return $this->customFieldValues()->exists();
+        return \Crater\Support\RequestMemo::remember('custom_field_in_use.'.$this->id, function () {
+            return $this->customFieldValues()->exists();
+        });
     }
 
     public function company()

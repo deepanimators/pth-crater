@@ -7,6 +7,7 @@ use Crater\Http\Requests\DeletePaymentsRequest;
 use Crater\Http\Requests\PaymentRequest;
 use Crater\Http\Resources\PaymentResource;
 use Crater\Models\Payment;
+use Crater\Support\EagerLoads;
 use Illuminate\Http\Request;
 
 class PaymentsController extends Controller
@@ -23,6 +24,9 @@ class PaymentsController extends Controller
         $limit = $request->has('limit') ? $request->limit : 10;
 
         $payments = Payment::whereCompany()
+            ->with(array_merge([
+                'paymentMethod', 'fields.customField', 'company.address', 'currency', 'transaction',
+            ], EagerLoads::customer(), EagerLoads::invoice()))
             ->join('customers', 'customers.id', '=', 'payments.customer_id')
             ->leftJoin('invoices', 'invoices.id', '=', 'payments.invoice_id')
             ->leftJoin('payment_methods', 'payment_methods.id', '=', 'payments.payment_method_id')
@@ -56,7 +60,7 @@ class PaymentsController extends Controller
     {
         $this->authorize('view', $payment);
 
-        return new PaymentResource($payment);
+        return new PaymentResource($payment->load(EagerLoads::paymentDetail()));
     }
 
     public function update(PaymentRequest $request, Payment $payment)

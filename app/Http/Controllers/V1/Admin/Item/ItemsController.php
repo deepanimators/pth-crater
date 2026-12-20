@@ -25,6 +25,7 @@ class ItemsController extends Controller
         $limit = $request->has('limit') ? $request->limit : 10;
 
         $items = Item::whereCompany()
+            ->with(['unit', 'company.address', 'taxes.taxType', 'taxes.currency', 'taxes.currency', 'currency'])
             ->leftJoin('units', 'units.id', '=', 'items.unit_id')
             ->applyFilters($request->all())
             ->select('items.*', 'units.name as unit_name')

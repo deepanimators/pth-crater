@@ -20,7 +20,10 @@ class ExpensesController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : 10;
 
-        $expenses = Expense::with('category', 'creator', 'fields')
+        $expenses = Expense::with([
+            'category', 'creator', 'fields.customField', 'customer.currency', 'customer.billingAddress.country',
+            'customer.shippingAddress.country', 'customer.fields.customField', 'company.address', 'currency', 'paymentMethod', 'media',
+        ])
             ->whereUser(Auth::guard('customer')->id())
             ->applyFilters($request->only([
                 'expense_category_id',

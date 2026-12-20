@@ -71,8 +71,8 @@ class InvoiceResource extends JsonResource
             'fields' => $this->when($this->fields->isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),
-            'company' => $this->when($this->company, function () {
-                return new CompanySummaryResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanySummaryResource(\Crater\Models\Company::findCached($this->company_id));
             }),
             'currency' => $this->when($this->currency, function () {
                 return new CurrencyResource($this->currency);

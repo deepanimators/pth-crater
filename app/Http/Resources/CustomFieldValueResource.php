@@ -30,11 +30,11 @@ class CustomFieldValueResource extends JsonResource
             'company_id' => $this->company_id,
             'default_answer' => $this->defaultAnswer,
             'default_formatted_answer' => $this->dateTimeFormat(),
-            'custom_field' => $this->when($this->customField()->exists(), function () {
+            'custom_field' => $this->when($this->customField, function () {
                 return new CustomFieldResource($this->customField);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanySummaryResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanySummaryResource(\Crater\Models\Company::findCached($this->company_id));
             }),
         ];
     }

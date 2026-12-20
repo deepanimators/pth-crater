@@ -21,7 +21,8 @@ class TaxTypesController extends Controller
 
         $limit = $request->has('limit') ? $request->limit : 5;
 
-        $taxTypes = TaxType::applyFilters($request->all())
+        $taxTypes = TaxType::with('company.address')
+            ->applyFilters($request->all())
             ->where('type', TaxType::TYPE_GENERAL)
             ->whereCompany()
             ->latest()

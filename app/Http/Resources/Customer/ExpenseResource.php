@@ -31,22 +31,22 @@ class ExpenseResource extends JsonResource
             'currency_id' => $this->currency_id,
             'base_amount' => $this->base_amount,
             'payment_method_id' => $this->payment_method_id,
-            'customer' => $this->when($this->customer()->exists(), function () {
+            'customer' => $this->when($this->customer, function () {
                 return new CustomerResource($this->customer);
             }),
-            'expense_category' => $this->when($this->category()->exists(), function () {
+            'expense_category' => $this->when($this->category, function () {
                 return new ExpenseCategoryResource($this->category);
             }),
-            'fields' => $this->when($this->fields()->exists(), function () {
+            'fields' => $this->when($this->fields->isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanyResource(\Crater\Models\Company::findCached($this->company_id));
             }),
-            'currency' => $this->when($this->currency()->exists(), function () {
+            'currency' => $this->when($this->currency, function () {
                 return new CurrencyResource($this->currency);
             }),
-            'payment_method' => $this->when($this->paymentMethod()->exists(), function () {
+            'payment_method' => $this->when($this->paymentMethod, function () {
                 return new PaymentMethodResource($this->paymentMethod);
             }),
         ];

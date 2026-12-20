@@ -27,16 +27,16 @@ class ItemResource extends JsonResource
             'updated_at' => $this->updated_at,
             'tax_per_item' => $this->tax_per_item,
             'formatted_created_at' => $this->formattedCreatedAt,
-            'unit' => $this->when($this->unit()->exists(), function () {
+            'unit' => $this->when($this->unit, function () {
                 return new UnitResource($this->unit);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanySummaryResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanySummaryResource(\Crater\Models\Company::findCached($this->company_id));
             }),
-            'taxes' => $this->when($this->taxes()->exists(), function () {
+            'taxes' => $this->when($this->taxes->isNotEmpty(), function () {
                 return TaxResource::collection($this->taxes);
             }),
-            'currency' => $this->when($this->currency()->exists(), function () {
+            'currency' => $this->when($this->currency, function () {
                 return new CurrencyResource($this->currency);
             }),
         ];

@@ -52,22 +52,22 @@ class InvoiceResource extends JsonResource
             'formatted_due_date' => $this->formattedDueDate,
             'payment_module_enabled' => $this->payment_module_enabled,
             'overdue' => $this->overdue,
-            'items' => $this->when($this->items()->exists(), function () {
+            'items' => $this->when($this->items->isNotEmpty(), function () {
                 return InvoiceItemResource::collection($this->items);
             }),
-            'customer' => $this->when($this->customer()->exists(), function () {
+            'customer' => $this->when($this->customer, function () {
                 return new CustomerResource($this->customer);
             }),
-            'taxes' => $this->when($this->taxes()->exists(), function () {
+            'taxes' => $this->when($this->taxes->isNotEmpty(), function () {
                 return TaxResource::collection($this->taxes);
             }),
-            'fields' => $this->when($this->fields()->exists(), function () {
+            'fields' => $this->when($this->fields->isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanyResource(\Crater\Models\Company::findCached($this->company_id));
             }),
-            'currency' => $this->when($this->currency()->exists(), function () {
+            'currency' => $this->when($this->currency, function () {
                 return new CurrencyResource($this->currency);
             }),
         ];

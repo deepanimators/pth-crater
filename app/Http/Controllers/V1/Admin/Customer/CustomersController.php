@@ -2,6 +2,7 @@
 
 namespace Crater\Http\Controllers\V1\Admin\Customer;
 
+use Crater\Support\EagerLoads;
 use Crater\Http\Controllers\Controller;
 use Crater\Http\Requests;
 use Crater\Http\Requests\DeleteCustomersRequest;
@@ -23,7 +24,10 @@ class CustomersController extends Controller
 
         $limit = $request->has('limit') ? $request->limit : 10;
 
-        $customers = Customer::with('creator')
+        $customers = Customer::with([
+            'creator', 'billingAddress.country', 'shippingAddress.country', 'fields.customField',
+            'company.address', 'currency', 'media',
+        ])
             ->whereCompany()
             ->applyFilters($request->all())
             ->select(
@@ -66,7 +70,7 @@ class CustomersController extends Controller
     {
         $this->authorize('view', $customer);
 
-        return new CustomerResource($customer);
+        return new CustomerResource($customer->load(EagerLoads::customerDetail()));
     }
 
     /**

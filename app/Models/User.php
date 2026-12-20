@@ -2,6 +2,7 @@
 
 namespace Crater\Models;
 
+use Crater\Support\RequestMemo;
 use Carbon\Carbon;
 use Crater\Http\Requests\UserRequest;
 use Crater\Notifications\MailResetPasswordNotification;
@@ -317,17 +318,19 @@ class User extends Authenticatable implements HasMedia
 
     public function isOwner()
     {
-        if (Schema::hasColumn('companies', 'owner_id')) {
-            $company = Company::find(request()->header('company'));
+        $companyId = request()->header('company');
 
-            if ($company && $this->id == $company->owner_id) {
-                return true;
+        return RequestMemo::remember('is_owner.'.$this->id.'.'.$companyId, function () use ($companyId) {
+            if (RequestMemo::remember('companies_has_owner_id', function () {
+                return Schema::hasColumn('companies', 'owner_id');
+            })) {
+                $company = Company::find($companyId);
+
+                return $company && $this->id == $company->owner_id;
             }
-        } else {
-            return $this->role == 'super admin' || $this->role == 'admin';
-        }
 
-        return false;
+            return $this->role == 'super admin' || $this->role == 'admin';
+        });
     }
 
     public static function createFromRequest(UserRequest $request)

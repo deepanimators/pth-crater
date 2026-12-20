@@ -2,6 +2,7 @@
 
 namespace Crater\Http\Controllers\V1\Admin\Estimate;
 
+use Crater\Support\EagerLoads;
 use Crater\Http\Controllers\Controller;
 use Crater\Http\Requests\DeleteEstimatesRequest;
 use Crater\Http\Requests\EstimatesRequest;
@@ -19,6 +20,10 @@ class EstimatesController extends Controller
         $limit = $request->has('limit') ? $request->limit : 10;
 
         $estimates = Estimate::whereCompany()
+            ->with([
+                'items.taxes.taxType', 'items.taxes.currency', 'items.fields.customField', 'customer.currency', 'customer.billingAddress.country', 'customer.shippingAddress.country', 'customer.fields.customField', 'creator',
+                'taxes.taxType', 'taxes.currency', 'fields.customField', 'company.address', 'currency',
+            ])
             ->join('customers', 'customers.id', '=', 'estimates.customer_id')
             ->applyFilters($request->all())
             ->select('estimates.*', 'customers.name')
@@ -50,7 +55,7 @@ class EstimatesController extends Controller
     {
         $this->authorize('view', $estimate);
 
-        return new EstimateResource($estimate);
+        return new EstimateResource($estimate->load(EagerLoads::estimateDetail()));
     }
 
     public function update(EstimatesRequest $request, Estimate $estimate)

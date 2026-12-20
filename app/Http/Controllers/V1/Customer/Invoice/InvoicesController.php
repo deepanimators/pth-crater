@@ -20,7 +20,10 @@ class InvoicesController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : 10;
 
-        $invoices = Invoice::with(['items', 'customer', 'creator', 'taxes'])
+        $invoices = Invoice::with([
+                'items.taxes.taxType', 'items.taxes.currency', 'items.fields.customField', 'customer.currency', 'customer.billingAddress.country', 'customer.shippingAddress.country', 'customer.fields.customField', 'creator',
+                'taxes.taxType', 'taxes.currency', 'fields.customField', 'company.address', 'currency',
+            ])
             ->where('status', '<>', 'DRAFT')
             ->applyFilters($request->all())
             ->whereCustomer(Auth::guard('customer')->id())

@@ -2,6 +2,7 @@
 
 namespace Crater\Http\Controllers\V1\Admin\Expense;
 
+use Crater\Support\EagerLoads;
 use Crater\Http\Controllers\Controller;
 use Crater\Http\Requests\DeleteExpensesRequest;
 use Crater\Http\Requests\ExpenseRequest;
@@ -22,7 +23,10 @@ class ExpensesController extends Controller
 
         $limit = $request->has('limit') ? $request->limit : 10;
 
-        $expenses = Expense::with('category', 'creator', 'fields')
+        $expenses = Expense::with([
+            'category', 'creator', 'fields.customField', 'customer.currency', 'customer.billingAddress.country',
+            'customer.shippingAddress.country', 'customer.fields.customField', 'company.address', 'currency', 'paymentMethod', 'media',
+        ])
             ->whereCompany()
             ->leftJoin('customers', 'customers.id', '=', 'expenses.customer_id')
             ->join('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
@@ -61,7 +65,7 @@ class ExpensesController extends Controller
     {
         $this->authorize('view', $expense);
 
-        return new ExpenseResource($expense);
+        return new ExpenseResource($expense->load(EagerLoads::expenseDetail()));
     }
 
     /**

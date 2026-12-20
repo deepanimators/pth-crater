@@ -2,6 +2,7 @@
 
 namespace Crater\Http\Controllers\V1\Admin\Invoice;
 
+use Crater\Support\EagerLoads;
 use Crater\Http\Controllers\Controller;
 use Crater\Http\Requests;
 use Crater\Http\Requests\DeleteInvoiceRequest;
@@ -25,8 +26,9 @@ class InvoicesController extends Controller
 
         $invoices = Invoice::whereCompany()
             ->with([
-                'items', 'customer.currency', 'customer.billingAddress', 'customer.shippingAddress',
-                'customer.fields', 'creator', 'taxes', 'fields', 'company.address', 'currency',
+                'items.taxes.taxType', 'items.taxes.currency', 'items.fields.customField', 'customer.currency', 'customer.billingAddress.country',
+                'customer.shippingAddress.country', 'customer.fields.customField', 'customer.media', 'customer.company.address',
+                'creator', 'taxes.taxType', 'taxes.currency', 'fields.customField', 'company.address', 'currency',
             ])
             ->join('customers', 'customers.id', '=', 'invoices.customer_id')
             ->applyFilters($request->all())
@@ -71,7 +73,7 @@ class InvoicesController extends Controller
     {
         $this->authorize('view', $invoice);
 
-        return new InvoiceResource($invoice);
+        return new InvoiceResource($invoice->load(EagerLoads::invoiceDetail()));
     }
 
     /**

@@ -58,68 +58,49 @@ class DashboardController extends Controller
             $end->subYear()->endOfMonth();
         }
 
+        // One query per model for the whole fiscal window, bucketed by month here,
+        // instead of three aggregate queries for each of the 12 months.
+        $monthKeys = [];
+        $cursor = $start->copy();
+
         while ($monthCounter < 12) {
-            array_push(
-                $invoice_totals,
-                Invoice::whereBetween(
-                    'invoice_date',
-                    [$start->format('Y-m-d'), $end->format('Y-m-d')]
-                )
-                ->whereCompany()
-                ->sum('base_total')
-            );
-            array_push(
-                $expense_totals,
-                Expense::whereBetween(
-                    'expense_date',
-                    [$start->format('Y-m-d'), $end->format('Y-m-d')]
-                )
-                ->whereCompany()
-                ->sum('base_amount')
-            );
-            array_push(
-                $receipt_totals,
-                Payment::whereBetween(
-                    'payment_date',
-                    [$start->format('Y-m-d'), $end->format('Y-m-d')]
-                )
-                ->whereCompany()
-                ->sum('base_amount')
-            );
-            array_push(
-                $net_income_totals,
-                ($receipt_totals[$i] - $expense_totals[$i])
-            );
-            $i++;
-            array_push($months, $start->format('M'));
+            $monthKeys[] = $cursor->format('Y-m');
+            array_push($months, $cursor->format('M'));
+            $cursor->addMonth()->startOfMonth();
             $monthCounter++;
-            $end->startOfMonth();
-            $start->addMonth()->startOfMonth();
-            $end->addMonth()->endOfMonth();
         }
 
-        $start->subMonth()->endOfMonth();
+        $windowStart = $monthKeys[0].'-01';
+        $windowEnd = Carbon::createFromFormat('Y-m-d', $monthKeys[11].'-01')->endOfMonth()->format('Y-m-d');
 
-        $total_sales = Invoice::whereBetween(
-            'invoice_date',
-            [$startDate->format('Y-m-d'), $start->format('Y-m-d')]
-        )
-            ->whereCompany()
-            ->sum('base_total');
+        $bucket = function ($query, $dateColumn, $amountColumn) use ($monthKeys, $windowStart, $windowEnd) {
+            $totals = array_fill_keys($monthKeys, 0);
 
-        $total_receipts = Payment::whereBetween(
-            'payment_date',
-            [$startDate->format('Y-m-d'), $start->format('Y-m-d')]
-        )
-            ->whereCompany()
-            ->sum('base_amount');
+            $query->whereBetween($dateColumn, [$windowStart, $windowEnd])
+                ->whereCompany()
+                ->get([$dateColumn, $amountColumn])
+                ->each(function ($row) use (&$totals, $dateColumn, $amountColumn) {
+                    $key = Carbon::parse($row->{$dateColumn})->format('Y-m');
 
-        $total_expenses = Expense::whereBetween(
-            'expense_date',
-            [$startDate->format('Y-m-d'), $start->format('Y-m-d')]
-        )
-            ->whereCompany()
-            ->sum('base_amount');
+                    if (array_key_exists($key, $totals)) {
+                        $totals[$key] += (int) $row->{$amountColumn};
+                    }
+                });
+
+            return array_values($totals);
+        };
+
+        $invoice_totals = $bucket(Invoice::query(), 'invoice_date', 'base_total');
+        $expense_totals = $bucket(Expense::query(), 'expense_date', 'base_amount');
+        $receipt_totals = $bucket(Payment::query(), 'payment_date', 'base_amount');
+
+        foreach ($receipt_totals as $index => $receipt) {
+            $net_income_totals[] = $receipt - $expense_totals[$index];
+        }
+
+        $total_sales = array_sum($invoice_totals);
+        $total_receipts = array_sum($receipt_totals);
+        $total_expenses = array_sum($expense_totals);
 
         $total_net_income = (int)$total_receipts - (int)$total_expenses;
 

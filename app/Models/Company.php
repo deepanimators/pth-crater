@@ -2,6 +2,7 @@
 
 namespace Crater\Models;
 
+use Crater\Support\RequestMemo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Silber\Bouncer\BouncerFacade;
@@ -30,13 +31,37 @@ class Company extends Model implements HasMedia
             ->get();
     }
 
+    /**
+     * Company lookup shared by every row of a response in this request.
+     */
+    public static function findCached($id)
+    {
+        return RequestMemo::remember('company.model.'.$id, function () use ($id) {
+            return static::find($id);
+        });
+    }
+
+    protected function memo(string $key, \Closure $resolve)
+    {
+        return RequestMemo::remember('company.'.$key, $resolve);
+    }
+
+    protected function logoMedia()
+    {
+        return $this->memo('logo.'.$this->id, function () {
+            return $this->getMedia('logo')->first();
+        });
+    }
+
     public function getLogoPathAttribute()
     {
-        $logo = $this->getMedia('logo')->first();
-
-        $isSystem = FileDisk::whereSetAsDefault(true)->first()->isSystem();
+        $logo = $this->logoMedia();
 
         if ($logo) {
+            $isSystem = $this->memo('default_disk_is_system', function () {
+                return FileDisk::whereSetAsDefault(true)->first()->isSystem();
+            });
+
             if ($isSystem) {
                 return $logo->getPath();
             } else {
@@ -78,7 +103,7 @@ class Company extends Model implements HasMedia
 
     public function getLogoAttribute()
     {
-        $logo = $this->getMedia('logo')->first();
+        $logo = $this->logoMedia();
 
         if ($logo) {
             return $logo->getFullUrl();

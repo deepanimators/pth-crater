@@ -21,11 +21,11 @@ class TransactionResource extends JsonResource
             'status' => $this->status,
             'transaction_date' => $this->transaction_date,
             'invoice_id' => $this->invoice_id,
-            'invoice' => $this->when($this->invoice()->exists(), function () {
+            'invoice' => $this->when($this->invoice, function () {
                 return new InvoiceResource($this->invoice);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanySummaryResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanySummaryResource(\Crater\Models\Company::findCached($this->company_id));
             }),
         ];
     }

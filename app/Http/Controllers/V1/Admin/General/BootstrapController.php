@@ -4,6 +4,7 @@ namespace Crater\Http\Controllers\V1\Admin\General;
 
 use Crater\Http\Controllers\Controller;
 use Crater\Http\Resources\CompanyResource;
+use Crater\Http\Resources\CompanySummaryResource;
 use Crater\Http\Resources\UserResource;
 use Crater\Models\Company;
 use Crater\Models\CompanySetting;
@@ -64,7 +65,7 @@ class BootstrapController extends Controller
             'current_user' => new UserResource($current_user),
             'current_user_settings' => $current_user_settings,
             'current_user_abilities' => $current_user->getAbilities(),
-            'companies' => CompanyResource::collection($companies),
+            'companies' => CompanySummaryResource::collection($companies),
             'current_company' => new CompanyResource($current_company),
             'current_company_settings' => $current_company_settings,
             'current_company_currency' => $current_company_currency,

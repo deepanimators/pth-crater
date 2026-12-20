@@ -2,6 +2,7 @@
 
 namespace Crater\Http\Controllers\V1\Admin\RecurringInvoice;
 
+use Crater\Support\EagerLoads;
 use Crater\Http\Controllers\Controller;
 use Crater\Http\Requests\RecurringInvoiceRequest;
 use Crater\Http\Resources\RecurringInvoiceResource;
@@ -22,6 +23,10 @@ class RecurringInvoiceController extends Controller
         $limit = $request->has('limit') ? $request->limit : 10;
 
         $recurringInvoices = RecurringInvoice::whereCompany()
+            ->with([
+                'fields.customField', 'items.taxes.taxType', 'items.taxes.currency', 'items.fields.customField', 'customer.currency', 'customer.billingAddress.country', 'customer.shippingAddress.country', 'customer.fields.customField', 'company.address',
+                'invoices', 'taxes.taxType', 'taxes.currency', 'creator', 'currency',
+            ])
             ->applyFilters($request->all())
             ->paginateData($limit);
 
@@ -56,7 +61,7 @@ class RecurringInvoiceController extends Controller
     {
         $this->authorize('view', $recurringInvoice);
 
-        return new RecurringInvoiceResource($recurringInvoice);
+        return new RecurringInvoiceResource($recurringInvoice->load(EagerLoads::recurringInvoiceDetail()));
     }
 
     /**

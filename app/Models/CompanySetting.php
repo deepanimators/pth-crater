@@ -2,6 +2,7 @@
 
 namespace Crater\Models;
 
+use Crater\Support\RequestMemo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -10,6 +11,16 @@ class CompanySetting extends Model
     use HasFactory;
 
     protected $fillable = ['company_id', 'option', 'value'];
+
+    protected static function booted()
+    {
+        $forget = function ($setting) {
+            RequestMemo::forget(self::memoKey($setting->company_id, $setting->option));
+        };
+
+        static::saved($forget);
+        static::deleted($forget);
+    }
 
     public function company()
     {
@@ -24,6 +35,8 @@ class CompanySetting extends Model
     public static function setSettings($settings, $company_id)
     {
         foreach ($settings as $key => $value) {
+            RequestMemo::forget(self::memoKey($company_id, $key));
+
             self::updateOrCreate(
                 [
                     'option' => $key,
@@ -40,7 +53,9 @@ class CompanySetting extends Model
 
     public static function getAllSettings($company_id)
     {
-        return static::whereCompany($company_id)->get()->mapWithKeys(function ($item) {
+        return static::whereCompany($company_id)->get()->mapWithKeys(function ($item) use ($company_id) {
+            RequestMemo::put(self::memoKey($company_id, $item['option']), $item['value']);
+
             return [$item['option'] => $item['value']];
         });
     }
@@ -53,14 +68,17 @@ class CompanySetting extends Model
             });
     }
 
+    protected static function memoKey($company_id, $key): string
+    {
+        return 'company_setting.'.$company_id.'.'.$key;
+    }
+
     public static function getSetting($key, $company_id)
     {
-        $setting = static::whereOption($key)->whereCompany($company_id)->first();
+        return RequestMemo::remember(self::memoKey($company_id, $key), function () use ($key, $company_id) {
+            $setting = static::whereOption($key)->whereCompany($company_id)->first();
 
-        if ($setting) {
-            return $setting->value;
-        } else {
-            return null;
-        }
+            return $setting ? $setting->value : null;
+        });
     }
 }

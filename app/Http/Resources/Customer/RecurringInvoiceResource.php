@@ -42,25 +42,25 @@ class RecurringInvoiceResource extends JsonResource
             'tax' => $this->tax,
             'due_amount' => $this->due_amount,
             'template_name' => $this->template_name,
-            'fields' => $this->when($this->fields()->exists(), function () {
+            'fields' => $this->when($this->fields->isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),
-            'items' => $this->when($this->items()->exists(), function () {
+            'items' => $this->when($this->items->isNotEmpty(), function () {
                 return InvoiceItemResource::collection($this->items);
             }),
-            'customer' => $this->when($this->customer()->exists(), function () {
+            'customer' => $this->when($this->customer, function () {
                 return new CustomerResource($this->customer);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanyResource(\Crater\Models\Company::findCached($this->company_id));
             }),
-            'invoices' => $this->when($this->invoices()->exists(), function () {
+            'invoices' => $this->when($this->invoices->isNotEmpty(), function () {
                 return InvoiceResource::collection($this->invoices);
             }),
-            'taxes' => $this->when($this->taxes()->exists(), function () {
+            'taxes' => $this->when($this->taxes->isNotEmpty(), function () {
                 return TaxResource::collection($this->taxes);
             }),
-            'currency' => $this->when($this->currency()->exists(), function () {
+            'currency' => $this->when($this->currency, function () {
                 return new CurrencyResource($this->currency);
             }),
         ];

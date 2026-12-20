@@ -34,25 +34,25 @@ class PaymentResource extends JsonResource
             'formatted_created_at' => $this->formattedCreatedAt,
             'formatted_payment_date' => $this->formattedPaymentDate,
             'payment_pdf_url' => $this->paymentPdfUrl,
-            'customer' => $this->when($this->customer()->exists(), function () {
+            'customer' => $this->when($this->customer, function () {
                 return new CustomerResource($this->customer);
             }),
-            'invoice' => $this->when($this->invoice()->exists(), function () {
+            'invoice' => $this->when($this->invoice, function () {
                 return new InvoiceResource($this->invoice);
             }),
-            'payment_method' => $this->when($this->paymentMethod()->exists(), function () {
+            'payment_method' => $this->when($this->paymentMethod, function () {
                 return new PaymentMethodResource($this->paymentMethod);
             }),
-            'fields' => $this->when($this->fields()->exists(), function () {
+            'fields' => $this->when($this->fields->isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanySummaryResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanySummaryResource(\Crater\Models\Company::findCached($this->company_id));
             }),
-            'currency' => $this->when($this->currency()->exists(), function () {
+            'currency' => $this->when($this->currency, function () {
                 return new CurrencyResource($this->currency);
             }),
-            'transaction' => $this->when($this->transaction()->exists(), function () {
+            'transaction' => $this->when($this->transaction, function () {
                 return new TransactionResource($this->transaction);
             }),
         ];

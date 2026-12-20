@@ -21,7 +21,8 @@ class PaymentMethodsController extends Controller
 
         $limit = $request->has('limit') ? $request->limit : 5;
 
-        $paymentMethods = PaymentMethod::applyFilters($request->all())
+        $paymentMethods = PaymentMethod::with('company.address')
+            ->applyFilters($request->all())
             ->where('type', PaymentMethod::TYPE_GENERAL)
             ->whereCompany()
             ->latest()

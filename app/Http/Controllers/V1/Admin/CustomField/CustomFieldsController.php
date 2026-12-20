@@ -21,7 +21,8 @@ class CustomFieldsController extends Controller
 
         $limit = $request->has('limit') ? $request->limit : 5;
 
-        $customFields = CustomField::applyFilters($request->all())
+        $customFields = CustomField::with('company.address')
+            ->applyFilters($request->all())
             ->whereCompany()
             ->latest()
             ->paginateData($limit);

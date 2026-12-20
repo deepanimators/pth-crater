@@ -18,8 +18,8 @@ class PaymentMethodResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'company_id' => $this->company_id,
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanyResource(\Crater\Models\Company::findCached($this->company_id));
             }),
         ];
     }

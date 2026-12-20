@@ -21,8 +21,8 @@ class ExpenseCategoryResource extends JsonResource
             'company_id' => $this->company_id,
             'amount' => $this->amount,
             'formatted_created_at' => $this->formattedCreatedAt,
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanyResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanyResource(\Crater\Models\Company::findCached($this->company_id));
             }),
         ];
     }

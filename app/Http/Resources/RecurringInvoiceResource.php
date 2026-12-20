@@ -45,28 +45,28 @@ class RecurringInvoiceResource extends JsonResource
             'template_name' => $this->template_name,
             'sales_tax_type' => $this->sales_tax_type,
             'sales_tax_address_type' => $this->sales_tax_address_type,
-            'fields' => $this->when($this->fields()->exists(), function () {
+            'fields' => $this->when($this->fields->isNotEmpty(), function () {
                 return CustomFieldValueResource::collection($this->fields);
             }),
-            'items' => $this->when($this->items()->exists(), function () {
+            'items' => $this->when($this->items->isNotEmpty(), function () {
                 return InvoiceItemResource::collection($this->items);
             }),
-            'customer' => $this->when($this->customer()->exists(), function () {
+            'customer' => $this->when($this->customer, function () {
                 return new CustomerResource($this->customer);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
-                return new CompanySummaryResource($this->company);
+            'company' => $this->when($this->company_id, function () {
+                return new CompanySummaryResource(\Crater\Models\Company::findCached($this->company_id));
             }),
-            'invoices' => $this->when($this->invoices()->exists(), function () {
+            'invoices' => $this->when($this->invoices->isNotEmpty(), function () {
                 return InvoiceResource::collection($this->invoices);
             }),
-            'taxes' => $this->when($this->taxes()->exists(), function () {
+            'taxes' => $this->when($this->taxes->isNotEmpty(), function () {
                 return TaxResource::collection($this->taxes);
             }),
-            'creator' => $this->when($this->creator()->exists(), function () {
+            'creator' => $this->when($this->creator, function () {
                 return new UserResource($this->creator);
             }),
-            'currency' => $this->when($this->currency()->exists(), function () {
+            'currency' => $this->when($this->currency, function () {
                 return new CurrencyResource($this->currency);
             }),
         ];
