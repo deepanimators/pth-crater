@@ -32,12 +32,18 @@ function renameFor(file, type) {
 
 // Resolves a File no larger than maxBytes, or null if it can't be shrunk enough.
 // Pass maxDimension to cap the longest side (defaults to 600px; use 400 for avatars).
-export async function compressImage(file, maxBytes = MAX_UPLOAD_BYTES, maxDimension = MAX_DIMENSION) {
+// Pass { jpeg: true } to always re-encode as JPEG on a white background (PDF logos).
+export async function compressImage(
+  file,
+  maxBytes = MAX_UPLOAD_BYTES,
+  maxDimension = MAX_DIMENSION,
+  { jpeg = false } = {}
+) {
   if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.type === 'image/gif') {
     return file.size <= maxBytes ? file : null
   }
 
-  if (file.size <= maxBytes) return file
+  if (file.size <= maxBytes && !(jpeg && file.type !== 'image/jpeg')) return file
 
   let img
   try {
@@ -53,11 +59,22 @@ export async function compressImage(file, maxBytes = MAX_UPLOAD_BYTES, maxDimens
     canvas.width = Math.max(1, Math.round(img.width * scale))
     canvas.height = Math.max(1, Math.round(img.height * scale))
     const ctx = canvas.getContext('2d')
+    if (jpeg) {
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+    }
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
 
     // keep transparency first (png, then webp with alpha), then drop to jpeg
-    const candidates =
-      file.type === 'image/png'
+    const candidates = jpeg
+      ? [
+          ['image/jpeg', 0.9],
+          ['image/jpeg', 0.8],
+          ['image/jpeg', 0.6],
+          ['image/jpeg', 0.45],
+          ['image/jpeg', 0.3],
+        ]
+      : file.type === 'image/png'
         ? [
             ['image/png'],
             ['image/webp', 0.85],

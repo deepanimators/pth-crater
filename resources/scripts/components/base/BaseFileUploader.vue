@@ -423,6 +423,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  jpeg: {
+    type: Boolean,
+    default: false,
+  },
   modelValue: {
     type: Array,
     default: () => [],
@@ -503,7 +507,9 @@ async function prepareFiles(files) {
   const result = []
 
   for (const file of files) {
-    const prepared = await compressImage(file, maxBytes, props.avatar ? MAX_AVATAR_DIMENSION : undefined)
+    const prepared = await compressImage(file, maxBytes, props.avatar ? MAX_AVATAR_DIMENSION : undefined, {
+      jpeg: props.jpeg,
+    })
 
     if (!prepared) {
       notificationStore.showNotification({

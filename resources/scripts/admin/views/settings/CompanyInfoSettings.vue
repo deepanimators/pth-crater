@@ -12,6 +12,7 @@
           <BaseFileUploader
             v-model="previewLogo"
             base64
+            jpeg
             @change="onFileInputChange"
             @remove="onFileInputRemove"
           />
