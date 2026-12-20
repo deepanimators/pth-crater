@@ -65,4 +65,14 @@ return [
     'cron_job' => [
         'auth_token' => env('CRON_JOB_AUTH_TOKEN', 0)
     ],
+
+    // Bank feeds (optional). Plaid does not cover Indian banks; statement import is the India route.
+    'plaid' => [
+        'client_id' => env('PLAID_CLIENT_ID'),
+        'secret' => env('PLAID_SECRET'),
+        'env' => env('PLAID_ENV', 'sandbox'),
+        'country_codes' => array_map('trim', explode(',', env('PLAID_COUNTRY_CODES', 'US,GB,CA'))),
+        'webhook' => env('PLAID_WEBHOOK_URL'),
+    ],
+
 ];

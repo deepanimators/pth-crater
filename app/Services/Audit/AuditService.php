@@ -1,0 +1,433 @@
+<?php
+
+namespace Crater\Services\Audit;
+
+use Carbon\Carbon;
+use Crater\Models\AuditLog;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+/**
+ * The only writer of audit_logs. Rows form a per-company hash chain
+ * (hash = sha256(prev_hash . canonical payload)) and the table is append-only (DB trigger),
+ * which makes later edits detectable (see verify()).
+ *
+ * Auditing must never break a request: every public entry point swallows and logs errors.
+ */
+class AuditService
+{
+    public const GENESIS = '0000000000000000000000000000000000000000000000000000000000000000';
+
+    public const EVENTS = [
+        'created', 'updated', 'deleted', 'restored', 'login', 'logout', 'failed_login',
+        'exported', 'sent_email', 'status_changed', 'void', 'reverse',
+    ];
+
+    /** Attribute names whose values must never be stored. */
+    protected const SENSITIVE = '/password|passwd|remember_token|api_token|access_token|secret|credentials|authorization|private_key|smtp_pass|mail_pass/i';
+
+    protected const MAX_VALUE_LENGTH = 2048;
+
+    protected static bool $enabled = true;
+
+    protected static ?string $requestId = null;
+
+    /** Disable auditing for the duration of a callback (seeders, backfills, tests). */
+    public static function withoutAuditing(callable $callback)
+    {
+        $previous = self::$enabled;
+        self::$enabled = false;
+
+        try {
+            return $callback();
+        } finally {
+            self::$enabled = $previous;
+        }
+    }
+
+    public static function enabled(): bool
+    {
+        return self::$enabled && filter_var(env('AUDIT_ENABLED', true), FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * Record one audit row. Returns the new id or null (disabled / failed).
+     *
+     * @param array $data event, company_id?, user_id?, user_name?, auditable_type, auditable_id, auditable_label,
+     *                    old_values?, new_values?, changed_fields?
+     */
+    public static function record(array $data): ?int
+    {
+        if (! self::enabled()) {
+            return null;
+        }
+
+        try {
+            return self::insert($data);
+        } catch (\Throwable $e) {
+            self::logFailure($e);
+
+            return null;
+        }
+    }
+
+    /** Convenience for non-model events (exports, e-mails, backups ...). */
+    public static function event(string $event, $companyId, string $type, $id, ?string $label, $old = null, $new = null, array $changed = []): ?int
+    {
+        return self::record([
+            'event' => $event,
+            'company_id' => $companyId,
+            'auditable_type' => $type,
+            'auditable_id' => $id,
+            'auditable_label' => $label,
+            'old_values' => $old,
+            'new_values' => $new,
+            'changed_fields' => $changed,
+        ]);
+    }
+
+    protected static function insert(array $data): int
+    {
+        $context = self::context();
+
+        $companyId = array_key_exists('company_id', $data) ? $data['company_id'] : $context['company_id'];
+        $companyId = $companyId === null || $companyId === '' ? null : (int) $companyId;
+
+        $user = array_key_exists('user_id', $data) ? null : self::currentUser();
+        $userId = array_key_exists('user_id', $data) ? $data['user_id'] : ($user ? $user->id : null);
+        $userName = array_key_exists('user_name', $data) ? $data['user_name'] : ($user ? $user->name : null);
+
+        $changed = array_values(array_unique(array_map('strval', $data['changed_fields'] ?? [])));
+        $old = self::normalize($data['old_values'] ?? null);
+        $new = self::normalize($data['new_values'] ?? null);
+
+        $createdAt = Carbon::now('UTC')->format('Y-m-d H:i:s.u');
+
+        $row = [
+            'company_id' => $companyId,
+            'user_id' => $userId === null ? null : (int) $userId,
+            'user_name' => self::str($userName, 255),
+            'event' => $data['event'],
+            'auditable_type' => self::str($data['auditable_type'] ?? null, 120),
+            'auditable_id' => isset($data['auditable_id']) ? self::str((string) $data['auditable_id'], 64) : null,
+            'auditable_label' => self::str($data['auditable_label'] ?? null, 255),
+            'old_values' => $old,
+            'new_values' => $new,
+            'changed_fields' => $changed,
+            'ip' => self::str($data['ip'] ?? $context['ip'], 64),
+            'user_agent' => self::str($data['user_agent'] ?? $context['user_agent'], 500),
+            'url' => self::str($data['url'] ?? $context['url'], 1000),
+            'method' => self::str($data['method'] ?? $context['method'], 10),
+            'request_id' => self::str($data['request_id'] ?? $context['request_id'], 64),
+            'created_at' => $createdAt,
+        ];
+
+        $payload = self::canonicalJson(self::payload($row));
+        $key = 'audit:'.($companyId ?? 'global');
+
+        $nested = DB::transactionLevel() > 0;
+
+        if (! $nested) {
+            DB::beginTransaction();
+        }
+
+        try {
+            // Serialise writers per chain; the lock lives until the surrounding transaction ends.
+            DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', [$key]);
+
+            $prev = $companyId === null
+                ? DB::selectOne('SELECT hash FROM audit_logs WHERE company_id IS NULL ORDER BY id DESC LIMIT 1')
+                : DB::selectOne('SELECT hash FROM audit_logs WHERE company_id = ? ORDER BY id DESC LIMIT 1', [$companyId]);
+
+            $prevHash = $prev ? $prev->hash : self::GENESIS;
+            $hash = hash('sha256', $prevHash.$payload);
+
+            $result = DB::selectOne(
+                'INSERT INTO audit_logs (company_id, user_id, user_name, event, auditable_type, auditable_id, auditable_label,
+                    old_values, new_values, changed_fields, ip, user_agent, url, method, request_id, prev_hash, hash, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::text[], ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id',
+                [
+                    $row['company_id'], $row['user_id'], $row['user_name'], $row['event'],
+                    $row['auditable_type'], $row['auditable_id'], $row['auditable_label'],
+                    $row['old_values'] === null ? null : json_encode($row['old_values'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    $row['new_values'] === null ? null : json_encode($row['new_values'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    self::pgArray($changed),
+                    $row['ip'], $row['user_agent'], $row['url'], $row['method'], $row['request_id'],
+                    $prevHash, $hash, $createdAt,
+                ]
+            );
+
+            if (! $nested) {
+                DB::commit();
+            }
+
+            return (int) $result->id;
+        } catch (\Throwable $e) {
+            if (! $nested) {
+                DB::rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /** Fields covered by the hash, in a fixed order. */
+    public static function payload(array $row): array
+    {
+        return [
+            'company_id' => $row['company_id'] === null ? null : (int) $row['company_id'],
+            'user_id' => $row['user_id'] === null ? null : (int) $row['user_id'],
+            'user_name' => $row['user_name'],
+            'event' => $row['event'],
+            'auditable_type' => $row['auditable_type'],
+            'auditable_id' => $row['auditable_id'] === null ? null : (string) $row['auditable_id'],
+            'auditable_label' => $row['auditable_label'],
+            'old_values' => $row['old_values'],
+            'new_values' => $row['new_values'],
+            'changed_fields' => array_values($row['changed_fields'] ?? []),
+            'ip' => $row['ip'],
+            'user_agent' => $row['user_agent'],
+            'url' => $row['url'],
+            'method' => $row['method'],
+            'request_id' => $row['request_id'],
+            'created_at' => $row['created_at'],
+        ];
+    }
+
+    public static function canonicalJson($value): string
+    {
+        return json_encode(self::sortKeys($value), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
+    }
+
+    protected static function sortKeys($value)
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        // Associative arrays: sort by key; lists keep their order.
+        $isList = array_keys($value) === range(0, count($value) - 1);
+
+        if (! $isList) {
+            ksort($value, SORT_STRING);
+        }
+
+        foreach ($value as $k => $v) {
+            $value[$k] = self::sortKeys($v);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Verify the hash chain of one company (null = global chain) between two dates.
+     * Returns ['verified' => bool, 'checked' => int, 'first_break' => ?array, 'chain_starts_at_id' => ?int].
+     */
+    public static function verify(?int $companyId, ?string $from = null, ?string $to = null): array
+    {
+        $query = DB::table('audit_logs')->orderBy('id');
+        $companyId === null ? $query->whereNull('company_id') : $query->where('company_id', $companyId);
+
+        $firstId = (clone $query)->value('id');
+
+        if ($from) {
+            $query->where('created_at', '>=', $from.' 00:00:00');
+        }
+        if ($to) {
+            $query->where('created_at', '<=', $to.' 23:59:59.999999');
+        }
+
+        $checked = 0;
+        $break = null;
+        $expectedPrev = null;
+
+        // Previous row of the chain just before the range, to anchor prev_hash.
+        $rangeFirst = (clone $query)->first();
+        if ($rangeFirst) {
+            $before = DB::table('audit_logs')
+                ->where(function ($q) use ($companyId) {
+                    $companyId === null ? $q->whereNull('company_id') : $q->where('company_id', $companyId);
+                })
+                ->where('id', '<', $rangeFirst->id)
+                ->orderByDesc('id')
+                ->first();
+            $expectedPrev = $before ? $before->hash : null;
+        }
+
+        $query->select('*', DB::raw('changed_fields::text AS changed_fields_text'))->chunkById(500, function ($rows) use (&$checked, &$break, &$expectedPrev, $firstId) {
+            foreach ($rows as $r) {
+                $checked++;
+
+                if ($expectedPrev !== null && $r->prev_hash !== $expectedPrev) {
+                    $break = ['id' => $r->id, 'reason' => 'prev_hash does not match the previous row (a row was removed, inserted or altered)'];
+
+                    return false;
+                }
+
+                if ($expectedPrev === null && $r->id !== $firstId && false) {
+                    // anchor unknown; nothing to compare
+                }
+
+                $row = [
+                    'company_id' => $r->company_id,
+                    'user_id' => $r->user_id,
+                    'user_name' => $r->user_name,
+                    'event' => $r->event,
+                    'auditable_type' => $r->auditable_type,
+                    'auditable_id' => $r->auditable_id,
+                    'auditable_label' => $r->auditable_label,
+                    'old_values' => $r->old_values === null ? null : json_decode($r->old_values, true),
+                    'new_values' => $r->new_values === null ? null : json_decode($r->new_values, true),
+                    'changed_fields' => AuditLog::parsePgArray($r->changed_fields_text),
+                    'ip' => $r->ip,
+                    'user_agent' => $r->user_agent,
+                    'url' => $r->url,
+                    'method' => $r->method,
+                    'request_id' => $r->request_id,
+                    'created_at' => Carbon::parse($r->created_at, 'UTC')->format('Y-m-d H:i:s.u'),
+                ];
+
+                $expectedHash = hash('sha256', $r->prev_hash.self::canonicalJson(self::payload($row)));
+
+                if (! hash_equals($expectedHash, $r->hash)) {
+                    $break = ['id' => $r->id, 'reason' => 'hash does not match the row content (the row was altered)'];
+
+                    return false;
+                }
+
+                $expectedPrev = $r->hash;
+            }
+        }, 'id');
+
+        return [
+            'verified' => $break === null,
+            'checked' => $checked,
+            'first_break' => $break,
+            'chain_starts_at_id' => $firstId ? (int) $firstId : null,
+        ];
+    }
+
+    // ---------------------------------------------------------------- value helpers
+
+    /** Redact, stringify floats, truncate. Returns null for empty input. */
+    public static function normalize($values)
+    {
+        if ($values === null) {
+            return null;
+        }
+
+        if (! is_array($values)) {
+            $values = ['value' => $values];
+        }
+
+        $clean = self::clean($values);
+
+        return $clean === [] ? null : $clean;
+    }
+
+    protected static function clean($values)
+    {
+        $out = [];
+
+        foreach ($values as $key => $value) {
+            if (is_string($key) && preg_match(self::SENSITIVE, $key)) {
+                $out[$key] = '[REDACTED]';
+                continue;
+            }
+
+            if (is_array($value)) {
+                $out[$key] = self::clean($value);
+            } elseif (is_object($value)) {
+                $out[$key] = self::clean(method_exists($value, 'toArray') ? $value->toArray() : (array) $value);
+            } elseif (is_float($value)) {
+                $out[$key] = (string) $value;
+            } elseif (is_string($value)) {
+                $value = str_replace("\0", '', $value);
+                $out[$key] = mb_strlen($value) > self::MAX_VALUE_LENGTH
+                    ? mb_substr($value, 0, self::MAX_VALUE_LENGTH).'…[truncated '.(mb_strlen($value) - self::MAX_VALUE_LENGTH).' chars]'
+                    : $value;
+            } elseif (is_bool($value) || is_int($value) || $value === null) {
+                $out[$key] = $value;
+            } else {
+                $out[$key] = (string) $value;
+            }
+        }
+
+        return $out;
+    }
+
+    public static function isSensitiveName(?string $name): bool
+    {
+        return $name !== null && preg_match(self::SENSITIVE, $name) === 1;
+    }
+
+    protected static function str($value, int $max): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $value = str_replace("\0", '', (string) $value);
+
+        return mb_strlen($value) > $max ? mb_substr($value, 0, $max) : $value;
+    }
+
+    protected static function pgArray(array $items): string
+    {
+        return '{'.implode(',', array_map(function ($i) {
+            return '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], str_replace("\0", '', $i)).'"';
+        }, $items)).'}';
+    }
+
+    // ---------------------------------------------------------------- request context
+
+    public static function context(): array
+    {
+        $request = app()->bound('request') ? app('request') : null;
+        $http = $request && ! app()->runningInConsole();
+
+        return [
+            'company_id' => $http ? $request->header('company') : null,
+            'ip' => $http ? $request->ip() : null,
+            'user_agent' => $http ? $request->userAgent() : null,
+            'url' => $http ? $request->fullUrl() : null,
+            'method' => $http ? $request->method() : null,
+            'request_id' => $http ? self::requestId($request) : null,
+        ];
+    }
+
+    public static function requestId($request = null): string
+    {
+        if (self::$requestId === null) {
+            $header = $request ? ($request->header('x-vercel-id') ?: $request->header('x-request-id')) : null;
+            self::$requestId = $header ? substr($header, 0, 64) : (string) Str::uuid();
+        }
+
+        return self::$requestId;
+    }
+
+    public static function resetRequest(): void
+    {
+        self::$requestId = null;
+    }
+
+    public static function currentUser()
+    {
+        try {
+            return Auth::user() ?: (app()->bound('request') ? app('request')->user() : null);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    protected static function logFailure(\Throwable $e): void
+    {
+        try {
+            Log::error('audit-log write failed: '.get_class($e).': '.$e->getMessage());
+        } catch (\Throwable $ignored) {
+            // nothing else we can do
+        }
+    }
+}
