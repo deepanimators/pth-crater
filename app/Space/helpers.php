@@ -194,3 +194,12 @@ function respondJson($error, $message)
         'message' => $message
     ], 422);
 }
+
+/**
+ * Case-insensitive LIKE operator for the current database driver
+ * (Postgres LIKE is case-sensitive, MySQL's is not).
+ */
+function like_op()
+{
+    return \DB::connection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
+}

@@ -267,16 +267,16 @@ class Payment extends Model implements HasMedia
     {
         foreach (explode(' ', $search) as $term) {
             $query->whereHas('customer', function ($query) use ($term) {
-                $query->where('name', 'LIKE', '%'.$term.'%')
-                    ->orWhere('contact_name', 'LIKE', '%'.$term.'%')
-                    ->orWhere('company_name', 'LIKE', '%'.$term.'%');
+                $query->where('name', like_op(), '%'.$term.'%')
+                    ->orWhere('contact_name', like_op(), '%'.$term.'%')
+                    ->orWhere('company_name', like_op(), '%'.$term.'%');
             });
         }
     }
 
     public function scopePaymentNumber($query, $paymentNumber)
     {
-        return $query->where('payments.payment_number', 'LIKE', '%'.$paymentNumber.'%');
+        return $query->where('payments.payment_number', like_op(), '%'.$paymentNumber.'%');
     }
 
     public function scopePaymentMethod($query, $paymentMethodId)

@@ -126,14 +126,14 @@ class Expense extends Model implements HasMedia
     {
         foreach (explode(' ', $search) as $term) {
             $query->whereHas('category', function ($query) use ($term) {
-                $query->where('name', 'LIKE', '%'.$term.'%');
+                $query->where('name', like_op(), '%'.$term.'%');
             });
         }
     }
 
     public function scopeWhereNotes($query, $search)
     {
-        $query->where('notes', 'LIKE', '%'.$search.'%');
+        $query->where('notes', like_op(), '%'.$search.'%');
     }
 
     public function scopeWhereCategory($query, $categoryId)
@@ -188,9 +188,9 @@ class Expense extends Model implements HasMedia
     {
         foreach (explode(' ', $search) as $term) {
             $query->whereHas('category', function ($query) use ($term) {
-                $query->where('name', 'LIKE', '%'.$term.'%');
+                $query->where('name', like_op(), '%'.$term.'%');
             })
-                ->orWhere('notes', 'LIKE', '%'.$term.'%');
+                ->orWhere('notes', like_op(), '%'.$term.'%');
         }
     }
 

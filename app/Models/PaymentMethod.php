@@ -58,7 +58,7 @@ class PaymentMethod extends Model
 
     public function scopeWhereSearch($query, $search)
     {
-        $query->where('name', 'LIKE', '%'.$search.'%');
+        $query->where('name', like_op(), '%'.$search.'%');
     }
 
     public function scopeApplyFilters($query, array $filters)

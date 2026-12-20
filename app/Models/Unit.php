@@ -33,7 +33,7 @@ class Unit extends Model
 
     public function scopeWhereSearch($query, $search)
     {
-        return $query->where('name', 'LIKE', '%'.$search.'%');
+        return $query->where('name', like_op(), '%'.$search.'%');
     }
 
     public function scopeApplyFilters($query, array $filters)

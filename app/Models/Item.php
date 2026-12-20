@@ -43,7 +43,7 @@ class Item extends Model
 
     public function scopeWhereSearch($query, $search)
     {
-        return $query->where('items.name', 'LIKE', '%'.$search.'%');
+        return $query->where('items.name', like_op(), '%'.$search.'%');
     }
 
     public function scopeWherePrice($query, $price)

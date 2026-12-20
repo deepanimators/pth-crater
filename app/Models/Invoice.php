@@ -207,7 +207,7 @@ class Invoice extends Model implements HasMedia
 
     public function scopeWhereInvoiceNumber($query, $invoiceNumber)
     {
-        return $query->where('invoices.invoice_number', 'LIKE', '%'.$invoiceNumber.'%');
+        return $query->where('invoices.invoice_number', like_op(), '%'.$invoiceNumber.'%');
     }
 
     public function scopeInvoicesBetween($query, $start, $end)
@@ -222,9 +222,9 @@ class Invoice extends Model implements HasMedia
     {
         foreach (explode(' ', $search) as $term) {
             $query->whereHas('customer', function ($query) use ($term) {
-                $query->where('name', 'LIKE', '%'.$term.'%')
-                    ->orWhere('contact_name', 'LIKE', '%'.$term.'%')
-                    ->orWhere('company_name', 'LIKE', '%'.$term.'%');
+                $query->where('name', like_op(), '%'.$term.'%')
+                    ->orWhere('contact_name', like_op(), '%'.$term.'%')
+                    ->orWhere('company_name', like_op(), '%'.$term.'%');
             });
         }
     }

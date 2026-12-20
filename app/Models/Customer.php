@@ -257,12 +257,12 @@ class Customer extends Authenticatable implements HasMedia
 
     public function scopeWhereContactName($query, $contactName)
     {
-        return $query->where('contact_name', 'LIKE', '%'.$contactName.'%');
+        return $query->where('contact_name', like_op(), '%'.$contactName.'%');
     }
 
     public function scopeWhereDisplayName($query, $displayName)
     {
-        return $query->where('name', 'LIKE', '%'.$displayName.'%');
+        return $query->where('name', like_op(), '%'.$displayName.'%');
     }
 
     public function scopeWhereOrder($query, $orderByField, $orderBy)
@@ -274,16 +274,16 @@ class Customer extends Authenticatable implements HasMedia
     {
         foreach (explode(' ', $search) as $term) {
             $query->where(function ($query) use ($term) {
-                $query->where('name', 'LIKE', '%'.$term.'%')
-                    ->orWhere('email', 'LIKE', '%'.$term.'%')
-                    ->orWhere('phone', 'LIKE', '%'.$term.'%');
+                $query->where('name', like_op(), '%'.$term.'%')
+                    ->orWhere('email', like_op(), '%'.$term.'%')
+                    ->orWhere('phone', like_op(), '%'.$term.'%');
             });
         }
     }
 
     public function scopeWherePhone($query, $phone)
     {
-        return $query->where('phone', 'LIKE', '%'.$phone.'%');
+        return $query->where('phone', like_op(), '%'.$phone.'%');
     }
 
     public function scopeWhereCustomer($query, $customer_id)

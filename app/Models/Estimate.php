@@ -125,7 +125,7 @@ class Estimate extends Model implements HasMedia
 
     public function scopeWhereEstimateNumber($query, $estimateNumber)
     {
-        return $query->where('estimates.estimate_number', 'LIKE', '%'.$estimateNumber.'%');
+        return $query->where('estimates.estimate_number', like_op(), '%'.$estimateNumber.'%');
     }
 
     public function scopeWhereEstimate($query, $estimate_id)
@@ -137,9 +137,9 @@ class Estimate extends Model implements HasMedia
     {
         foreach (explode(' ', $search) as $term) {
             $query->whereHas('customer', function ($query) use ($term) {
-                $query->where('name', 'LIKE', '%'.$term.'%')
-                    ->orWhere('contact_name', 'LIKE', '%'.$term.'%')
-                    ->orWhere('company_name', 'LIKE', '%'.$term.'%');
+                $query->where('name', like_op(), '%'.$term.'%')
+                    ->orWhere('contact_name', like_op(), '%'.$term.'%')
+                    ->orWhere('company_name', like_op(), '%'.$term.'%');
             });
         }
     }
