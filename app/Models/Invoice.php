@@ -395,6 +395,12 @@ class Invoice extends Model implements HasMedia
         $data['base_due_amount'] = $data['due_amount'] * $data['exchange_rate'];
         $data['customer_sequence_number'] = $serial->nextCustomerSequenceNumber;
 
+        // An unsent invoice moved to another customer takes that customer's number
+        // format (INV-/BOS-); the sequence number is kept, so no collisions.
+        if ($this->customer_id != $request->customer_id && $this->status === self::STATUS_DRAFT) {
+            $data['invoice_number'] = $serial->getNextNumber();
+        }
+
         $this->changeInvoiceStatus($data['due_amount']);
 
         $this->update($data);
@@ -539,6 +545,26 @@ class Invoice extends Model implements HasMedia
         }
     }
 
+    /**
+     * Company-wide offline payment (bank) details for the PDF. Skipped when the
+     * invoice notes already carry bank details (e.g. imported from Perfex), so
+     * the block is never printed twice.
+     */
+    public function getOfflinePaymentDetails($companyId)
+    {
+        $details = trim((string) CompanySetting::getSetting('payment_details', $companyId));
+
+        if ($details === '') {
+            return null;
+        }
+
+        if (preg_match('/bank name|account (number|no)|ifsc|isfc/i', (string) $this->notes)) {
+            return null;
+        }
+
+        return nl2br(e($details));
+    }
+
     public function getPDFData()
     {
         $taxes = collect();
@@ -578,6 +604,7 @@ class Invoice extends Model implements HasMedia
             'notes' => $this->getNotes(),
             'logo' => $logo ?? null,
             'taxes' => $taxes,
+            'paymentDetails' => $this->getOfflinePaymentDetails($company->id),
             'isBillOfSupply' => str_starts_with((string) $this->invoice_number, 'BOS-'),
         ]);
 

@@ -88,17 +88,11 @@
 
       <BaseInputGrid class="mt-5">
         <BaseInputGroup
-          :label="$t('settings.company_info.document_type')"
-          :help-text="$t('settings.company_info.document_type_description')"
+          :label="$t('settings.company_info.payment_details')"
+          :help-text="$t('settings.company_info.payment_details_description')"
+          class="md:col-span-2"
         >
-          <BaseMultiselect
-            v-model="documentType"
-            :options="documentTypeOptions"
-            label="label"
-            value-prop="value"
-            :can-deselect="false"
-            :can-clear="false"
-          />
+          <BaseTextarea v-model="paymentDetails" rows="5" :row="5" />
         </BaseInputGroup>
       </BaseInputGrid>
 
@@ -193,17 +187,9 @@ utils.mergeSettings(companyForm, {
   ...companyStore.selectedCompany,
 })
 
-const documentType = ref(
-  companyStore.selectedCompanySettings.invoice_document_type || 'INVOICE'
+const paymentDetails = ref(
+  companyStore.selectedCompanySettings.payment_details || ''
 )
-
-const documentTypeOptions = computed(() => [
-  { value: 'INVOICE', label: t('settings.company_info.document_type_invoice') },
-  {
-    value: 'BILL_OF_SUPPLY',
-    label: t('settings.company_info.document_type_bill_of_supply'),
-  },
-])
 
 let previewLogo = ref([])
 let logoFileBlob = ref(null)
@@ -263,11 +249,11 @@ async function updateCompanyData() {
 
   if (res.data.data) {
     if (
-      documentType.value !==
-      (companyStore.selectedCompanySettings.invoice_document_type || 'INVOICE')
+      paymentDetails.value !==
+      (companyStore.selectedCompanySettings.payment_details || '')
     ) {
       await companyStore.updateCompanySettings({
-        data: { settings: { invoice_document_type: documentType.value } },
+        data: { settings: { payment_details: paymentDetails.value } },
       })
     }
 

@@ -9,6 +9,7 @@ export default function () {
     password: '',
     confirm_password:'',
     currency_id: null,
+    document_type: 'INVOICE',
     website: null,
     billing: { ...addressStub },
     shipping: { ...addressStub },

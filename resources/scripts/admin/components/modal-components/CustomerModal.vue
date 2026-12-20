@@ -56,6 +56,21 @@
                 />
               </BaseInputGroup>
 
+              <BaseInputGroup
+                :label="$t('customers.document_type')"
+                :help-text="$t('customers.document_type_description')"
+              >
+                <BaseMultiselect
+                  v-model="customerStore.currentCustomer.document_type"
+                  :options="documentTypeOptions"
+                  value-prop="value"
+                  label="label"
+                  :can-deselect="false"
+                  :can-clear="false"
+                  class="w-full"
+                />
+              </BaseInputGroup>
+
               <BaseInputGroup :label="$t('customers.primary_contact_name')">
                 <BaseInput
                   v-model="customerStore.currentCustomer.contact_name"
@@ -492,6 +507,14 @@ const notificationStore = useNotificationStore()
 let isFetchingInitialData = ref(false)
 
 const { t } = useI18n()
+
+const documentTypeOptions = computed(() => [
+  { value: 'INVOICE', label: t('customers.document_type_invoice') },
+  {
+    value: 'BILL_OF_SUPPLY',
+    label: t('customers.document_type_bill_of_supply'),
+  },
+])
 const route = useRoute()
 const isEdit = ref(false)
 const isLoading = ref(false)

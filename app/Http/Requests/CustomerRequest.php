@@ -53,6 +53,10 @@ class CustomerRequest extends FormRequest
             'prefix' => [
                 'nullable',
             ],
+            'document_type' => [
+                'nullable',
+                'in:INVOICE,BILL_OF_SUPPLY',
+            ],
             'enable_portal' => [
 
                 'boolean'
@@ -144,7 +148,11 @@ class CustomerRequest extends FormRequest
                 'estimate_prefix',
                 'payment_prefix',
                 'invoice_prefix',
+                'document_type',
             ])
+            ->reject(function ($value, $key) {
+                return $key === 'document_type' && $value === null;
+            })
             ->merge([
                 'creator_id' => $this->user()->id,
                 'company_id' => $this->header('company'),

@@ -95,6 +95,13 @@
     <div class="wrap">
         @include('app.pdf.invoice.partials.table-pth')
 
+        @if ($paymentDetails)
+            <div class="notes" style="margin-bottom: 14px;">
+                <div class="notes-label">Offline Payment:</div>
+                {!! $paymentDetails !!}
+            </div>
+        @endif
+
         @if ($notes)
             <div class="notes">
                 <div class="notes-label">@lang('pdf_notes')</div>

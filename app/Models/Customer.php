@@ -22,6 +22,10 @@ class Customer extends Authenticatable implements HasMedia
     use HasFactory;
     use HasRolesAndAbilities;
 
+    public const DOCUMENT_TYPE_INVOICE = 'INVOICE';
+
+    public const DOCUMENT_TYPE_BILL_OF_SUPPLY = 'BILL_OF_SUPPLY';
+
     protected $guarded = [
         'id'
     ];

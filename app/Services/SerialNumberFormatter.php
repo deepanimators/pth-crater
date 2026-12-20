@@ -91,7 +91,8 @@ class SerialNumberFormatter
 
         if (
             $modelName === 'invoice' &&
-            CompanySetting::getSetting('invoice_document_type', $companyId) === 'BILL_OF_SUPPLY'
+            $this->customer &&
+            $this->customer->document_type === Customer::DOCUMENT_TYPE_BILL_OF_SUPPLY
         ) {
             $settingKey = 'bill_of_supply_number_format';
         }

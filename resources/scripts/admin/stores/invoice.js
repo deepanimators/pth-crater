@@ -373,6 +373,12 @@ export const useInvoiceStore = (useWindow = false) => {
             .then((response) => {
               this.newInvoice.customer = response.data.data
               this.newInvoice.customer_id = response.data.data.id
+              if (!this.newInvoice.id) {
+                this.getNextNumber(
+                  { customer_id: this.newInvoice.customer_id },
+                  true
+                ).catch(() => {})
+              }
               resolve(response)
             })
             .catch((err) => {

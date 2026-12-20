@@ -124,6 +124,21 @@
             </BaseInputGroup>
 
             <BaseInputGroup
+              :label="$t('customers.document_type')"
+              :help-text="$t('customers.document_type_description')"
+            >
+              <BaseMultiselect
+                v-model="customerStore.currentCustomer.document_type"
+                :options="documentTypeOptions"
+                value-prop="value"
+                label="label"
+                :can-deselect="false"
+                :can-clear="false"
+                class="w-full"
+              />
+            </BaseInputGroup>
+
+            <BaseInputGroup
               :error="
                 v$.currentCustomer.website.$error &&
                 v$.currentCustomer.website.$errors[0].$message
@@ -610,6 +625,14 @@ const companyStore = useCompanyStore()
 const customFieldValidationScope = 'customFields'
 
 const { t } = useI18n()
+
+const documentTypeOptions = computed(() => [
+  { value: 'INVOICE', label: t('customers.document_type_invoice') },
+  {
+    value: 'BILL_OF_SUPPLY',
+    label: t('customers.document_type_bill_of_supply'),
+  },
+])
 
 const router = useRouter()
 const route = useRoute()

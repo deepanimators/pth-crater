@@ -23,7 +23,7 @@ class NextNumberController extends Controller
         $nextNumber = null;
         $serial = (new SerialNumberFormatter())
             ->setCompany($request->header('company'))
-            ->setCustomer($request->userId);
+            ->setCustomer($request->userId ?? $request->customer_id);
 
         try {
             switch ($key) {
