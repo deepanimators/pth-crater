@@ -29,6 +29,7 @@ class BankImportService
             'mapping' => $parsed['mapping'] ?? null,
             'headers' => $parsed['headers'] ?? null,
             'delimiter' => $parsed['delimiter'] ?? null,
+            'header_line' => $parsed['header_line'] ?? null,
             'total_rows' => count($parsed['rows']),
             'skipped' => $parsed['skipped'],
             'errors' => array_slice($parsed['errors'], 0, 20),

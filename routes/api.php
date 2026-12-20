@@ -11,6 +11,12 @@ use Crater\Http\Controllers\V1\Admin\Accounting\PlaidController;
 use Crater\Http\Controllers\V1\Admin\Accounting\RulesController as AccountingRulesController;
 use Crater\Http\Controllers\V1\Admin\Accounting\TransactionCategoriesController;
 use Crater\Http\Controllers\V1\Admin\Accounting\ReportsController as AccountingReportsController;
+use Crater\Http\Controllers\V1\Admin\Accounting\ApAgingController;
+use Crater\Http\Controllers\V1\Admin\Purchases\BillPaymentsController;
+use Crater\Http\Controllers\V1\Admin\Purchases\BillsController;
+use Crater\Http\Controllers\V1\Admin\Purchases\PurchaseNextNumberController;
+use Crater\Http\Controllers\V1\Admin\Purchases\VendorEstimatesController;
+use Crater\Http\Controllers\V1\Admin\Purchases\VendorsController;
 use Crater\Http\Controllers\V1\Admin\Backup\BackupsController;
 use Crater\Http\Controllers\V1\Admin\Backup\DownloadBackupController;
 use Crater\Http\Controllers\V1\Admin\Company\CompaniesController;
@@ -367,6 +373,8 @@ Route::prefix('/v1')->group(function () {
 
                 Route::apiResource('journal-entries', JournalEntriesController::class)->only(['index', 'show', 'store']);
 
+                Route::get('/reports/ap-aging', ApAgingController::class);
+
                 Route::get('/reports/{report}', [AccountingReportsController::class, 'show'])
                     ->where('report', 'trial-balance|balance-sheet|income-statement|cash-flow|general-ledger|ar-aging');
 
@@ -406,6 +414,34 @@ Route::prefix('/v1')->group(function () {
                 Route::get('/{id}', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'show'])->whereNumber('id');
 
                 Route::get('/', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'index']);
+            });
+
+
+            // Purchases & payables (vendors, bills, vendor payments, received estimates)
+            //----------------------------------
+
+            Route::prefix('/purchases')->group(function () {
+                Route::get('/next-number', PurchaseNextNumberController::class);
+
+                Route::get('/vendors/{vendor}/stats', [VendorsController::class, 'stats']);
+
+                Route::apiResource('vendors', VendorsController::class);
+
+                Route::post('/bills/{bill}/receive', [BillsController::class, 'receive']);
+
+                Route::post('/bills/{bill}/clone', [BillsController::class, 'clone']);
+
+                Route::post('/bills/{bill}/attachments', [BillsController::class, 'addAttachment']);
+
+                Route::delete('/bills/{bill}/attachments/{media}', [BillsController::class, 'removeAttachment']);
+
+                Route::apiResource('bills', BillsController::class);
+
+                Route::apiResource('bill-payments', BillPaymentsController::class);
+
+                Route::post('/vendor-estimates/{vendor_estimate}/convert', [VendorEstimatesController::class, 'convert']);
+
+                Route::apiResource('vendor-estimates', VendorEstimatesController::class);
             });
 
 

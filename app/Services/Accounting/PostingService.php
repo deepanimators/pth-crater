@@ -21,6 +21,12 @@ class PostingService
     /** @var array<string, string> */
     protected $expenseAccountCache = [];
 
+    /** @var array<int, string> */
+    protected $methodCodeCache = [];
+
+    /** @var array<int, array> */
+    protected $methodMapCache = [];
+
     public function enabled(int $companyId): bool
     {
         return CompanySetting::getSetting('accounting_enabled', $companyId) !== 'NO';
@@ -248,10 +254,10 @@ class PostingService
                 ->whereRaw("number ~ '^JE-[0-9]+$'")
                 ->selectRaw('max(cast(substring(number from 4) as bigint)) as n')->value('n');
 
-            $posted = 0;
-            $now = now();
+            $now = now()->toDateTimeString();
             $codeToId = Account::where('company_id', $companyId)->pluck('id', 'code')->all();
 
+            $prepared = [];
             foreach ($items as $it) {
                 if (empty($it['entry'])) {
                     continue;
@@ -283,27 +289,35 @@ class PostingService
                     throw new LedgerException('Unbalanced entry for '.$it['source_type'].' #'.$it['source_id'].": {$debits} vs {$credits}");
                 }
 
-                $entryId = DB::table('journal_entries')->insertGetId([
-                    'company_id' => $companyId,
-                    'entry_date' => $entry['date'],
-                    'number' => 'JE-'.str_pad((string) ++$max, 6, '0', STR_PAD_LEFT),
-                    'memo' => $entry['memo'] ?? null,
-                    'source_type' => $it['source_type'],
-                    'source_id' => $it['source_id'],
-                    'status' => 'posted',
-                    'total_debit' => $debits,
-                    'total_credit' => $credits,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]);
+                $prepared[] = ['it' => $it, 'entry' => $entry, 'lines' => $lines, 'debits' => $debits];
+            }
+
+            // a few multi-row inserts (RETURNING id keeps insertion order) instead of 2 queries per entry
+            foreach (array_chunk($prepared, 100) as $chunk) {
+                $binds = [];
+                $values = [];
+                foreach ($chunk as $p) {
+                    $values[] = '(?,?,?,?,?,?,?,?,?,?,?)';
+                    array_push($binds, $companyId, $p['entry']['date'], 'JE-'.str_pad((string) ++$max, 6, '0', STR_PAD_LEFT),
+                        $p['entry']['memo'] ?? null, $p['it']['source_type'], $p['it']['source_id'], 'posted',
+                        $p['debits'], $p['debits'], $now, $now);
+                }
+                $ids = array_map(function ($r) {
+                    return $r->id;
+                }, DB::select('insert into journal_entries (company_id, entry_date, number, memo, source_type, source_id, status, total_debit, total_credit, created_at, updated_at) values '.implode(',', $values).' returning id', $binds));
 
                 $rows = [];
-                foreach ($lines as $i => $l) {
-                    $rows[] = $l + ['journal_entry_id' => $entryId, 'company_id' => $companyId, 'line_no' => $i + 1, 'created_at' => $now, 'updated_at' => $now];
+                foreach ($chunk as $i => $p) {
+                    foreach ($p['lines'] as $n => $l) {
+                        $rows[] = $l + ['journal_entry_id' => $ids[$i], 'company_id' => $companyId, 'line_no' => $n + 1, 'created_at' => $now, 'updated_at' => $now];
+                    }
                 }
-                DB::table('journal_lines')->insert($rows);
-                $posted++;
+                foreach (array_chunk($rows, 300) as $lineChunk) {
+                    DB::table('journal_lines')->insert($lineChunk);
+                }
             }
+
+            $posted = count($prepared);
 
             return $posted;
         });
@@ -353,11 +367,16 @@ class PostingService
             return '1110';
         }
 
-        $map = json_decode((string) CompanySetting::getSetting('accounting_payment_account_map', $companyId), true) ?: [];
+        $map = $this->methodMapCache[$companyId] ?? $this->methodMapCache[$companyId] = (json_decode((string) CompanySetting::getSetting('accounting_payment_account_map', $companyId), true) ?: []);
         if (isset($map[$methodId])) {
             return (string) $map[$methodId];
         }
 
+        return $this->methodCodeCache[$methodId] ?? $this->methodCodeCache[$methodId] = $this->methodCodeByName($methodId);
+    }
+
+    protected function methodCodeByName($methodId): string
+    {
         $m = DB::table('payment_methods')->where('id', $methodId)->first(['name', 'driver']);
         $name = strtolower((string) ($m->name ?? ''));
 
