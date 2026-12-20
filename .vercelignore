@@ -8,3 +8,18 @@
 /uffizzi
 /_ide_helper.php
 *.md
+# frontend source is only needed at build time; resources/scripts/locales IS needed at runtime (JSON translations for PDFs/emails)
+/resources/scripts/App.vue
+/resources/scripts/Crater.js
+/resources/scripts/admin
+/resources/scripts/components
+/resources/scripts/customer
+/resources/scripts/global-components.js
+/resources/scripts/helpers
+/resources/scripts/main.js
+/resources/scripts/plugins
+/resources/scripts/router
+/resources/scripts/services
+/resources/scripts/shims-vue.d.ts
+/resources/scripts/stores
+/resources/static
