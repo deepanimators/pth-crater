@@ -5,6 +5,7 @@ use Crater\Http\Controllers\V1\Admin\Auth\ForgotPasswordController;
 use Crater\Http\Controllers\V1\Admin\Auth\ResetPasswordController;
 use Crater\Http\Controllers\V1\Admin\Accounting\AccountsController as AccountingAccountsController;
 use Crater\Http\Controllers\V1\Admin\Accounting\JournalEntriesController;
+use Crater\Http\Controllers\V1\Admin\Accounting\ReportsController as AccountingReportsController;
 use Crater\Http\Controllers\V1\Admin\Backup\BackupsController;
 use Crater\Http\Controllers\V1\Admin\Backup\DownloadBackupController;
 use Crater\Http\Controllers\V1\Admin\Company\CompaniesController;
@@ -357,6 +358,9 @@ Route::prefix('/v1')->group(function () {
                 Route::post('/journal-entries/{journal_entry}/reverse', [JournalEntriesController::class, 'reverse']);
 
                 Route::apiResource('journal-entries', JournalEntriesController::class)->only(['index', 'show', 'store']);
+
+                Route::get('/reports/{report}', [AccountingReportsController::class, 'show'])
+                    ->where('report', 'trial-balance|balance-sheet|income-statement|cash-flow|general-ledger|ar-aging');
             });
 
 
