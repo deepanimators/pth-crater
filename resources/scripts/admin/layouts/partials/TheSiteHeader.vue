@@ -20,21 +20,40 @@
     <router-link
       to="/admin/dashboard"
       class="
-        float-none
-        text-lg
+        flex
+        items-center
+        shrink-0
         not-italic
         font-black
         tracking-wider
         text-white
         brand-main
-        md:float-left
         font-base
-        hidden
-        md:block
+        order-2
+        md:order-none
       "
     >
-      <img v-if="adminLogo" :src="adminLogo" class="h-14" />
-      <MainLogo v-else class="h-14" light-color="white" dark-color="white" />
+      <span
+        v-if="companyLogo"
+        class="flex items-center bg-white rounded-md px-2 py-1 shadow-sm"
+      >
+        <img
+          :src="companyLogo"
+          :alt="companyStore.selectedCompany && companyStore.selectedCompany.name"
+          class="object-contain w-auto h-8 md:h-10 max-w-[10rem] md:max-w-[14rem]"
+        />
+      </span>
+      <img
+        v-else-if="adminLogo"
+        :src="adminLogo"
+        class="object-contain w-auto h-8 md:h-10 max-w-[12rem] md:max-w-[16rem]"
+      />
+      <MainLogo
+        v-else
+        class="w-auto h-8 md:h-10"
+        light-color="white"
+        dark-color="white"
+      />
     </router-link>
 
     <!-- toggle button-->
@@ -178,6 +197,7 @@ import { useRouter } from 'vue-router'
 import { computed } from 'vue'
 import { useUserStore } from '@/scripts/admin/stores/user'
 import { useGlobalStore } from '@/scripts/admin/stores/global'
+import { useCompanyStore } from '@/scripts/admin/stores/company'
 
 import CompanySwitcher from '@/scripts/components/CompanySwitcher.vue'
 import GlobalSearchBar from '@/scripts/components/GlobalSearchBar.vue'
@@ -188,12 +208,19 @@ import abilities from '@/scripts/admin/stub/abilities'
 const authStore = useAuthStore()
 const userStore = useUserStore()
 const globalStore = useGlobalStore()
+const companyStore = useCompanyStore()
 const router = useRouter()
 
 const previewAvatar = computed(() => {
   return userStore.currentUser && userStore.currentUser.avatar !== 0
     ? userStore.currentUser.avatar
     : getDefaultAvatar()
+})
+
+// each tenant shows its own logo (Settings -> Company Information);
+// the platform logo is only the default for companies without one
+const companyLogo = computed(() => {
+  return (companyStore.selectedCompany && companyStore.selectedCompany.logo) || false
 })
 
 const adminLogo = computed(() => {

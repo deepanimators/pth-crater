@@ -65,7 +65,14 @@
           </TransitionChild>
           <div class="flex-1 h-0 pt-5 pb-4 overflow-y-auto">
             <div class="flex items-center shrink-0 px-4 mb-10">
+              <img
+                v-if="companyStore.selectedCompany && companyStore.selectedCompany.logo"
+                :src="companyStore.selectedCompany.logo"
+                :alt="companyStore.selectedCompany.name"
+                class="block object-contain w-auto h-10 max-w-full"
+              />
               <MainLogo
+                v-else
                 class="block h-auto max-w-full w-36 text-primary-400"
                 alt="TUC Now Solutions"
               />
@@ -169,9 +176,11 @@ import {
 
 import { useRoute } from 'vue-router'
 import { useGlobalStore } from '@/scripts/admin/stores/global'
+import { useCompanyStore } from '@/scripts/admin/stores/company'
 
 const route = useRoute()
 const globalStore = useGlobalStore()
+const companyStore = useCompanyStore()
 
 function hasActiveUrl(url) {
   return route.path.indexOf(url) > -1

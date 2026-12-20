@@ -23,7 +23,11 @@
               "
             >
               <MainLogo v-if="!customerLogo" class="h-10" />
-              <img v-else :src="customerLogo" class="h-6" />
+              <img
+                v-else
+                :src="customerLogo"
+                class="object-contain w-auto h-10 max-w-[14rem]"
+              />
             </a>
           </div>
           <div class="hidden sm:-my-px sm:ml-6 sm:flex sm:space-x-8">

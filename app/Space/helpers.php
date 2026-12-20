@@ -203,3 +203,22 @@ function like_op()
 {
     return \DB::connection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
 }
+
+/**
+ * width/height attributes that fit a data-URI logo inside a box, keeping its
+ * aspect ratio. dompdf ignores max-width/max-height, so the size is computed here
+ * (getimagesizefromstring needs no GD).
+ */
+function pdf_logo_attrs($dataUri, $maxWidth = 220, $maxHeight = 60)
+{
+    $comma = strpos((string) $dataUri, ',');
+    $info = $comma === false ? false : @getimagesizefromstring(base64_decode(substr($dataUri, $comma + 1)));
+
+    if (! $info || $info[0] < 1 || $info[1] < 1) {
+        return 'height="'.$maxHeight.'"';
+    }
+
+    $scale = min($maxWidth / $info[0], $maxHeight / $info[1]);
+
+    return 'width="'.round($info[0] * $scale).'" height="'.round($info[1] * $scale).'"';
+}

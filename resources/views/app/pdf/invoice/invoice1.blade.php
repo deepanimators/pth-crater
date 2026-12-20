@@ -11,7 +11,7 @@
         .text-left { text-align: left; }
         .text-right { text-align: right; }
         .wrap { padding: 0 30px; }
-        .logo { height: 60px; }
+        .logo { display: block; }
         .doc-title { font-size: 24px; font-weight: bold; margin: 0; }
         .doc-number { font-size: 12px; font-weight: bold; margin: 2px 0; }
         .status { font-size: 12px; text-transform: uppercase; }
@@ -54,7 +54,7 @@
             <tr>
                 <td style="vertical-align: top;">
                     @if ($logo)
-                        <img class="logo" src="{{ $logo }}" alt="Company Logo">
+                        <img class="logo" {!! pdf_logo_attrs($logo) !!} src="{{ $logo }}" alt="Company Logo">
                     @elseif ($invoice->customer->company)
                         <div class="doc-title" style="color:#7312AE">{{ $invoice->customer->company->name }}</div>
                     @endif

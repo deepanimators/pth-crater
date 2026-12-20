@@ -18,15 +18,25 @@
       </div>
       <img
         :src="logoUrl"
-        class="absolute block h-auto max-w-full transform -translate-x-1/2 -translate-y-1/2 w-32 top-1/2 left-1/2"
-        alt="Portmytech"
+        class="absolute block object-contain w-auto h-auto transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
+        style="max-width: 180px; max-height: 120px"
+        alt="Logo"
       />
     </div>
   </div>
 </template>
 
 <script setup>
-const logoUrl = '/build/img/portmytech-logo.png'
+// the last selected company's logo (saved by the company store), else the platform logo
+function savedCompanyLogo() {
+  try {
+    return localStorage.getItem('last-company-logo')
+  } catch (e) {
+    return null
+  }
+}
+
+const logoUrl = savedCompanyLogo() || '/build/img/tns-loader-logo.png'
 
 const props = defineProps({
   showBgOverlay: {

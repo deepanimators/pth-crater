@@ -142,7 +142,10 @@ Route::get('/admin/{vue?}', function () {
 
 Route::get('{company:slug}/customer/{vue?}', function (Company $company) {
     return view('app')->with([
-        'customer_logo' => get_company_setting('customer_portal_logo', $company->id),
+        'customer_logo' => get_company_setting('customer_portal_logo', $company->id)
+            ?: ($company->getMedia('logo')->first()
+                ? ltrim(preg_replace('#^/?storage/#', '', parse_url($company->getMedia('logo')->first()->getFullUrl(), PHP_URL_PATH)), '/')
+                : null),
         'current_theme' => get_company_setting('customer_portal_theme', $company->id),
         'customer_page_title' => get_company_setting('customer_portal_page_title', $company->id)
     ]);
