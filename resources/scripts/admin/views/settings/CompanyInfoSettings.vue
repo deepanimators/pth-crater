@@ -86,6 +86,22 @@
         </div>
       </BaseInputGrid>
 
+      <BaseInputGrid class="mt-5">
+        <BaseInputGroup
+          :label="$t('settings.company_info.document_type')"
+          :help-text="$t('settings.company_info.document_type_description')"
+        >
+          <BaseMultiselect
+            v-model="documentType"
+            :options="documentTypeOptions"
+            label="label"
+            value-prop="value"
+            :can-deselect="false"
+            :can-clear="false"
+          />
+        </BaseInputGroup>
+      </BaseInputGrid>
+
       <BaseButton
         :loading="isSaving"
         :disabled="isSaving"
@@ -177,6 +193,18 @@ utils.mergeSettings(companyForm, {
   ...companyStore.selectedCompany,
 })
 
+const documentType = ref(
+  companyStore.selectedCompanySettings.invoice_document_type || 'INVOICE'
+)
+
+const documentTypeOptions = computed(() => [
+  { value: 'INVOICE', label: t('settings.company_info.document_type_invoice') },
+  {
+    value: 'BILL_OF_SUPPLY',
+    label: t('settings.company_info.document_type_bill_of_supply'),
+  },
+])
+
 let previewLogo = ref([])
 let logoFileBlob = ref(null)
 let logoFileName = ref(null)
@@ -234,6 +262,15 @@ async function updateCompanyData() {
   const res = await companyStore.updateCompany(companyForm)
 
   if (res.data.data) {
+    if (
+      documentType.value !==
+      (companyStore.selectedCompanySettings.invoice_document_type || 'INVOICE')
+    ) {
+      await companyStore.updateCompanySettings({
+        data: { settings: { invoice_document_type: documentType.value } },
+      })
+    }
+
     if (logoFileBlob.value || isCompanyLogoRemoved.value) {
       let logoData = new FormData()
 

@@ -578,6 +578,7 @@ class Invoice extends Model implements HasMedia
             'notes' => $this->getNotes(),
             'logo' => $logo ?? null,
             'taxes' => $taxes,
+            'isBillOfSupply' => str_starts_with((string) $this->invoice_number, 'BOS-'),
         ]);
 
         if (request()->has('preview')) {

@@ -17,7 +17,7 @@
         ><i></i><i></i> <i></i><i></i><i></i> <i></i><i></i><i></i>
       </div>
       <img
-        src="/build/img/portmytech-logo.png"
+        :src="logoUrl"
         class="absolute block h-auto max-w-full transform -translate-x-1/2 -translate-y-1/2 w-32 top-1/2 left-1/2"
         alt="Portmytech"
       />
@@ -26,6 +26,8 @@
 </template>
 
 <script setup>
+const logoUrl = '/build/img/portmytech-logo.png'
+
 const props = defineProps({
   showBgOverlay: {
     default: false,

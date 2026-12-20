@@ -1,6 +1,6 @@
 @php
     $currency = $invoice->customer->currency;
-    $hasTax = $invoice->tax_per_item === 'YES';
+    $hasTax = $invoice->tax_per_item === 'YES' && ! $isBillOfSupply;
     $hasDiscount = $invoice->discount_per_item === 'YES';
     $total = $invoice->total / 100;
     $words = null;
@@ -74,7 +74,7 @@
             <td class="total-value">{!! format_money_pdf($invoice->discount_val, $currency) !!}</td>
         </tr>
     @endif
-    @foreach ($hasTax ? $taxes : $invoice->taxes as $tax)
+    @foreach ($isBillOfSupply ? [] : ($hasTax ? $taxes : $invoice->taxes) as $tax)
         <tr>
             <td></td>
             <td class="total-label">{{ $tax->name.' ('.($tax->percent + 0).'%)' }}</td>

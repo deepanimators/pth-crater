@@ -89,13 +89,20 @@ class SerialNumberFormatter
         $settingKey = $modelName.'_number_format';
         $companyId = $this->company;
 
+        if (
+            $modelName === 'invoice' &&
+            CompanySetting::getSetting('invoice_document_type', $companyId) === 'BILL_OF_SUPPLY'
+        ) {
+            $settingKey = 'bill_of_supply_number_format';
+        }
+
         if (request()->has('format')) {
             $format = request()->format;
         } else {
             $format = CompanySetting::getSetting(
                 $settingKey,
                 $companyId
-            );
+            ) ?: CompanySetting::getSetting($modelName.'_number_format', $companyId);
         }
         $this->setNextNumbers();
 
