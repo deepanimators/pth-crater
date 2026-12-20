@@ -3,6 +3,8 @@
 use Crater\Http\Controllers\AppVersionController;
 use Crater\Http\Controllers\V1\Admin\Auth\ForgotPasswordController;
 use Crater\Http\Controllers\V1\Admin\Auth\ResetPasswordController;
+use Crater\Http\Controllers\V1\Admin\Accounting\AccountsController as AccountingAccountsController;
+use Crater\Http\Controllers\V1\Admin\Accounting\JournalEntriesController;
 use Crater\Http\Controllers\V1\Admin\Backup\BackupsController;
 use Crater\Http\Controllers\V1\Admin\Backup\DownloadBackupController;
 use Crater\Http\Controllers\V1\Admin\Company\CompaniesController;
@@ -340,6 +342,22 @@ Route::prefix('/v1')->group(function () {
             //----------------------------------
 
             Route::resource('custom-fields', CustomFieldsController::class);
+
+
+            // Accounting (embedded general ledger)
+            //----------------------------------
+
+            Route::prefix('/accounting')->group(function () {
+                Route::get('/accounts/tree', [AccountingAccountsController::class, 'tree']);
+
+                Route::apiResource('accounts', AccountingAccountsController::class);
+
+                Route::post('/journal-entries/{journal_entry}/void', [JournalEntriesController::class, 'void']);
+
+                Route::post('/journal-entries/{journal_entry}/reverse', [JournalEntriesController::class, 'reverse']);
+
+                Route::apiResource('journal-entries', JournalEntriesController::class)->only(['index', 'show', 'store']);
+            });
 
 
             // Backup & Disk

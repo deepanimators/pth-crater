@@ -42,6 +42,7 @@ import {
 import {alertMe} from '@/constants';
 import {getApiFormattedCustomFields} from '@/utils';
 import {CustomerSelectModal} from '@/select-modal';
+import {CustomerAddressBlock} from '@/components/customer-address-block';
 import {setCalculationRef} from 'stores/common/helpers';
 import {showNotification} from '@/utils';
 import {IProps, IStates} from './create-estimate-type.d';
@@ -372,7 +373,8 @@ export default class CreateEstimate extends React.Component<IProps, IStates> {
     this.setFormField('exchange_rate', null);
     this.setFormField('customer_id', id);
     this.setExchangeRate(currency);
-    this.fetchNextEstimateNumber(id);
+    // an existing estimate keeps its number; only new ones re-fetch it
+    this.props.isCreateScreen && this.fetchNextEstimateNumber(id);
     this.fetchSalesTaxRate(taxationTypes.CUSTOMER_LEVEL, shipping, billing);
   };
 
@@ -522,6 +524,7 @@ export default class CreateEstimate extends React.Component<IProps, IStates> {
           <SendMail
             reference={ref => (this.sendMailRef = ref)}
             toEmail={this.props?.formValues?.customer?.email}
+            customer={this.props?.formValues?.customer}
             id={this.props.id}
             type="estimate"
           />
@@ -571,6 +574,12 @@ export default class CreateEstimate extends React.Component<IProps, IStates> {
           rightIconPress={this.navigateToCustomer}
           reference={ref => (this.customerReference = ref)}
           disabled={disabled}
+        />
+
+        <CustomerAddressBlock
+          customer={customer}
+          number={formValues?.estimate_number}
+          theme={this.props.theme}
         />
 
         {hasExchangeRate && <ExchangeRateField {...this} />}

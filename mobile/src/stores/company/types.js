@@ -79,5 +79,7 @@ export const COMPANY_SETTING_KEYS = [
   'estimate_set_expiry_date_automatically',
   'estimate_expiry_date_days',
   'invoice_set_due_date_automatically',
-  'invoice_due_date_days'
+  'invoice_due_date_days',
+  'payment_details',
+  'gst_numbers'
 ];

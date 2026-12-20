@@ -69,6 +69,31 @@ export interface IProps {
   disabled?: boolean;
 
   /**
+   * Max size of the BASE64 string sent to the server (the hosting edge
+   * rejects request bodies above ~64 KB). Defaults: 36 KB for avatars,
+   * 48 KB otherwise.
+   */
+  maxBase64Bytes?: number;
+
+  /**
+   * Longest image side in pixels after downscaling.
+   * Defaults: 400 for avatars, 600 otherwise.
+   */
+  maxDimension?: number;
+
+  /**
+   * Images are always re-encoded to JPEG on the device. Kept for readability
+   * at call sites that rely on a JPEG upload (company logo).
+   */
+  forceJpeg?: boolean;
+
+  /**
+   * Paint transparent images (PNG/GIF/WebP) on a white background before the
+   * JPEG encode, so logos don't turn black.
+   */
+  whiteBackground?: boolean;
+
+  /**
    * An active theme object.
    * @see ITheme
    */
@@ -76,6 +101,11 @@ export interface IProps {
 }
 
 export interface IStates {
+  /**
+   * Local image being painted on a white background (internal).
+   */
+  flatten?: {uri: string; width: number; height: number} | null;
+
   /**
    * The path of currently uploaded image
    */

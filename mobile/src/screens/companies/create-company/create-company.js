@@ -8,16 +8,29 @@ import {CREATE_COMPANY_FORM} from 'stores/company/types';
 import {keyboardType} from '@/helpers/keyboard';
 import {
   fetchCompanyInitialDetails,
+  fetchCompanySettings,
+  updateCompanySettings,
   addCompany,
   updateCompany
 } from 'stores/company/actions';
+import {UPLOAD_LIMITS} from 'utils/image-compress';
+import {StyleSheet} from 'react-native';
 import {
   DefaultLayout,
   BaseInput,
   BaseButtonGroup,
   BaseButton,
-  FilePicker
+  FilePicker,
+  Text
 } from '@/components';
+
+const COMPANY_EXTRA_SETTINGS = ['payment_details', 'gst_numbers'];
+
+const styles = StyleSheet.create({
+  addressStreetField: {
+    marginTop: -10
+  }
+});
 
 export default class CreateCompany extends Component<IProps, IStates> {
   constructor(props) {
@@ -63,8 +76,21 @@ export default class CreateCompany extends Component<IProps, IStates> {
       name: data.name,
       currency: currency.id.toString()
     };
-    dispatch(initialize(CREATE_COMPANY_FORM, company));
-    this.setState({uploadedLogo: data?.logo, isFetchingInitialData: false});
+    this.setState({uploadedLogo: data?.logo});
+
+    // Payment details / GST numbers live in the company settings (same keys as web).
+    dispatch(
+      fetchCompanySettings(COMPANY_EXTRA_SETTINGS, settings => {
+        dispatch(
+          initialize(CREATE_COMPANY_FORM, {
+            ...company,
+            payment_details: settings?.payment_details ?? '',
+            gst_numbers: settings?.gst_numbers ?? ''
+          })
+        );
+        this.setState({isFetchingInitialData: false});
+      })
+    );
   };
 
   onSave = values => {
@@ -75,11 +101,21 @@ export default class CreateCompany extends Component<IProps, IStates> {
       return;
     }
 
-    const params = {...values, address: values};
+    const {payment_details, gst_numbers, ...companyValues} = values;
+    const params = {...companyValues, address: companyValues};
 
-    isCreateScreen
-      ? dispatch(addCompany(params, logo))
-      : dispatch(updateCompany(params, logo));
+    if (isCreateScreen) {
+      dispatch(addCompany(params, logo));
+      return;
+    }
+
+    dispatch(updateCompany(params, logo));
+    dispatch(
+      updateCompanySettings({
+        payment_details: payment_details ?? '',
+        gst_numbers: gst_numbers ?? ''
+      })
+    );
   };
 
   setFormField = (field, value) => {
@@ -128,8 +164,16 @@ export default class CreateCompany extends Component<IProps, IStates> {
           onChangeCallback={logo => this.setState({logo})}
           uploadedFileUrl={uploadedLogo}
           fileLoading={fileLoading => this.setState({fileLoading})}
-          containerStyle={{marginBottom: 10, marginTop: 4}}
+          containerStyle={{marginBottom: 4, marginTop: 4}}
+          forceJpeg
+          whiteBackground
+          maxBase64Bytes={UPLOAD_LIMITS.IMAGE_BASE64_BYTES}
+          maxDimension={UPLOAD_LIMITS.LOGO_MAX_DIMENSION}
         />
+
+        <Text h6 light color={theme?.viewLabel?.secondaryColor} mb-10>
+          {t('settings.company.logo_note')}
+        </Text>
 
         <Field
           name="name"
@@ -212,6 +256,30 @@ export default class CreateCompany extends Component<IProps, IStates> {
               component={BaseInput}
               hint={t('settings.company.zip_code')}
             />
+
+            <Field
+              name={'payment_details'}
+              component={BaseInput}
+              hint={t('settings.company.payment_details')}
+              height={110}
+              inputProps={{multiline: true}}
+            />
+
+            <Text h6 light color={theme?.viewLabel?.secondaryColor} mb-10>
+              {t('settings.company.payment_details_hint')}
+            </Text>
+
+            <Field
+              name={'gst_numbers'}
+              component={BaseInput}
+              hint={t('settings.company.gst_numbers')}
+              height={80}
+              inputProps={{multiline: true, autoCapitalize: 'characters'}}
+            />
+
+            <Text h6 light color={theme?.viewLabel?.secondaryColor} mb-10>
+              {t('settings.company.gst_numbers_hint')}
+            </Text>
           </>
         )}
       </DefaultLayout>

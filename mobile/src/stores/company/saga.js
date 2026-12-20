@@ -1,6 +1,7 @@
 import {call, put, takeEvery, takeLatest} from 'redux-saga/effects';
 import * as Updates from 'expo-updates';
 import * as types from './types';
+import * as commonTypes from '../common/types';
 import * as req from './service';
 import {CompanyServices} from './service';
 import {setSelectedCompany, spinner} from './actions';
@@ -90,6 +91,17 @@ function* updatePreferences({payload}) {
 
     const body = {settings: params};
     yield call(req.updatePreferences, body);
+
+    // Apply the new date format / fiscal year / per-item flags right away
+    // (they were only refreshed on the next login before).
+    yield put({
+      type: commonTypes.SET_COMPANY_PREFERENCES,
+      payload: {
+        dateFormat: params?.moment_date_format?.trim?.(),
+        fiscalYear: params?.fiscal_year
+      }
+    });
+    yield put({type: commonTypes.FETCH_TAX_AND_DISCOUNT_PER_ITEM});
 
     onResult?.();
 

@@ -132,9 +132,10 @@ export default class CreatePayment extends Component<IProps, IStates> {
     }
 
     if (hasObjectLength(selectedInvoice)) {
-      const amount = values?.amount ?? 0;
-      const due = selectedInvoice?.due_amount ?? 0;
-      const total = selectedInvoice?.total ?? 0;
+      // amounts can arrive as numeric strings from the API / form
+      const amount = Number(values?.amount ?? 0);
+      const due = Number(selectedInvoice?.due_amount ?? 0);
+      const total = Number(selectedInvoice?.total ?? 0);
 
       if (due !== 0 && amount > due) {
         showNotification({message: t('payments.alertAmount'), type: 'error'});
@@ -208,7 +209,8 @@ export default class CreatePayment extends Component<IProps, IStates> {
     this.invoiceReference?.changeDisplayValue?.(null);
     this.setFormField(`amount`, null);
     this.setFormField(`invoice_id`, null);
-    this.fetchNextPaymentNumber(customer.id);
+    // an existing payment keeps its number; only new ones re-fetch it
+    this.props.isCreateScreen && this.fetchNextPaymentNumber(customer.id);
     this.setExchangeRate(customer.currency);
   };
 
@@ -300,6 +302,7 @@ export default class CreatePayment extends Component<IProps, IStates> {
           <SendMail
             reference={ref => (this.sendMailRef = ref)}
             toEmail={this.props.formValues?.customer?.email}
+            customer={this.props.formValues?.customer}
             id={this.props.id}
             type="payment"
           />

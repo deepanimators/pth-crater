@@ -1,11 +1,22 @@
 import {getError} from '@/validator';
+import {isValidEmailList, isValidOptionalEmailList} from 'stores/customer/helpers';
 
 const rules = values => {
   const errors = {};
-  const {from, to, subject, body} = values;
+  const {from, to, cc, subject, body} = values;
 
   errors.from = getError(from, ['required', 'emailFormat']);
-  errors.to = getError(to, ['required', 'emailFormat']);
+
+  // "to" / "cc" accept several addresses separated by comma, semicolon or
+  // space (same as the web recipients input and the backend Recipients class)
+  errors.to = getError(to, ['required']);
+  if (!errors.to && !isValidEmailList(to)) {
+    errors.to = 'validation.email';
+  }
+
+  if (cc && !isValidOptionalEmailList(cc)) {
+    errors.cc = 'validation.email';
+  }
 
   errors.subject = getError(subject, ['required']);
 

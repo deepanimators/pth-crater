@@ -1,11 +1,22 @@
 import React, {Component} from 'react';
-import {Keyboard, ScrollView, StatusBar} from 'react-native';
+import {Keyboard, ScrollView, StatusBar, TouchableOpacity} from 'react-native';
 import {connect} from 'react-redux';
-import {reduxForm, Field, getFormValues, initialize} from 'redux-form';
+import {
+  reduxForm,
+  Field,
+  getFormValues,
+  initialize,
+  change
+} from 'redux-form';
 import styles from './styles';
 import {validate, validateOnSubmit} from './validation';
 import {SlideModal} from '../slide-modal';
-import {BaseInput} from '@/components';
+import {BaseInput, Text, View as CtView} from '@/components';
+import {
+  defaultRecipients,
+  recipientChoices,
+  parseEmails
+} from 'stores/customer/helpers';
 import t from 'locales/use-translation';
 import {Content} from '../content';
 import {Editor} from '../editor';
@@ -81,7 +92,13 @@ class Modal extends Component<IProps> {
   };
 
   setInitialData = from => {
-    const {dispatch, toEmail, type, selectedCompanySettings} = this.props;
+    const {
+      dispatch,
+      toEmail,
+      customer,
+      type,
+      selectedCompanySettings
+    } = this.props;
     const subject = {
       invoice: 'New Invoice',
       estimate: 'New Estimate',
@@ -96,7 +113,10 @@ class Modal extends Component<IProps> {
 
     const data = {
       from,
-      to: toEmail,
+      // customer's own address + every contact that receives emails
+      // (falls back to the plain `toEmail` when no customer object is given)
+      to: (customer ? defaultRecipients(customer) : toEmail) || toEmail,
+      cc: '',
       subject: subject[type],
       body: body[type]
     };
@@ -151,6 +171,46 @@ class Modal extends Component<IProps> {
     });
   };
 
+  // add / remove one address from the comma separated "to" or "cc" value
+  toggleRecipient = (field, email) => {
+    const {dispatch, formValues} = this.props;
+    const list = parseEmails(formValues?.[field]);
+    const key = email.toLowerCase();
+    const next = list.some(e => e.toLowerCase() === key)
+      ? list.filter(e => e.toLowerCase() !== key)
+      : [...list, email];
+    dispatch(change('SEND_MAIL_FORM', field, next.join(', ')));
+  };
+
+  renderChoices = (field, choices) => {
+    const {formValues, theme} = this.props;
+    if (!choices.length) return null;
+    const selected = parseEmails(formValues?.[field]).map(e => e.toLowerCase());
+
+    return (
+      <CtView style={styles.chips}>
+        {choices.map(({name, email}) => {
+          const isSelected = selected.includes(email.toLowerCase());
+          return (
+            <TouchableOpacity
+              key={`${field}-${email}`}
+              activeOpacity={0.7}
+              onPress={() => this.toggleRecipient(field, email)}
+              style={[
+                styles.chip(theme),
+                isSelected && styles.chipSelected(theme)
+              ]}
+            >
+              <Text h6 color={isSelected ? '#fff' : theme?.viewLabel?.primaryColor}>
+                {`${name} <${email}>`}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </CtView>
+    );
+  };
+
   openModal = () => {
     this.setState({visible: true});
     StatusBar.setBarStyle(STATUS_BAR_CONTENT[(this.props.theme?.mode)], false);
@@ -165,7 +225,8 @@ class Modal extends Component<IProps> {
     this.state.isPreview ? this.togglePreview() : this.closeModal();
 
   render() {
-    const {handleSubmit, formValues, theme, type, loading} = this.props;
+    const {handleSubmit, formValues, theme, type, loading, customer} = this.props;
+    const choices = recipientChoices(customer);
     const {visible, isKeyboardVisible, isPreview} = this.state;
     const isFetchingInitialData = !hasObjectLength(formValues);
     let mailRefs = {};
@@ -245,11 +306,28 @@ class Modal extends Component<IProps> {
                 name="to"
                 component={BaseInput}
                 hint={t('send_mail.to')}
-                onSubmitEditing={() => mailRefs.subject.focus()}
+                onSubmitEditing={() => mailRefs.cc.focus()}
                 keyboardType={keyboardType.EMAIL}
                 refLinkFn={ref => (mailRefs.to = ref)}
                 isRequired
               />
+
+              <Text h6 color={theme?.viewLabel?.secondaryColor}>
+                {t('tucbook.recipients_help')}
+              </Text>
+
+              {this.renderChoices('to', choices)}
+
+              <Field
+                name="cc"
+                component={BaseInput}
+                hint={t('tucbook.cc')}
+                onSubmitEditing={() => mailRefs.subject.focus()}
+                keyboardType={keyboardType.EMAIL}
+                refLinkFn={ref => (mailRefs.cc = ref)}
+              />
+
+              {this.renderChoices('cc', choices)}
 
               <Field
                 name="subject"

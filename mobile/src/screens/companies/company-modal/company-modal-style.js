@@ -15,6 +15,10 @@ const customStyleSheet = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.divider.secondaryBgColor
   }),
+  logoImage: {
+    width: 30,
+    height: 30
+  },
   bottomAction: theme => ({
     borderTopWidth: 1,
     borderTopColor: theme.divider.secondaryBgColor

@@ -25,7 +25,7 @@
         "userInterfaceStyle": "automatic",
         "ios": {
             "supportsTablet": true,
-            "bundleIdentifier": "com.craterapp.app",
+            "bundleIdentifier": "com.tucbook.app",
             "buildNumber": "24",
             "usesIcloudStorage": true,
             "infoPlist": {
@@ -33,7 +33,7 @@
             }
         },
         "android": {
-            "package": "com.craterapp.app",
+            "package": "com.tucbook.app",
             "adaptiveIcon": {
                 "foregroundImage": "./assets/adaptive-icon.png",
                 "backgroundColor": "#FFFFFF"

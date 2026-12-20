@@ -1,58 +1,42 @@
-<img height="150px" src="https://res.cloudinary.com/bytefury/image/upload/v1574149856/Crater/craterframe.png">
+# TUC Book mobile
 
-## Introduction
+TUC Book by TUC Now Solutions — the iOS & Android client for the TUC Book invoicing platform
+(estimates, invoices, payments, expenses, customers and items). It talks to your TUC Book server
+through its REST API (`/api/v1`).
 
-Crater is an open-source web & mobile app that helps you track expenses, payments & create professional invoices & estimates.
+> Based on the open-source Crater mobile app (AGPL-3.0, see `LICENSE`).
 
-This repository contains the source code for the mobile app clients for [Crater](https://craterapp.com).
+## Requirements
 
-Its built with Expo (React Native).
+- A running TUC Book server. On first launch enter its endpoint URL
+  (for example `https://crmapp.pthapp.co.in`) and sign in with your normal login.
+- Node 14/16, Yarn and [Expo CLI](https://docs.expo.dev/) (Expo SDK 42).
 
-_Please note:_ To use this app on your mobile device, you need to have the crater app installed on your server. Once the app is installed and configured on your server. You can simply input your endpoint URL and use your app login credentials to log into your account. See [here](#web) to know more about the web version.
+## Run locally
 
-# Table of Contents
+```bash
+cd mobile
+yarn install
+yarn start        # then press i (iOS) or a (Android)
+```
 
-1. [Installation](#installation)
-2. [Web Version Link](#web)
-3. [Mobile App Links](#mobile-app-links)
-4. [Credits](#credits)
-5. [License](#license)
+## App identity
 
-## Installation
+- Name: **TUC Book** (slug `tucbook`)
+- iOS bundle identifier / Android package: `com.tucbook.app`
 
-Below are the steps for starting up the crater app locally for development. If you aren't looking to customise or contribute to mobile apps then you can ignore the steps below and use the Crater [IOS & Android Apps](#mobile-app-links) directly.
+This is a new store identity. Existing installs of the previous `com.craterapp.app` app do not
+update to it; it is published as a new listing.
 
--   Clone this repository
--   Install Expo CLI : `npm install -g expo-cli`
--   Change your current working directly in terminal to the cloned folder: `cd crater`
--   run command: `npm start`
+## Hosting note (uploads)
 
-## Web
+The production host rejects any request body above ~64 KB (HTTP 403). The app therefore shrinks
+every picked image on the device (max 600 px, 400 px for avatars; company logo is saved as a JPEG
+on a white background, ~35 KB) before uploading. Files that cannot be made small enough
+(for example large PDFs) are refused with a message. Details: `docs/mobile/04-branding-settings.md`.
 
--   [Repository Link](https://github.com/crater-invoice/crater)
--   [Download Link](https://craterapp.com/downloads)
+## Docs
 
-## Mobile App Links
+See `docs/mobile/` in the repository root.
 
--   [Android](https://play.google.com/store/apps/details?id=com.craterapp.app)
--   [IOS](https://apps.apple.com/app/id1489169767)
-
-## Copyright
-
-© 2021 Crater Invoice, Inc.
-
-## License
-
-Crater is released under the GNU AFFERO GENERAL PUBLIC LICENSE Version 3.
-See [LICENSE](LICENSE) for details.
-
-## Release Channels:
-
--   development
--   staging
--   production
--   production-4
-
-Example: expo build:ios --release-channel staging
-
-expo build:android -t app-bundle --release-channel staging
+© TUC Now Solutions. Released under the GNU Affero General Public License v3.

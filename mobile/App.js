@@ -2,8 +2,8 @@
  *
  * Main app
  *
- * App Name:          Crater Invoice
- * Author:            Bytefury
+ * App Name:          TUC Book
+ * Author:            TUC Now Solutions (based on Crater by Bytefury)
  *
  * @since             6.0.2
  *

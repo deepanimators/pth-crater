@@ -34,6 +34,7 @@ import {
 } from '@/components/final-amount/final-amount-calculation';
 import {getApiFormattedCustomFields, showNotification} from '@/utils';
 import {CustomerSelectModal} from '@/select-modal';
+import {CustomerAddressBlock} from '@/components/customer-address-block';
 import {setCalculationRef} from 'stores/common/helpers';
 import {IProps, IStates} from './create-invoice-type.d';
 import {
@@ -342,7 +343,9 @@ export default class CreateInvoice extends React.Component<IProps, IStates> {
     this.setFormField('exchange_rate', null);
     this.setFormField('customer_id', id);
     this.setExchangeRate(currency);
-    this.fetchNextInvoiceNumber(id);
+    // The number prefix depends on the customer (INV- / BOS-), but an existing
+    // invoice keeps its number — only new invoices re-fetch it (web parity).
+    this.props.isCreateScreen && this.fetchNextInvoiceNumber(id);
     this.fetchSalesTaxRate(taxationTypes.CUSTOMER_LEVEL, shipping, billing);
   };
 
@@ -495,6 +498,7 @@ export default class CreateInvoice extends React.Component<IProps, IStates> {
           <SendMail
             reference={ref => (this.sendMailRef = ref)}
             toEmail={this.props.formValues?.customer?.email}
+            customer={this.props.formValues?.customer}
             id={this.props.id}
             type="invoice"
           />
@@ -544,6 +548,12 @@ export default class CreateInvoice extends React.Component<IProps, IStates> {
           rightIconPress={this.navigateToCustomer}
           reference={ref => (this.customerReference = ref)}
           disabled={disabled || !isUnpaid}
+        />
+
+        <CustomerAddressBlock
+          customer={customer}
+          number={formValues?.invoice_number}
+          theme={this.props.theme}
         />
 
         {hasExchangeRate && <ExchangeRateField {...this} />}

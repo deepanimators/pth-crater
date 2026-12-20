@@ -33,7 +33,9 @@ const mapStateToProps = (state, {route}) => {
       zip: null,
       address_street_1: null,
       address_street_2: null,
-      phone: null
+      phone: null,
+      payment_details: null,
+      gst_numbers: null
     }
   };
 };

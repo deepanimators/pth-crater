@@ -21,6 +21,9 @@ export const FETCH_TAX_AND_DISCOUNT_PER_ITEM =
 export const FETCH_TAX_AND_DISCOUNT_PER_ITEM_SUCCESS =
   'common/FETCH_TAX_AND_DISCOUNT_PER_ITEM_SUCCESS';
 
+/** Applies saved company preferences (date format, fiscal year) immediately. */
+export const SET_COMPANY_PREFERENCES = 'common/SET_COMPANY_PREFERENCES';
+
 export const DISCOUNT_OPTION = [
   {
     value: 'percentage',

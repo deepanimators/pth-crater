@@ -13,7 +13,8 @@ export const customFieldsSelector = createSelector(
 export const formattedCustomFieldsSelector = createSelector(
   state => state.customField.customFields,
   state => state.common.theme,
-  (customFields, theme) => {
+  state => state.common.dateFormat,
+  (customFields, theme, dateFormat) => {
     if (isEmpty(customFields)) return [];
 
     return customFields.map(field => {
@@ -33,7 +34,7 @@ export const formattedCustomFieldsSelector = createSelector(
               })
         },
         rightTitle: model_type,
-        rightSubtitle: moment(created_at).format('DD MMM YYYY'),
+        rightSubtitle: moment(created_at).format(dateFormat || 'YYYY-MM-DD'),
         fullItem: field
       };
     });

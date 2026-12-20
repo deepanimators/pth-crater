@@ -34,9 +34,15 @@ export default class UpdateAppVersion extends Component<IProps, IStates> {
   onUpdateApp = async () => {
     await this.setState({loading: true});
 
+    // TUC Book is a new store listing (com.tucbook.app). Set the numeric App
+    // Store id here once the iOS listing exists; until then open the store search.
+    const IOS_APP_STORE_ID = null;
+
     const url = {
-      ios: 'http://itunes.apple.com/app/id1489169767',
-      android: 'https://play.google.com/store/apps/details?id=com.craterapp.app'
+      ios: IOS_APP_STORE_ID
+        ? `https://apps.apple.com/app/id${IOS_APP_STORE_ID}`
+        : 'https://apps.apple.com/search?term=TUC%20Book',
+      android: 'https://play.google.com/store/apps/details?id=com.tucbook.app'
     };
 
     isAndroidPlatform ? Linking.openURL(url.android) : Linking.openURL(url.ios);

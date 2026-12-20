@@ -5,7 +5,7 @@ import styles from './create-item-styles';
 import t from 'locales/use-translation';
 import {routes} from '@/navigation';
 import {TaxSelectModal, UnitSelectModal} from '@/select-modal';
-import {itemActions} from 'stores/item/helper';
+import {itemActions, reconcileTaxes, toNumber} from 'stores/item/helper';
 import {CREATE_ITEM_FORM, ITEM_DISCOUNT_OPTION} from 'stores/item/types';
 import {IProps} from './create-item-types.d';
 import {
@@ -62,6 +62,22 @@ export class CreateItem extends React.Component<IProps> {
     // }
 
     this.setState({isFetchingInitialData: false});
+    this.reconcileItemTaxes();
+  };
+
+  // match saved taxes to the current company's tax types (id, then name+percent)
+  reconcileItemTaxes = () => {
+    const {taxPerItem, fetchTaxes, formValues} = this.props;
+    if (!isBooleanTrue(taxPerItem) || isEmpty(formValues?.taxes)) return;
+
+    fetchTaxes?.({
+      queryString: {limit: 'all'},
+      onSuccess: response => {
+        const current = this.props.formValues?.taxes;
+        if (isEmpty(current)) return;
+        this.setFormField('taxes', reconcileTaxes(current, response?.data));
+      }
+    });
   };
 
   setFormField = (field, value) => {
@@ -101,7 +117,8 @@ export class CreateItem extends React.Component<IProps> {
         values.taxes.map(val => {
           return {
             ...val,
-            amount: val.compound_tax
+            percent: toNumber(val.percent),
+            amount: isBooleanTrue(val.compound_tax)
               ? this.getCompoundTaxValue(val.percent)
               : this.getTaxValue(val.percent)
           };
@@ -176,9 +193,8 @@ export class CreateItem extends React.Component<IProps> {
       formValues: {quantity, price}
     } = this.props;
 
-    let subTotal = price * quantity;
-
-    return subTotal;
+    // price / quantity may be numeric strings
+    return toNumber(price) * toNumber(quantity);
   };
 
   subTotal = () => {
@@ -194,7 +210,7 @@ export class CreateItem extends React.Component<IProps> {
 
     taxes &&
       taxes.map(val => {
-        if (!val.compound_tax) {
+        if (!isBooleanTrue(val.compound_tax)) {
           totalTax += this.getTaxValue(val.percent);
         }
       });
@@ -211,7 +227,7 @@ export class CreateItem extends React.Component<IProps> {
 
     taxes &&
       taxes.map(val => {
-        if (val.compound_tax) {
+        if (isBooleanTrue(val.compound_tax)) {
           totalTax += this.getCompoundTaxValue(val.percent);
         }
       });
@@ -220,11 +236,11 @@ export class CreateItem extends React.Component<IProps> {
   };
 
   getTaxValue = tax => {
-    return (tax * JSON.parse(this.subTotal())) / 100;
+    return (toNumber(tax) * toNumber(this.subTotal())) / 100;
   };
 
   getCompoundTaxValue = tax => {
-    return (tax * JSON.parse(this.totalAmount())) / 100;
+    return (toNumber(tax) * toNumber(this.totalAmount())) / 100;
   };
 
   getTaxName = tax => {
@@ -341,7 +357,7 @@ export class CreateItem extends React.Component<IProps> {
 
         {taxes &&
           taxes.map(tax => {
-            if (tax.compound_tax) return;
+            if (isBooleanTrue(tax.compound_tax)) return;
             return taxList({
               key: tax.id,
               currency,
@@ -353,7 +369,7 @@ export class CreateItem extends React.Component<IProps> {
 
         {taxes &&
           taxes.map(tax => {
-            if (!tax.compound_tax) return;
+            if (!isBooleanTrue(tax.compound_tax)) return;
             return taxList({
               key: tax.id,
               currency,

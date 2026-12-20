@@ -67,28 +67,31 @@ export default class CompanyModal extends Component<IProps, IStates> {
     const {visible} = this.state;
     const {Modal} = Styles;
 
+    // Each tenant shows ITS OWN logo (saved as JPEG on white); TUC Now Solutions
+    // mark is the fallback when the company has no logo.
     const companyLogo = company => {
-      if (hasValue(company?.logo)) {
-        return (
-          <AssetImage uri source={company.logo} style={Styles.logo(theme)} />
-        );
-      }
+      const source = hasValue(company?.logo)
+        ? {uri: true, source: company.logo}
+        : {uri: false, source: AssetImage.images.tns_mark};
 
       return (
         <View
           width={36}
           height={36}
           radius-36
-          background-color={colors.primaryLight}
+          background-color={colors.white}
           justify-center
           items-center
           border-width={1}
           border-color={theme.divider.secondaryBgColor}
-          {...(isAndroidPlatform && {'pt-3': true})}
+          style={{overflow: 'hidden'}}
         >
-          <Text h4 center medium color={colors.white}>
-            {company?.name.toUpperCase().charAt(0)}
-          </Text>
+          <AssetImage
+            uri={source.uri}
+            source={source.source}
+            style={Styles.logoImage}
+            imageProps={{resizeMode: 'contain'}}
+          />
         </View>
       );
     };

@@ -45,6 +45,13 @@ export default function commonReducer(state = initialState, action) {
         locale: current_user_settings?.language ?? 'en'
       };
 
+    case types.SET_COMPANY_PREFERENCES:
+      return {
+        ...state,
+        ...(payload?.dateFormat && {dateFormat: payload.dateFormat}),
+        ...(payload?.fiscalYear && {fiscalYear: payload.fiscalYear})
+      };
+
     case SET_BIOMETRY_AUTH_TYPE:
       return {...state, biometryAuthType: payload};
 
