@@ -19,9 +19,19 @@ use Crater\Http\Controllers\V1\PDF\InvoicePdfController;
 use Crater\Http\Controllers\V1\PDF\PaymentPdfController;
 use Crater\Models\Company;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // Module Asset Includes
 // ----------------------------------------------
+
+// Serve uploaded media from the configured media disk (there is no public/storage symlink on Vercel).
+Route::get('/storage/{path}', function (string $path) {
+    $disk = Storage::disk(config('media-library.disk_name'));
+
+    abort_unless($disk->exists($path), 404);
+
+    return $disk->response($path, null, ['Cache-Control' => 'public, max-age=86400']);
+})->where('path', '.*');
 
 Route::get('/modules/styles/{style}', StyleController::class);
 
