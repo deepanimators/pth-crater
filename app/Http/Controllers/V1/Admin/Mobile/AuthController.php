@@ -39,6 +39,6 @@ class AuthController extends Controller
 
     public function check()
     {
-        return Auth::check();
+        return response()->json(Auth::check());
     }
 }
