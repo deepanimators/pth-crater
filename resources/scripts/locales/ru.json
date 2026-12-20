@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "Неправильный номер телефона",
-    "invalid_url": "Неправильный url (ex: http://www.crater.com)",
-    "invalid_domain_url": "Неправильный домен (ex: crater.com)",
+    "invalid_url": "Неправильный url (ex: http://example.com)",
+    "invalid_domain_url": "Неправильный домен (ex: example.com)",
     "required": "Обязательное поле",
     "email_incorrect": "Неправильный Email.",
     "email_already_taken": "Email уже существует.",

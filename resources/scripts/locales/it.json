@@ -1111,7 +1111,7 @@
     "exchange_rate": {
       "exchange_rate": "Tasso di cambio",
       "title": "Correggi i problemi di cambio valuta",
-      "description": "Inserisci il tasso di cambio di tutte le valute menzionate di seguito per aiutare il Cratere a calcolare correttamente gli importi in {currency}.",
+      "description": "Inserisci il tasso di cambio di tutte le valute menzionate di seguito per aiutare TUC Book a calcolare correttamente gli importi in {currency}.",
       "drivers": "Drivers",
       "new_driver": "Aggiungi Nuovo Fornitore",
       "edit_driver": "Modifica Fornitore",
@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "Numero di telefono invalido",
-    "invalid_url": "URL non valido (es: http://www.crater.com)",
-    "invalid_domain_url": "URL non valido (es: crater.com)",
+    "invalid_url": "URL non valido (es: http://example.com)",
+    "invalid_domain_url": "URL non valido (es: example.com)",
     "required": "Campo obbligatorio",
     "email_incorrect": "Email non corretta.",
     "email_already_taken": "Email già in uso.",

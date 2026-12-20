@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "หมายเลขโทรศัพท์ไม่ถูกต้อง",
-    "invalid_url": "URL ไม่ถูกต้อง (เช่น http://www.craterapp.com)",
-    "invalid_domain_url": "URL ไม่ถูกต้อง (เช่น: craterapp.com)",
+    "invalid_url": "URL ไม่ถูกต้อง (เช่น http://example.com)",
+    "invalid_domain_url": "URL ไม่ถูกต้อง (เช่น: example.com)",
     "required": "ต้องกรอกข้อมูล",
     "email_incorrect": "อีเมลไม่ถูกต้อง",
     "email_already_taken": "อีเมลถูกถ่ายไปแล้ว",

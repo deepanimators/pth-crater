@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "無效的電話號碼",
-    "invalid_url": "無較URL(ex: http://www.crater.com)",
-    "invalid_domain_url": "無較URL(ex: crater.com)",
+    "invalid_url": "無較URL(ex: http://example.com)",
+    "invalid_domain_url": "無較URL(ex: example.com)",
     "required": "此欄位為必需",
     "email_incorrect": "電郵錯誤",
     "email_already_taken": "此電郵已被使用",

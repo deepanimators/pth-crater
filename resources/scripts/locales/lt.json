@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "Invalid Phone Number",
-    "invalid_url": "Invalid url (ex: http://www.craterapp.com)",
-    "invalid_domain_url": "Invalid url (ex: craterapp.com)",
+    "invalid_url": "Invalid url (ex: http://example.com)",
+    "invalid_domain_url": "Invalid url (ex: example.com)",
     "required": "Field is required",
     "email_incorrect": "Incorrect Email.",
     "email_already_taken": "The email has already been taken.",

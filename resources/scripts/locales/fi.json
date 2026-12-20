@@ -1307,7 +1307,7 @@
       "disk_setting_description": " Aktivoi tämä, jos haluat tallentaa PDF kopiot laskuista, tarjouksista & maksukuiteista oletus leveylle automaattisesti. Käyttämällä tätä vaihtoehtoa tiedostojen latausaika nopeutuu kun esikatsellaan PDF tiedostoja.",
       "select_disk": "Valitse levy",
       "disk_settings": "Levyasetukset",
-      "confirm_delete": "Tämä ei vaikuta olemassaoleviin tiedostoihin & kansioihin valitulla levyllä, mutta leveymääritykset poistetaan Craterista",
+      "confirm_delete": "Tämä ei vaikuta olemassaoleviin tiedostoihin & kansioihin valitulla levyllä, mutta levymääritykset poistetaan TUC Book -sovelluksesta",
       "action": "Toiminta",
       "edit_file_disk": "Muokkaa tiedostolevyä",
       "success_create": "Levy lisättiin onistuneesti",
@@ -1415,7 +1415,7 @@
       "system_req": "Systeemivaatimukset",
       "php_req_version": "Php (versio {version} vaaditaan)",
       "check_req": "Tarkista vaatimukset",
-      "system_req_desc": "Craterissa on muutamia palvelimen vaatimuksia. Varmista, että palvelimellasi on vaadittu php versio ja kaikki liitännäiset mainittuna alla."
+      "system_req_desc": "TUC Book -sovelluksella on muutamia palvelimen vaatimuksia. Varmista, että palvelimellasi on vaadittu php versio ja kaikki liitännäiset mainittuna alla."
     },
     "errors": {
       "migrate_failed": "Migraatio epäonnistui",
@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "Puhelinnumeron muoto ei ole oikea",
-    "invalid_url": "Väärä www osoite (esim.: http://www.crater.com)",
-    "invalid_domain_url": "Väärä www osoite (ex: crater.com)",
+    "invalid_url": "Väärä www osoite (esim.: http://example.com)",
+    "invalid_domain_url": "Väärä www osoite (ex: example.com)",
     "required": "Kenttä on pakollinen",
     "email_incorrect": "Väärä sähköpostin muoto.",
     "email_already_taken": "Tämä sähköposti on jo käytössä.",

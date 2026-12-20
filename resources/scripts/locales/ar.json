@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "رقم الهاتف غير صحيح",
-    "invalid_url": "عنوان انترنت غير صحيح (مثال: http://www.crater.com)",
-    "invalid_domain_url": "عنوان انترنت غير صحيح (مثال: crater.com)",
+    "invalid_url": "عنوان انترنت غير صحيح (مثال: http://example.com)",
+    "invalid_domain_url": "عنوان انترنت غير صحيح (مثال: example.com)",
     "required": "حقل مطلوب",
     "email_incorrect": "بريد الكتروني غير صحيح.",
     "email_already_taken": "هذا البريد الالكتروني مستخدم مسبقاً",

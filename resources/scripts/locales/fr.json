@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "Numéro de téléphone invalide",
-    "invalid_url": "URL invalide (ex: http://www.crater.com)",
-    "invalid_domain_url": "URL invalide (ex: crater.com)",
+    "invalid_url": "URL invalide (ex: http://example.com)",
+    "invalid_domain_url": "URL invalide (ex: example.com)",
     "required": "Champ requis",
     "email_incorrect": "Adresse Email incorrecte.",
     "email_already_taken": "Un compte est déjà associé à cette adresse email.",

@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "Số điện thoại không hợp lệ",
-    "invalid_url": "Url không hợp lệ (ví dụ: http://www.crater.com)",
-    "invalid_domain_url": "Url không hợp lệ (ví dụ: crater.com)",
+    "invalid_url": "Url không hợp lệ (ví dụ: http://example.com)",
+    "invalid_domain_url": "Url không hợp lệ (ví dụ: example.com)",
     "required": "Lĩnh vực được yêu cầu",
     "email_incorrect": "Email không chính xác.",
     "email_already_taken": "Lá thư đã được lấy đi.",

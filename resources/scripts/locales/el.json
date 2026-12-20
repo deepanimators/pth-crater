@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "Μη έγκυρος αριθμός τηλεφώνου",
-    "invalid_url": "Μη έγκυρη διεύθυνση url (π.χ. http://www.craterapp.com)",
-    "invalid_domain_url": "Μη έγκυρη διεύθυνση url (π.χ. craterapp.com)",
+    "invalid_url": "Μη έγκυρη διεύθυνση url (π.χ. http://example.com)",
+    "invalid_domain_url": "Μη έγκυρη διεύθυνση url (π.χ. example.com)",
     "required": "Το πεδίο είναι υποχρεωτικό",
     "email_incorrect": "Λάθος μορφή e-mail;",
     "email_already_taken": "Το όνομα έχει ήδη ληφθεί.",

@@ -1442,7 +1442,7 @@
     },
     "verify_domain": {
       "title": "Verificação de Domínio",
-      "desc": "O Cratera usa a autenticação baseada na sessão que requer verificação de domínio para fins de segurança. Por favor, insira o domínio no qual você vai acessar seu aplicativo web.",
+      "desc": "O TUC Book usa a autenticação baseada na sessão que requer verificação de domínio para fins de segurança. Por favor, insira o domínio no qual você vai acessar seu aplicativo web.",
       "app_domain": "Domínio do Aplicativo",
       "verify_now": "Verificar Agora",
       "success": "Domínio Verificado com Sucesso.",
@@ -1487,8 +1487,8 @@
   },
   "validation": {
     "invalid_phone": "Número de telefone inválido",
-    "invalid_url": "url inválidas (ex: http://www.craterapp.com)",
-    "invalid_domain_url": "URL inválida (ex: crater.com)",
+    "invalid_url": "url inválidas (ex: http://example.com)",
+    "invalid_domain_url": "URL inválida (ex: example.com)",
     "required": "Campo obrigatório",
     "email_incorrect": "E-mail incorreto",
     "email_already_taken": "O email já foi recebido.",

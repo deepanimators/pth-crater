@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "Ungültige Telefonnummer",
-    "invalid_url": "Ungültige URL (Bsp.: http://www.crater.com)",
-    "invalid_domain_url": "Ungültige URL (Bsp.: crater.com)",
+    "invalid_url": "Ungültige URL (Bsp.: http://example.com)",
+    "invalid_domain_url": "Ungültige URL (Bsp.: example.com)",
     "required": "Feld ist erforderlich",
     "email_incorrect": "Ungültige E-Mail.",
     "email_already_taken": "Die E-Mail ist bereits vergeben.",

@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "Ongeldig Telefoonnummer",
-    "invalid_url": "Ongeldige URL (bijvoorbeeld: http://www.crater.com))",
-    "invalid_domain_url": "Ongeldige URL (bijvoorbeeld: crater.com))",
+    "invalid_url": "Ongeldige URL (bijvoorbeeld: http://example.com))",
+    "invalid_domain_url": "Ongeldige URL (bijvoorbeeld: example.com))",
     "required": "Veld is verplicht",
     "email_incorrect": "Incorrecte Email.",
     "email_already_taken": "De email is al in gebruik.",

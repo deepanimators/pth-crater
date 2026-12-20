@@ -1082,9 +1082,9 @@
       "email": "Skicka notifiering till",
       "description": "Vilka notifieringar vill du ha via epost när något ändras?",
       "invoice_viewed": "Faktura kollad",
-      "invoice_viewed_desc": "När din kund kollar fakturan via craters översikt.",
+      "invoice_viewed_desc": "När din kund kollar fakturan via översikten i TUC Book.",
       "estimate_viewed": "Betalförslag kollad",
-      "estimate_viewed_desc": "När din kund kollar betalförslag via craters översikt.",
+      "estimate_viewed_desc": "När din kund kollar betalförslag via översikten i TUC Book.",
       "save": "Spara",
       "email_save_message": "Epost sparades",
       "please_enter_email": "Skriv in epostadress"
@@ -1431,8 +1431,8 @@
   },
   "validation": {
     "invalid_phone": "Felaktigt telefonnummer",
-    "invalid_url": "Felaktig url (ex: http://www.crater.com)",
-    "invalid_domain_url": "Felaktig url (ex: crater.com)",
+    "invalid_url": "Felaktig url (ex: http://example.com)",
+    "invalid_domain_url": "Felaktig url (ex: example.com)",
     "required": "Fältet är tvingande",
     "email_incorrect": "Felaktig epostadress.",
     "email_already_taken": "Denna epostadress finns redan.",
