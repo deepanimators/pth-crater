@@ -79,7 +79,9 @@ class Invoice extends Model implements HasMedia
 
     public function taxes()
     {
-        return $this->hasMany(Tax::class);
+        // invoice-level taxes only: per-item taxes also carry invoice_id (imported data)
+        // and must not be echoed back as invoice taxes on update
+        return $this->hasMany(Tax::class)->whereNull('invoice_item_id');
     }
 
     public function payments()

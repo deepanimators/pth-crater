@@ -5,7 +5,10 @@ import {CREATE_ESTIMATE_FORM} from 'stores/estimate/types';
 import {validate} from 'stores/estimate/validator';
 import {loadingSelector, templatesSelector} from 'stores/estimate/selectors';
 import {initialValues} from 'stores/estimate/helpers';
-import {currentCurrencySelector} from 'stores/company/selectors';
+import {
+  currentCurrencySelector,
+  selectedCompanySettingSelector
+} from 'stores/company/selectors';
 import {fetchNotes} from 'stores/note/actions';
 import {notesSelector} from 'stores/note/selectors';
 import {taxTypesSelector} from 'stores/tax-type/selectors';
@@ -39,7 +42,8 @@ const mapStateToProps = (state, {route}) => {
     currency: currentCurrencySelector(state),
     customFields: customFieldsSelector(state),
     formValues: getFormValues(CREATE_ESTIMATE_FORM)(state) || {},
-    initialValues: initialValues()
+    selectedCompanySettings: selectedCompanySettingSelector(state),
+    initialValues: initialValues(null, selectedCompanySettingSelector(state))
   };
 };
 

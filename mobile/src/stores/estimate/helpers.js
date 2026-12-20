@@ -93,9 +93,15 @@ export const EDIT_ESTIMATE_ACTIONS = (
     : [...actions, ...items];
 };
 
-export const initialValues = templates => {
+// Default expiry date: today + the company's `estimate_expiry_date_days` setting (falls back to 7 days)
+export const defaultDays = (settings, key) => {
+  const days = parseInt(settings?.[key], 10);
+  return isNaN(days) || days < 0 ? 7 : days;
+};
+
+export const initialValues = (templates, settings) => {
   return {
-    expiry_date: moment().add(7, 'days'),
+    expiry_date: moment().add(defaultDays(settings, 'estimate_expiry_date_days'), 'days'),
     estimate_date: moment(),
     discount_type: 'fixed',
     discount: 0,

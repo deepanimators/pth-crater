@@ -881,5 +881,24 @@
     "billing": "Enter Billing Address",
     "company_address": "Enter Company Address",
     "sales_tax_heading": "The information below is required in order to fetch sales tax."
+  },
+  "tucbook": {
+    "contacts": "Contacts",
+    "contacts_help": "Add people who should receive emails (invoices, estimates, payments) for this customer. The email above stays the main address.",
+    "contact_person_name": "Name",
+    "contact_position": "Position",
+    "contact_primary": "Primary",
+    "contact_receives_emails": "Receives emails",
+    "add_contact": "Add contact",
+    "duplicate_email": "This email is already used by another contact",
+    "max_contacts": "You can add up to 25 contacts",
+    "document_type": "Document type",
+    "document_type_invoice": "Invoice",
+    "document_type_bill_of_supply": "Bill of Supply",
+    "bill_of_supply_notice": "Bill of Supply - numbers start with BOS- and no tax is charged",
+    "bill_to": "Bill to",
+    "ship_to": "Ship to",
+    "recipients_help": "Separate several email addresses with commas. Tap a contact below to add or remove it.",
+    "cc": "Cc"
   }
 }

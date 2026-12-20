@@ -11,11 +11,13 @@ export const formatEstimateItems = (estimates, theme) => {
   return estimates.map(item => {
     const {
       estimate_number,
-      customer: {name, currency} = {},
+      customer,
       status,
       formatted_estimate_date,
       total
     } = item;
+    // the customer can be missing/null (deleted customer, trimmed payload)
+    const {name = '', currency = null} = customer ?? {};
 
     return {
       title: name,

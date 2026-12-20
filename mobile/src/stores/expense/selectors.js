@@ -10,17 +10,19 @@ const formatExpenseItems = (expenses, currency) => {
       customer,
       formatted_expense_date,
       amount,
-      expense_category
+      expense_category,
+      currency: expenseCurrency
     } = expense;
+    const categoryName = expense_category?.name ?? '';
 
     return {
-      title: expense_category.name
-        ? expense_category.name[0].toUpperCase() +
-          expense_category.name.slice(1)
+      title: categoryName
+        ? categoryName[0].toUpperCase() + categoryName.slice(1)
         : '',
-      subtitle: {title: customer?.name},
+      subtitle: {title: customer?.name ?? ''},
       amount,
-      currency,
+      // an expense can be booked in its own currency
+      currency: expenseCurrency ?? currency,
       rightSubtitle: formatted_expense_date,
       fullItem: expense
     };

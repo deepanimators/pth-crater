@@ -14,11 +14,12 @@ export const formattedInvoices = (invoices, theme) => {
   return invoices.map(item => {
     const {
       invoice_number,
-      customer: {name, currency} = {},
+      customer,
       status,
       formatted_invoice_date,
       total
     } = item;
+    const {name = '', currency = null} = customer ?? {};
 
     return {
       title: name,
@@ -53,9 +54,10 @@ export const formatItems = (invoices, theme) => {
       status,
       total,
       formatted_created_at,
-      customer: {name, currency} = {},
+      customer,
       frequency
     } = item;
+    const {name = '', currency = null} = customer ?? {};
 
     return {
       title: name,

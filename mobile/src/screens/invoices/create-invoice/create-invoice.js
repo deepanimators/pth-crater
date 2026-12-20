@@ -94,10 +94,16 @@ export default class CreateInvoice extends React.Component<IProps, IStates> {
   exchangeRate = () => this.props?.formValues?.exchange_rate;
 
   setInitialData = async res => {
-    const {dispatch, invoiceTemplates, route, isCreateScreen} = this.props;
+    const {
+      dispatch,
+      invoiceTemplates,
+      route,
+      isCreateScreen,
+      selectedCompanySettings
+    } = this.props;
 
     let values = {
-      ...initialValues(invoiceTemplates),
+      ...initialValues(invoiceTemplates, selectedCompanySettings),
       ...setSalesTaxUsFieldValue(res),
       ...res
     };
@@ -342,6 +348,8 @@ export default class CreateInvoice extends React.Component<IProps, IStates> {
     data && this.state.hasProvider && this.setState({hasProvider: false});
     this.setFormField('exchange_rate', null);
     this.setFormField('customer_id', id);
+    // keep the selected customer (addresses / document type / contacts)
+    this.setFormField('customer', data);
     this.setExchangeRate(currency);
     // The number prefix depends on the customer (INV- / BOS-), but an existing
     // invoice keeps its number — only new invoices re-fetch it (web parity).

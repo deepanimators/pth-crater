@@ -5,7 +5,10 @@ import {CREATE_INVOICE_FORM} from 'stores/invoice/types';
 import {validate} from 'stores/invoice/validator';
 import {loadingSelector, templatesSelector} from 'stores/invoice/selectors';
 import {initialValues, isAllowToEditInvoice} from 'stores/invoice/helpers';
-import {currentCurrencySelector} from 'stores/company/selectors';
+import {
+  currentCurrencySelector,
+  selectedCompanySettingSelector
+} from 'stores/company/selectors';
 import {fetchNotes} from 'stores/note/actions';
 import {notesSelector} from 'stores/note/selectors';
 import {taxTypesSelector} from 'stores/tax-type/selectors';
@@ -46,7 +49,8 @@ const mapStateToProps = (state, {route}) => {
     currency: currentCurrencySelector(state),
     customFields: customFieldsSelector(state),
     formValues: getFormValues(CREATE_INVOICE_FORM)(state) || {},
-    initialValues: initialValues()
+    selectedCompanySettings: selectedCompanySettingSelector(state),
+    initialValues: initialValues(null, selectedCompanySettingSelector(state))
   };
 };
 

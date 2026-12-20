@@ -65,9 +65,15 @@ export const EDIT_INVOICE_ACTIONS = (
   return options;
 };
 
-export const initialValues = templates => {
+// Default due date: today + the company's `invoice_due_date_days` setting (falls back to 7 days)
+export const defaultDays = (settings, key) => {
+  const days = parseInt(settings?.[key], 10);
+  return isNaN(days) || days < 0 ? 7 : days;
+};
+
+export const initialValues = (templates, settings) => {
   return {
-    due_date: moment().add(7, 'days'),
+    due_date: moment().add(defaultDays(settings, 'invoice_due_date_days'), 'days'),
     invoice_date: moment(),
     discount_type: 'fixed',
     discount: 0,

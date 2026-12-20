@@ -12,11 +12,13 @@ export const formatItems = (invoices, theme) => {
   return invoices.map(item => {
     const {
       invoice_number,
-      customer: {name, currency} = {},
+      customer,
       status,
       formatted_invoice_date,
       total
     } = item;
+    // the customer can be missing/null (deleted customer, trimmed payload)
+    const {name = '', currency = null} = customer ?? {};
 
     return {
       title: name,

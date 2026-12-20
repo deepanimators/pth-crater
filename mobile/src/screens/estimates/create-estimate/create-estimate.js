@@ -106,10 +106,16 @@ export default class CreateEstimate extends React.Component<IProps, IStates> {
   exchangeRate = () => this.props?.formValues?.exchange_rate;
 
   setInitialData = async res => {
-    const {dispatch, estimateTemplates, route, isCreateScreen} = this.props;
+    const {
+      dispatch,
+      estimateTemplates,
+      route,
+      isCreateScreen,
+      selectedCompanySettings
+    } = this.props;
 
     let values = {
-      ...initialValues(estimateTemplates),
+      ...initialValues(estimateTemplates, selectedCompanySettings),
       ...setSalesTaxUsFieldValue(res),
       ...res
     };
@@ -372,6 +378,8 @@ export default class CreateEstimate extends React.Component<IProps, IStates> {
     data && this.state.hasProvider && this.setState({hasProvider: false});
     this.setFormField('exchange_rate', null);
     this.setFormField('customer_id', id);
+    // keep the selected customer (addresses / document type / contacts)
+    this.setFormField('customer', data);
     this.setExchangeRate(currency);
     // an existing estimate keeps its number; only new ones re-fetch it
     this.props.isCreateScreen && this.fetchNextEstimateNumber(id);

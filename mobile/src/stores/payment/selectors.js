@@ -44,7 +44,7 @@ const formattedInvoice = (paymentInvoices, paymentInvoiceId, theme) => {
 
     if (due_amount > 0 || id === paymentInvoiceId) {
       return {
-        title: customer?.name,
+        title: customer?.name ?? '',
         subtitle: {
           title: invoice_number,
           labelTextColor: BADGE_STATUS_TEXT_COLOR?.[status]?.[theme.mode],

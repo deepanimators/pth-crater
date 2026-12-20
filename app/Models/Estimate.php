@@ -93,7 +93,7 @@ class Estimate extends Model implements HasMedia
 
     public function taxes()
     {
-        return $this->hasMany(Tax::class);
+        return $this->hasMany(Tax::class)->whereNull('estimate_item_id');
     }
 
     public function getFormattedExpiryDateAttribute($value)

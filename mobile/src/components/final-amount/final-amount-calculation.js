@@ -1,5 +1,10 @@
 import {hasValue, isEmpty} from '@/constants';
 import {calculationRefs} from 'stores/common/helpers';
+import {toNumber} from 'stores/item/helper';
+
+// Postgres returns decimals (percent) as strings and booleans as true/false
+const isTruthy = value =>
+  value === true || value === 1 || value === '1' || value === 'true';
 
 function total() {
   let selectedItems = calculationRefs?.props?.selectedItems;
@@ -9,9 +14,9 @@ function total() {
     return subTotal;
   }
 
-  selectedItems.map(val => (subTotal += JSON.parse(val?.total ?? 0)));
+  selectedItems.map(val => (subTotal += toNumber(val?.total)));
 
-  return JSON.parse(subTotal);
+  return toNumber(subTotal);
 }
 
 function tax() {
@@ -26,7 +31,7 @@ function tax() {
   }
 
   taxes.map(val => {
-    if (!val.compound_tax) {
+    if (!isTruthy(val.compound_tax)) {
       totalTax += getTaxValue(val?.percent ?? 0);
     }
   });
@@ -35,7 +40,7 @@ function tax() {
 }
 
 function getCompoundTaxValue(tax = 0) {
-  return (tax * JSON.parse(totalAmount() ?? 0)) / 100;
+  return (toNumber(tax) * toNumber(totalAmount())) / 100;
 }
 
 function CompoundTax() {
@@ -50,7 +55,7 @@ function CompoundTax() {
   }
 
   taxes.map(val => {
-    if (val?.compound_tax) {
+    if (isTruthy(val?.compound_tax)) {
       totalTax += getCompoundTaxValue(val?.percent ?? 0);
     }
   });
@@ -66,9 +71,9 @@ function totalDiscount() {
   let discountPrice = 0;
 
   if (discount_type === 'percentage') {
-    discountPrice = (discount * total()) / 100;
+    discountPrice = (toNumber(discount) * total()) / 100;
   } else {
-    discountPrice = discount * 100;
+    discountPrice = toNumber(discount) * 100;
   }
 
   return discountPrice;
@@ -86,14 +91,15 @@ function itemTotalTaxes() {
     val.taxes &&
       val.taxes.filter(tax => {
         let hasSame = false;
-        const {tax_type_id, id, amount} = tax;
+        const {tax_type_id, id} = tax;
+        const amount = toNumber(tax.amount);
 
         taxes = taxes.map(tax2 => {
-          if ((tax_type_id || id) === tax2.tax_type_id) {
+          if (`${tax_type_id || id}` === `${tax2.tax_type_id}`) {
             hasSame = true;
             return {
               ...tax2,
-              amount: amount + tax2.amount,
+              amount: amount + toNumber(tax2.amount),
               tax_type_id: tax2.tax_type_id
             };
           }
@@ -111,7 +117,7 @@ function itemTotalTaxes() {
 
 function subTotal() {
   let tax = 0;
-  itemTotalTaxes().filter(val => (tax += val?.amount ?? 0));
+  itemTotalTaxes().filter(val => (tax += toNumber(val?.amount)));
   return total() + tax - totalDiscount();
 }
 
@@ -148,7 +154,7 @@ function getItemList(items) {
 }
 
 const getTaxValue = (tax = 0) => {
-  return (tax * JSON.parse(subTotal())) / 100;
+  return (toNumber(tax) * toNumber(subTotal())) / 100;
 };
 
 const totalAmount = () => subTotal() + tax();
