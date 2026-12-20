@@ -100,7 +100,7 @@ class CategorizationService
     {
         $learned = $this->learned($companyId);
         $accounts = $this->accountsByCode($companyId);
-        $n = 0;
+        $groups = []; // identical suggestion => ids, so a big import costs a handful of UPDATEs, not one per line
 
         foreach ($transactions as $t) {
             if ($t->status !== 'uncategorized') {
@@ -112,9 +112,8 @@ class CategorizationService
 
             if ($key !== '' && isset($learned[$dir][$key])) {
                 $best = $learned[$dir][$key];
-                $accountId = $best['account_id'];
                 $confidence = min(90, 60 + 10 * min($best['count'] - 1, 3)) - ($best['consistency'] < 1 ? 15 : 0);
-                $suggestion = [$accountId, 'Same payee "'.$key.'" was categorised here '.$best['count'].'x before', $confidence];
+                $suggestion = [$best['account_id'], 'Same payee "'.$key.'" was categorised here '.$best['count'].'x before', $confidence];
             }
 
             if (! $suggestion) {
@@ -130,13 +129,21 @@ class CategorizationService
             }
 
             if ($suggestion) {
-                $t->update([
-                    'suggested_account_id' => $suggestion[0],
-                    'suggestion_reason' => mb_substr($suggestion[1], 0, 250),
-                    'confidence' => $suggestion[2],
-                ]);
-                $n++;
+                $groups[json_encode([$suggestion[0], mb_substr($suggestion[1], 0, 250), $suggestion[2]])][] = $t->id;
             }
+        }
+
+        $n = 0;
+        foreach ($groups as $spec => $ids) {
+            [$accountId, $reason, $confidence] = json_decode($spec, true);
+            foreach (array_chunk($ids, 500) as $chunk) {
+                BankTransaction::whereIn('id', $chunk)->where('status', 'uncategorized')->update([
+                    'suggested_account_id' => $accountId,
+                    'suggestion_reason' => $reason,
+                    'confidence' => $confidence,
+                ]);
+            }
+            $n += count($ids);
         }
 
         return $n;
@@ -303,11 +310,12 @@ class CategorizationService
         ]);
     }
 
+    /** Short, reusable text from the description: the first meaningful word (two if the second is a real word). */
     protected function patternFor(string $description): string
     {
-        $key = Normalizer::payeeKey($description);
-        if ($key !== '') {
-            return $key; // e.g. "swiggy" / "airtel broadband"
+        $words = preg_split('/\s+/', Normalizer::payeeKey($description), -1, PREG_SPLIT_NO_EMPTY);
+        if ($words) {
+            return isset($words[1]) && strlen($words[1]) >= 5 ? $words[0].' '.$words[1] : $words[0];
         }
 
         return trim(preg_replace('/\d{4,}/', '', $description));

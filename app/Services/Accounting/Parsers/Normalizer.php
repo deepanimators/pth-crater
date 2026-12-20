@@ -146,8 +146,10 @@ class Normalizer
         $noise = ['upi', 'neft', 'imps', 'rtgs', 'ach', 'ecs', 'nach', 'cr', 'dr', 'to', 'by', 'from', 'transfer', 'trf',
             'ref', 'no', 'txn', 'pos', 'atm', 'cash', 'payment', 'pmt', 'inb', 'mob', 'mobile', 'bank', 'ltd', 'pvt',
             'private', 'limited', 'the', 'and', 'for', 'of', 'in', 'on', 'via', 'online', 'chq', 'cheque', 'clg'];
-        $words = array_values(array_filter(preg_split('/\s+/', trim($s)), function ($w) use ($noise) {
-            return strlen($w) > 2 && ! in_array($w, $noise, true);
+        $noise = array_merge($noise, ['pay', 'paym', 'payme', 'paymen', 'tpt', 'ibft', 'fund', 'funds', 'remit', 'remittance', 'debit', 'credit']);
+        $bankCodes = '/^(hdfc|icic|sbin|yesb|utib|kkbk|barb|ibkl|punb|cnrb|ioba|mahb|ubin|idib|fdrl|indb|bkid|canb|uboi|sibl|karb|tmbl|cbin|iobl)\w*$/';
+        $words = array_values(array_filter(preg_split('/\s+/', trim($s)), function ($w) use ($noise, $bankCodes) {
+            return strlen($w) > 2 && ! in_array($w, $noise, true) && ! preg_match($bankCodes, $w);
         }));
 
         return implode(' ', array_slice($words, 0, 3));
