@@ -386,6 +386,7 @@ import {
   compressImage,
   MAX_UPLOAD_BYTES,
   MAX_BASE64_FILE_BYTES,
+  MAX_AVATAR_DIMENSION,
 } from '@/scripts/helpers/compress-image'
 import { useNotificationStore } from '@/scripts/stores/notification'
 
@@ -502,14 +503,14 @@ async function prepareFiles(files) {
   const result = []
 
   for (const file of files) {
-    const prepared = await compressImage(file, maxBytes)
+    const prepared = await compressImage(file, maxBytes, props.avatar ? MAX_AVATAR_DIMENSION : undefined)
 
     if (!prepared) {
       notificationStore.showNotification({
         type: 'error',
         message: utils.isImageFile(file.type)
           ? `${file.name}: image is too large to upload even after compression. Please choose a smaller image.`
-          : `${file.name}: files above 100 KB can't be uploaded on this hosting plan. Please choose a smaller file.`,
+          : `${file.name}: files above 48 KB can't be uploaded on this hosting plan. Please choose a smaller file.`,
       })
       continue
     }
