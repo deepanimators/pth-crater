@@ -434,8 +434,20 @@ function onSelectItem(itm) {
     if (props.store[props.storeProp].tax_per_item === 'YES' && itm.taxes) {
       let index = 0
 
+      // The amount saved with the item is for the item's own price; recompute it
+      // for this row so the shown tax and the invoice total agree.
+      const rowItem = state[props.storeProp].items[props.index]
+      const rate = state[props.storeProp].exchange_rate || 1
+      const rowTotal = ((itm.price / rate) * (Number(rowItem.quantity) || 1))
+
       itm.taxes.forEach((tax) => {
-        updateTax({ index, item: { ...tax } })
+        updateTax({
+          index,
+          item: {
+            ...tax,
+            amount: Math.round((rowTotal * (Number(tax.percent) || 0)) / 100),
+          },
+        })
         index++
       })
     }

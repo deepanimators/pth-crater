@@ -146,12 +146,15 @@ const filteredTypes = computed(() => {
 })
 
 const taxAmount = computed(() => {
-  if (localTax.compound_tax && props.discountedTotal) {
-    return ((props.discountedTotal + props.totalTax) * localTax.percent) / 100
+  const percent = Number(localTax.percent) || 0
+  const discountedTotal = Number(props.discountedTotal) || 0
+
+  if (localTax.compound_tax && discountedTotal) {
+    return ((discountedTotal + Number(props.totalTax)) * percent) / 100
   }
 
-  if (props.discountedTotal && localTax.percent) {
-    return (props.discountedTotal * localTax.percent) / 100
+  if (discountedTotal && percent) {
+    return (discountedTotal * percent) / 100
   }
 
   return 0
@@ -171,12 +174,46 @@ watch(
   }
 )
 
-// Set SelectedTax
-if (props.taxData.tax_type_id > 0) {
-  selectedTax.value = taxTypeStore.taxTypes.find(
-    (_type) => _type.id === props.taxData.tax_type_id
-  )
+// Resolve the selected tax type reactively (the tax types may load after the
+// row is created, and a saved item tax can point at a type id of another
+// company): match by id first, then by name + percent, and as a last resort
+// show the tax as stored so the row never hides an amount that is in the total.
+function resolveSelectedTax() {
+  if (!(Number(localTax.tax_type_id) > 0)) {
+    return
+  }
+
+  const types = taxTypeStore.taxTypes
+  let found = types.find((_type) => Number(_type.id) === Number(localTax.tax_type_id))
+
+  if (!found) {
+    found = types.find(
+      (_type) =>
+        _type.name === localTax.name &&
+        Number(_type.percent) === Number(localTax.percent)
+    )
+  }
+
+  if (found) {
+    selectedTax.value = found
+
+    if (Number(localTax.tax_type_id) !== Number(found.id)) {
+      localTax.tax_type_id = found.id
+      updateRowTax()
+    }
+  } else if (localTax.name) {
+    selectedTax.value = {
+      id: localTax.tax_type_id,
+      name: localTax.name,
+      percent: localTax.percent,
+      compound_tax: localTax.compound_tax,
+    }
+  }
 }
+
+resolveSelectedTax()
+
+watch(() => taxTypeStore.taxTypes, resolveSelectedTax, { deep: false })
 
 updateRowTax()
 

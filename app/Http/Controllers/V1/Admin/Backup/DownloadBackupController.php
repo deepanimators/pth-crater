@@ -1,59 +1,56 @@
 <?php
 
-// Implementation taken from nova-backup-tool - https://github.com/spatie/nova-backup-tool/
-
 namespace Crater\Http\Controllers\V1\Admin\Backup;
 
-use Crater\Rules\Backup\PathToZip;
+use Crater\Services\Backup\BackupService;
 use Illuminate\Http\Request;
-use Spatie\Backup\BackupDestination\Backup;
-use Spatie\Backup\BackupDestination\BackupDestination;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * Streams the stored backup as-is (still encrypted). Decrypt it with
+ * `php scripts/restore-backup.php`.
+ */
 class DownloadBackupController extends ApiController
 {
+    // Serverless response bodies are capped (~4.5 MB).
+    private const MAX_BYTES = 4400000;
+
     public function __invoke(Request $request)
     {
         $this->authorize('manage backups');
 
         $validated = $request->validate([
-            'path' => ['required', new PathToZip()],
+            'path' => ['required', 'string'],
         ]);
 
-        $backupDestination = BackupDestination::create(config('filesystems.default'), config('backup.backup.name'));
+        $path = $validated['path'];
+        $disk = app(BackupService::class)->disk();
 
-        $backup = $backupDestination->backups()->first(function (Backup $backup) use ($validated) {
-            return $backup->path() === $validated['path'];
-        });
-
-        if (! $backup) {
+        if (! BackupService::isValidPath($path) || ! $disk->exists($path)) {
             return response('Backup not found', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        return $this->respondWithBackupStream($backup);
-    }
+        $size = $disk->size($path);
 
-    public function respondWithBackupStream(Backup $backup): StreamedResponse
-    {
-        $fileName = pathinfo($backup->path(), PATHINFO_BASENAME);
+        if ($size > self::MAX_BYTES) {
+            return response(
+                'This backup is larger than the hosting download limit. Download it from the R2 bucket (backups/ folder).',
+                Response::HTTP_REQUEST_ENTITY_TOO_LARGE
+            );
+        }
 
-        $downloadHeaders = [
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Content-Type' => 'application/zip',
-            'Content-Length' => $backup->size(),
-            'Content-Disposition' => 'attachment; filename="'.$fileName.'"',
-            'Pragma' => 'public',
-        ];
-
-        return response()->stream(function () use ($backup) {
-            $stream = $backup->stream();
-
+        return response()->stream(function () use ($disk, $path) {
+            $stream = $disk->readStream($path);
             fpassthru($stream);
 
             if (is_resource($stream)) {
                 fclose($stream);
             }
-        }, 200, $downloadHeaders);
+        }, 200, [
+            'Cache-Control' => 'private, no-store',
+            'Content-Type' => 'application/octet-stream',
+            'Content-Length' => $size,
+            'Content-Disposition' => 'attachment; filename="'.basename($path).'"',
+        ]);
     }
 }

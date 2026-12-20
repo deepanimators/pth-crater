@@ -20,6 +20,33 @@ class Tax extends Model
         'percent' => 'float',
     ];
 
+    protected static function booted()
+    {
+        // A tax must point at a tax type of its own company. A stale tenant on the
+        // client (e.g. after switching companies) can post another company's tax
+        // type id; remap it by name + percent when a same-named type exists.
+        static::creating(function (Tax $tax) {
+            if (! $tax->tax_type_id || ! $tax->company_id) {
+                return;
+            }
+
+            $type = TaxType::find($tax->tax_type_id);
+
+            if ($type && (int) $type->company_id === (int) $tax->company_id) {
+                return;
+            }
+
+            $match = TaxType::where('company_id', $tax->company_id)
+                ->where('name', $tax->name)
+                ->where('percent', $tax->percent)
+                ->first();
+
+            if ($match) {
+                $tax->tax_type_id = $match->id;
+            }
+        });
+    }
+
     public function taxType()
     {
         return $this->belongsTo(TaxType::class);

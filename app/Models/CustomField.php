@@ -120,4 +120,52 @@ class CustomField extends Model
 
         return $this;
     }
+
+    /**
+     * Keep the invoice "GST No" custom field in step with the company's
+     * `gst_numbers` setting (one number per line, anything after " - " is a
+     * label and ignored): the field becomes a Dropdown whose options are those
+     * numbers. Existing invoice values are kept (Input and Dropdown both use
+     * string_answer), only their type marker is switched.
+     */
+    public static function syncGstNumbers($companyId)
+    {
+        $raw = (string) CompanySetting::getSetting('gst_numbers', $companyId);
+
+        $options = collect(preg_split('/\r\n|\r|\n/', $raw))
+            ->map(function ($line) {
+                return trim(explode(' - ', $line)[0]);
+            })
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $slug = 'CUSTOM_INVOICE_GST_NO';
+        $field = self::where('company_id', $companyId)->where('slug', $slug)->first();
+
+        if (! $options) {
+            return $field;
+        }
+
+        if (! $field) {
+            return self::create([
+                'name' => 'GST No',
+                'slug' => $slug,
+                'label' => 'GST No',
+                'model_type' => 'Invoice',
+                'type' => 'Dropdown',
+                'options' => $options,
+                'is_required' => false,
+                'order' => (int) self::where('company_id', $companyId)->where('model_type', 'Invoice')->max('order') + 1,
+                'company_id' => $companyId,
+            ]);
+        }
+
+        $field->update(['type' => 'Dropdown', 'options' => $options]);
+
+        CustomFieldValue::where('custom_field_id', $field->id)->update(['type' => 'Dropdown']);
+
+        return $field;
+    }
 }

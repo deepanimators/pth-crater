@@ -879,6 +879,8 @@
       "company_logo": "Company Logo",
       "logo_compress_note": "Logo is saved as a JPEG on white (max ~35 KB) so it prints on PDFs.",
       "payment_details": "Payment details (bank / offline payment)",
+      "gst_numbers": "GST numbers",
+      "gst_numbers_description": "One GST number per line. These become the choices of the 'GST No' dropdown on invoices.",
       "payment_details_description": "Printed on invoice PDFs under \"Offline Payment\" (bank name, account number, IFSC, etc.).",
       "section_description": "Information about your company that will be displayed on invoices, estimates and other documents created by TUC Now.",
       "phone": "Phone",

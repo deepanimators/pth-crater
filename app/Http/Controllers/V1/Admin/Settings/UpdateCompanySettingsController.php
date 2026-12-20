@@ -6,6 +6,7 @@ use Crater\Http\Controllers\Controller;
 use Crater\Http\Requests\UpdateSettingsRequest;
 use Crater\Models\Company;
 use Crater\Models\CompanySetting;
+use Crater\Models\CustomField;
 use Illuminate\Support\Arr;
 
 class UpdateCompanySettingsController extends Controller
@@ -35,6 +36,10 @@ class UpdateCompanySettingsController extends Controller
         }
 
         CompanySetting::setSettings($data, $request->header('company'));
+
+        if (Arr::exists($data, 'gst_numbers')) {
+            CustomField::syncGstNumbers($company->id);
+        }
 
         return response()->json([
             'success' => true,

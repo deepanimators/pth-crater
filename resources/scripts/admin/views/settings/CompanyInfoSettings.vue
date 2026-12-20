@@ -98,6 +98,14 @@
         >
           <BaseTextarea v-model="paymentDetails" rows="5" :row="5" />
         </BaseInputGroup>
+
+        <BaseInputGroup
+          :label="$t('settings.company_info.gst_numbers')"
+          :help-text="$t('settings.company_info.gst_numbers_description')"
+          class="md:col-span-2"
+        >
+          <BaseTextarea v-model="gstNumbers" rows="3" :row="3" />
+        </BaseInputGroup>
       </BaseInputGrid>
 
       <BaseButton
@@ -195,6 +203,8 @@ const paymentDetails = ref(
   companyStore.selectedCompanySettings.payment_details || ''
 )
 
+const gstNumbers = ref(companyStore.selectedCompanySettings.gst_numbers || '')
+
 let previewLogo = ref([])
 let logoFileBlob = ref(null)
 let logoFileName = ref(null)
@@ -258,6 +268,14 @@ async function updateCompanyData() {
     ) {
       await companyStore.updateCompanySettings({
         data: { settings: { payment_details: paymentDetails.value } },
+      })
+    }
+
+    if (
+      gstNumbers.value !== (companyStore.selectedCompanySettings.gst_numbers || '')
+    ) {
+      await companyStore.updateCompanySettings({
+        data: { settings: { gst_numbers: gstNumbers.value } },
       })
     }
 
