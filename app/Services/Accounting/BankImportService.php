@@ -133,7 +133,7 @@ class BankImportService
         if ($minor === null) {
             return;
         }
-        if ($account->statement_closing_date && $day && $day < (string) $account->statement_closing_date->format('Y-m-d')) {
+        if ($account->statement_closing_date && $day && $day < substr((string) $account->statement_closing_date, 0, 10)) {
             return; // an older statement must not overwrite a newer closing balance
         }
         $account->update(['statement_closing_balance' => $minor, 'statement_closing_date' => $day]);

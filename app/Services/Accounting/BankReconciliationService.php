@@ -75,7 +75,7 @@ class BankReconciliationService
     protected function statementBalance(BankAccount $account, ?string $asOf): array
     {
         if ($account->statement_closing_balance !== null && ! $asOf) {
-            return [(int) $account->statement_closing_balance, optional($account->statement_closing_date)->format('Y-m-d') ?? $account->statement_closing_date, 'entered'];
+            return [(int) $account->statement_closing_balance, $account->statement_closing_date ? substr((string) $account->statement_closing_date, 0, 10) : null, 'entered'];
         }
 
         $last = DB::table('bank_transactions')
