@@ -5,7 +5,10 @@
       :description="$t('settings.company_info.section_description')"
     >
       <BaseInputGrid class="mt-5">
-        <BaseInputGroup :label="$tc('settings.company_info.company_logo')">
+        <BaseInputGroup
+          :label="$tc('settings.company_info.company_logo')"
+          :help-text="$t('settings.company_info.logo_compress_note')"
+        >
           <BaseFileUploader
             v-model="previewLogo"
             base64

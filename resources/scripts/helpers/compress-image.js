@@ -1,0 +1,73 @@
+// Hosting edge rejects request bodies above ~128 KB, so images are shrunk in
+// the browser before upload.
+export const MAX_UPLOAD_BYTES = 100 * 1024
+export const MAX_BASE64_FILE_BYTES = 80 * 1024
+const MAX_DIMENSION = 800
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      resolve(img)
+    }
+    img.onerror = (e) => {
+      URL.revokeObjectURL(url)
+      reject(e)
+    }
+    img.src = url
+  })
+}
+
+function toBlob(canvas, type, quality) {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality))
+}
+
+function renameFor(file, type) {
+  const ext = { 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg' }[type]
+  return file.name.replace(/\.[^.]+$/, '') + '.' + ext
+}
+
+// Resolves a File no larger than maxBytes, or null if it can't be shrunk enough.
+export async function compressImage(file, maxBytes = MAX_UPLOAD_BYTES) {
+  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.type === 'image/gif') {
+    return file.size <= maxBytes ? file : null
+  }
+
+  if (file.size <= maxBytes) return file
+
+  let img
+  try {
+    img = await loadImage(file)
+  } catch (e) {
+    return file.size <= maxBytes ? file : null
+  }
+
+  let scale = Math.min(1, MAX_DIMENSION / Math.max(img.width, img.height))
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(img.width * scale))
+    canvas.height = Math.max(1, Math.round(img.height * scale))
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+
+    // keep transparency first (logos), then fall back to lossy formats
+    const candidates =
+      file.type === 'image/png'
+        ? [['image/png'], ['image/webp', 0.85], ['image/webp', 0.6]]
+        : [['image/jpeg', 0.85], ['image/jpeg', 0.65], ['image/jpeg', 0.45]]
+
+    for (const [type, quality] of candidates) {
+      const blob = await toBlob(canvas, type, quality)
+      if (blob && blob.type === type && blob.size <= maxBytes) {
+        return new File([blob], renameFor(file, type), { type })
+      }
+    }
+
+    scale *= 0.75
+  }
+
+  return null
+}

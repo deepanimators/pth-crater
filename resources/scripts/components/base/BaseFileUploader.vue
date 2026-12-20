@@ -382,6 +382,12 @@
 import { ref, onMounted, watch } from 'vue'
 import axios from 'axios'
 import utils from '@/scripts/helpers/utilities'
+import {
+  compressImage,
+  MAX_UPLOAD_BYTES,
+  MAX_BASE64_FILE_BYTES,
+} from '@/scripts/helpers/compress-image'
+import { useNotificationStore } from '@/scripts/stores/notification'
 
 const props = defineProps({
   multiple: {
@@ -490,8 +496,37 @@ function getBase64(file) {
   })
 }
 
-function onChange(fieldName, fileList, fileCount) {
-  if (!fileList.length) return
+async function prepareFiles(files) {
+  const notificationStore = useNotificationStore()
+  const maxBytes = props.base64 ? MAX_BASE64_FILE_BYTES : MAX_UPLOAD_BYTES
+  const result = []
+
+  for (const file of files) {
+    const prepared = await compressImage(file, maxBytes)
+
+    if (!prepared) {
+      notificationStore.showNotification({
+        type: 'error',
+        message: utils.isImageFile(file.type)
+          ? `${file.name}: image is too large to upload even after compression. Please choose a smaller image.`
+          : `${file.name}: files above 100 KB can't be uploaded on this hosting plan. Please choose a smaller file.`,
+      })
+      continue
+    }
+
+    result.push(prepared)
+  }
+
+  return result
+}
+
+async function onChange(fieldName, rawFiles, rawCount) {
+  if (!rawFiles.length) return
+
+  const fileList = await prepareFiles(Array.from(rawFiles))
+  const fileCount = fileList.length
+
+  if (!fileCount) return
 
   if (props.multiple) {
     emit('change', fieldName, fileList, fileCount)
