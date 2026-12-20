@@ -145,7 +145,7 @@
         <table class="report-header">
             <tr>
                 <td>
-                    <p class="heading-text">{{ $company->name }}</p>
+                    @include('app.pdf.reports.partials.brand')
                 </td>
                 <td>
                     <p class="heading-date-range">{{ $from_date }} - {{ $to_date }}</p>
