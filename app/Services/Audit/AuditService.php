@@ -30,6 +30,8 @@ class AuditService
 
     protected const MAX_VALUE_LENGTH = 2048;
 
+    protected const JSON_FLAGS = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_INVALID_UTF8_SUBSTITUTE;
+
     protected static bool $enabled = true;
 
     protected static ?string $requestId = null;
@@ -127,11 +129,9 @@ class AuditService
         $payload = self::canonicalJson(self::payload($row));
         $key = 'audit:'.($companyId ?? 'global');
 
-        $nested = DB::transactionLevel() > 0;
-
-        if (! $nested) {
-            DB::beginTransaction();
-        }
+        // Always begin/commit: nested calls become SAVEPOINTs, so a failed audit insert can never
+        // leave the surrounding request transaction in an aborted state.
+        DB::beginTransaction();
 
         try {
             // Serialise writers per chain; the lock lives until the surrounding transaction ends.
@@ -151,23 +151,19 @@ class AuditService
                 [
                     $row['company_id'], $row['user_id'], $row['user_name'], $row['event'],
                     $row['auditable_type'], $row['auditable_id'], $row['auditable_label'],
-                    $row['old_values'] === null ? null : json_encode($row['old_values'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                    $row['new_values'] === null ? null : json_encode($row['new_values'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    $row['old_values'] === null ? null : self::json($row['old_values']),
+                    $row['new_values'] === null ? null : self::json($row['new_values']),
                     self::pgArray($changed),
                     $row['ip'], $row['user_agent'], $row['url'], $row['method'], $row['request_id'],
                     $prevHash, $hash, $createdAt,
                 ]
             );
 
-            if (! $nested) {
-                DB::commit();
-            }
+            DB::commit();
 
             return (int) $result->id;
         } catch (\Throwable $e) {
-            if (! $nested) {
-                DB::rollBack();
-            }
+            DB::rollBack();
 
             throw $e;
         }
@@ -198,7 +194,12 @@ class AuditService
 
     public static function canonicalJson($value): string
     {
-        return json_encode(self::sortKeys($value), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
+        return json_encode(self::sortKeys($value), self::JSON_FLAGS);
+    }
+
+    protected static function json($value): string
+    {
+        return json_encode($value, self::JSON_FLAGS);
     }
 
     protected static function sortKeys($value)
@@ -264,10 +265,6 @@ class AuditService
                     $break = ['id' => $r->id, 'reason' => 'prev_hash does not match the previous row (a row was removed, inserted or altered)'];
 
                     return false;
-                }
-
-                if ($expectedPrev === null && $r->id !== $firstId && false) {
-                    // anchor unknown; nothing to compare
                 }
 
                 $row = [
