@@ -47,6 +47,26 @@ class Company extends Model implements HasMedia
         return null;
     }
 
+    /**
+     * Logo as a data URI so dompdf can embed it without remote access or local paths.
+     */
+    public function getPdfLogo()
+    {
+        $logo = $this->getMedia('logo')->first();
+
+        if (! $logo) {
+            return null;
+        }
+
+        try {
+            $contents = \Storage::disk($logo->disk)->get($logo->getPath());
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        return 'data:'.$logo->mime_type.';base64,'.base64_encode($contents);
+    }
+
     public function getLogoAttribute()
     {
         $logo = $this->getMedia('logo')->first();
