@@ -473,7 +473,7 @@
   "endpoint": {
     "endpoint_url": "엔드포인트 URL",
     "endpoint_desc": "위 URL은 분화구의 자체 호스트 설치에 연결하는 데 사용됩니다.",
-    "url_placeholder": "예: https://craterapp.com",
+    "url_placeholder": "예: https://crmapp.pthapp.co.in",
     "alert_invalid_url": "잘못된 URL"
   },
   "estimates": {
@@ -723,7 +723,7 @@
     "character": "문자 전용",
     "numeric": "숫자여야 함",
     "more_than_due": "{{힌트}} 금액보다 많지 않아야 합니다.",
-    "url": "올바르지 않은 URL (예: https://craterapp.com)",
+    "url": "올바르지 않은 URL (예: https://crmapp.pthapp.co.in)",
     "wrong": "뭔가 잘못되었어요. 다시 한번 해 보세요.",
     "min_character": "최소 {{minCharacter}} 문자를 입력하십시오.",
     "cron": "올바른 크론 형식을 입력하십시오."

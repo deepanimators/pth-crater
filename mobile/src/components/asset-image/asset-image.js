@@ -1,7 +1,8 @@
 import React, {Component} from 'react';
 import {Image} from 'react-native';
-import LogoDark from '../../assets/crater-logo.png';
-import LogoWhite from '../../assets/crater-logo-white.png';
+import LogoDark from '../../assets/tns-logo.png';
+import LogoWhite from '../../assets/tns-logo-white.png';
+import TnsMark from '../../assets/tns-mark.png';
 import GoogleIcon from '../../assets/google.png';
 import EmptyInvoices from '../../assets/empty-invoices-icon.png';
 import EmptyCustomers from '../../assets/empty-customers-icon.png';
@@ -23,6 +24,7 @@ export class AssetImage extends Component<IProps> {
   static images = {
     logo_dark: LogoDark,
     logo_white: LogoWhite,
+    tns_mark: TnsMark,
     google: GoogleIcon,
     empty_customers: EmptyCustomers,
     empty_estimates: EmptyEstimates,

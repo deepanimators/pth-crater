@@ -1,6 +1,6 @@
 {
     "expo": {
-        "name": "Crater Invoice",
+        "name": "TUC Now",
         "slug": "crater",
         "privacy": "public",
         "platforms": [
@@ -34,6 +34,10 @@
         },
         "android": {
             "package": "com.craterapp.app",
+            "adaptiveIcon": {
+                "foregroundImage": "./assets/adaptive-icon.png",
+                "backgroundColor": "#FFFFFF"
+            },
             "versionCode": 23,
             "softwareKeyboardLayoutMode": "pan",
             "userInterfaceStyle": "automatic",
@@ -48,7 +52,10 @@
                 "com.htc.launcher.permission.READ_SETTINGS"
             ]
         },
-        "description": "",
+        "web": {
+            "favicon": "./assets/favicon.png"
+        },
+        "description": "TUC Now - invoicing, estimates, payments and expenses",
         "androidStatusBar": {
             "backgroundColor": "#F9FBFF",
             "barStyle": "dark-content",

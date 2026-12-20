@@ -28,6 +28,11 @@ class SettingsPolicy
         return false;
     }
 
+    public function manageAccounting(User $user)
+    {
+        return $user->isOwner();
+    }
+
     public function manageFileDisk(User $user)
     {
         if ($user->isOwner()) {

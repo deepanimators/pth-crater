@@ -415,7 +415,12 @@
       "street_1": "Street1",
       "street_2": "Street2",
       "zip_code": "Zip Code",
-      "logo": "Company Logo"
+      "logo": "Company Logo",
+      "logo_note": "Saved as a JPEG on a white background (max ~35 KB) so it prints on PDFs.",
+      "payment_details": "Payment details (bank / offline payment)",
+      "payment_details_hint": "Printed on invoice PDFs under \"Offline Payment\" (bank name, account number, IFSC, etc.).",
+      "gst_numbers": "GST numbers",
+      "gst_numbers_hint": "One GST number per line. They become the GST No dropdown on invoices."
     },
     "account": {
       "name": "Name",
@@ -477,12 +482,12 @@
   },
   "update_app": {
     "title": "App Version Expired!",
-    "description": "This version of the app is out of date. Please install the latest update to keep using Crater."
+    "description": "This version of the app is out of date. Please install the latest update to keep using TUC Now."
   },
   "endpoint": {
     "endpoint_url": "Endpoint URL",
-    "endpoint_desc": "Above URL will be used to connect with your self-hosted installation of crater.",
-    "url_placeholder": "Eg: https://craterapp.com",
+    "endpoint_desc": "Above URL will be used to connect with your self-hosted installation of TUC Now.",
+    "url_placeholder": "Eg: https://crmapp.pthapp.co.in",
     "alert_invalid_url": "Invalid URL"
   },
   "estimates": {
@@ -675,7 +680,9 @@
     "permission": "Sorry, we need camera roll permissions to make this work!",
     "camera": "Camera",
     "gallery": "Gallery",
-    "document": "Document"
+    "document": "Document",
+    "too_large": "{{name}}: this file is too large to upload (max 48 KB on this hosting plan). Please choose a smaller file.",
+    "image_too_large": "{{name}}: the image is too large to upload even after compression. Please choose a smaller image."
   },
   "send_mail": {
     "from": "From",
@@ -735,7 +742,7 @@
     "character": "Characters Only",
     "numeric": "must be numeric",
     "more_than_due": "{{hint}} Should not be more than Due Amount.",
-    "url": "Invalid url (eg: https://craterapp.com)",
+    "url": "Invalid url (eg: https://crmapp.pthapp.co.in)",
     "wrong": "Something went wrong. Please, try again.",
     "min_character": "Please enter at least {{minCharacter}} characters",
     "cron": "Please enter a valid cron format."

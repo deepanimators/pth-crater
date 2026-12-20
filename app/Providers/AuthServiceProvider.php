@@ -63,6 +63,8 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('manage settings', [SettingsPolicy::class, 'manageSettings']);
         Gate::define('manage company', [SettingsPolicy::class, 'manageCompany']);
         Gate::define('manage backups', [SettingsPolicy::class, 'manageBackups']);
+
+        Gate::define('manage accounting', [SettingsPolicy::class, 'manageAccounting']);
         Gate::define('manage file disk', [SettingsPolicy::class, 'manageFileDisk']);
         Gate::define('manage email config', [SettingsPolicy::class, 'manageEmailConfig']);
         Gate::define('manage notes', [NotePolicy::class, 'manageNotes']);

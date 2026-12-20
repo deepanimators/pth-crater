@@ -307,12 +307,18 @@ class Company extends Model implements HasMedia
         CompanySetting::setSettings($settings, $this->id);
     }
 
+    public function setupChartOfAccounts()
+    {
+        app(\Crater\Services\Accounting\ChartOfAccountsSeeder::class)->seed($this->id);
+    }
+
     public function setupDefaultData()
     {
         $this->setupRoles();
         $this->setupDefaultPaymentMethods();
         $this->setupDefaultUnits();
         $this->setupDefaultSettings();
+        $this->setupChartOfAccounts();
 
         return true;
     }
