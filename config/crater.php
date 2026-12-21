@@ -284,7 +284,6 @@ return [
         [
             'title' => 'navigation.dashboard',
             'group' => 1,
-            'group_title' => '',
             'link' => '/admin/dashboard',
             'icon' => 'HomeIcon',
             'name' => 'Dashboard',
@@ -293,75 +292,8 @@ return [
             'model' => ''
         ],
         [
-            'title' => 'navigation.items',
-            'group' => 1,
-            'group_title' => '',
-            'link' => '/admin/items',
-            'icon' => 'StarIcon',
-            'name' => 'Items',
-            'owner_only' => false,
-            'ability' => 'view-item',
-            'model' => Item::class
-        ],
-        [
-            'title' => 'navigation.vendors',
-            'group' => 2,
-            'group_title' => 'navigation.group_purchases',
-            'link' => '/admin/purchases/vendors',
-            'icon' => 'UsersIcon',
-            'name' => 'Vendors',
-            'owner_only' => true,
-            'ability' => '',
-            'model' => ''
-        ],
-        [
-            'title' => 'navigation.estimates_received',
-            'group' => 2,
-            'group_title' => 'navigation.group_purchases',
-            'link' => '/admin/purchases/estimates',
-            'icon' => 'DocumentIcon',
-            'name' => 'Estimates Received',
-            'owner_only' => true,
-            'ability' => '',
-            'model' => ''
-        ],
-        [
-            'title' => 'navigation.bill_pay',
-            'group' => 2,
-            'group_title' => 'navigation.group_purchases',
-            'link' => '/admin/purchases/bills',
-            'icon' => 'DocumentTextIcon',
-            'name' => 'Bill Pay',
-            'owner_only' => true,
-            'ability' => '',
-            'model' => ''
-        ],
-        [
-            'title' => 'navigation.payments_paid',
-            'group' => 2,
-            'group_title' => 'navigation.group_purchases',
-            'link' => '/admin/purchases/payments',
-            'icon' => 'CreditCardIcon',
-            'name' => 'Payments Paid',
-            'owner_only' => true,
-            'ability' => '',
-            'model' => ''
-        ],
-        [
-            'title' => 'navigation.expenses',
-            'group' => 2,
-            'group_title' => 'navigation.group_purchases',
-            'link' => '/admin/expenses',
-            'icon' => 'CalculatorIcon',
-            'name' => 'Expenses',
-            'owner_only' => false,
-            'ability' => 'view-expense',
-            'model' => Expense::class
-        ],
-        [
             'title' => 'navigation.customers',
-            'group' => 3,
-            'group_title' => 'navigation.group_sales',
+            'group' => 1,
             'link' => '/admin/customers',
             'icon' => 'UserIcon',
             'name' => 'Customers',
@@ -370,9 +302,18 @@ return [
             'model' => Customer::class
         ],
         [
-            'title' => 'navigation.estimates_sent',
-            'group' => 3,
-            'group_title' => 'navigation.group_sales',
+            'title' => 'navigation.items',
+            'group' => 1,
+            'link' => '/admin/items',
+            'icon' => 'StarIcon',
+            'name' => 'Items',
+            'owner_only' => false,
+            'ability' => 'view-item',
+            'model' => Item::class
+        ],
+        [
+            'title' => 'navigation.estimates',
+            'group' => 2,
             'link' => '/admin/estimates',
             'icon' => 'DocumentIcon',
             'name' => 'Estimates',
@@ -382,8 +323,7 @@ return [
         ],
         [
             'title' => 'navigation.invoices',
-            'group' => 3,
-            'group_title' => 'navigation.group_sales',
+            'group' => 2,
             'link' => '/admin/invoices',
             'icon' => 'DocumentTextIcon',
             'name' => 'Invoices',
@@ -393,8 +333,7 @@ return [
         ],
         [
             'title' => 'navigation.recurring-invoices',
-            'group' => 3,
-            'group_title' => 'navigation.group_sales',
+            'group' => 2,
             'link' => '/admin/recurring-invoices',
             'icon' => 'DocumentTextIcon',
             'name' => 'Recurring Invoices',
@@ -403,9 +342,8 @@ return [
             'model' => RecurringInvoice::class
         ],
         [
-            'title' => 'navigation.payments_received',
-            'group' => 3,
-            'group_title' => 'navigation.group_sales',
+            'title' => 'navigation.payments',
+            'group' => 2,
             'link' => '/admin/payments',
             'icon' => 'CreditCardIcon',
             'name' => 'Payments',
@@ -414,64 +352,28 @@ return [
             'model' => Payment::class
         ],
         [
-            'title' => 'navigation.chart_of_accounts',
-            'group' => 4,
-            'group_title' => 'navigation.group_accounting',
-            'link' => '/admin/accounting/accounts',
-            'icon' => 'BookOpenIcon',
-            'name' => 'Chart of Accounts',
-            'owner_only' => true,
-            'ability' => '',
-            'model' => ''
-        ],
-        [
-            'title' => 'navigation.journal_entries',
-            'group' => 4,
-            'group_title' => 'navigation.group_accounting',
-            'link' => '/admin/accounting/journal-entries',
+            'title' => 'navigation.expenses',
+            'group' => 2,
+            'link' => '/admin/expenses',
             'icon' => 'CalculatorIcon',
-            'name' => 'Journal Entries',
+            'name' => 'Expenses',
+            'owner_only' => false,
+            'ability' => 'view-expense',
+            'model' => Expense::class
+        ],
+        [
+            'title' => 'navigation.modules',
+            'group' => 3,
+            'link' => '/admin/modules',
+            'icon' => 'PuzzleIcon',
+            'name' => 'Modules',
             'owner_only' => true,
             'ability' => '',
             'model' => ''
         ],
         [
-            'title' => 'navigation.bank_accounts',
-            'group' => 5,
-            'group_title' => 'navigation.group_banking',
-            'link' => '/admin/accounting/bank-accounts',
-            'icon' => 'LibraryIcon',
-            'name' => 'Bank Accounts',
-            'owner_only' => true,
-            'ability' => '',
-            'model' => ''
-        ],
-        [
-            'title' => 'navigation.transactions',
-            'group' => 5,
-            'group_title' => 'navigation.group_banking',
-            'link' => '/admin/accounting/transactions',
-            'icon' => 'SwitchHorizontalIcon',
-            'name' => 'Transactions',
-            'owner_only' => true,
-            'ability' => '',
-            'model' => ''
-        ],
-        [
-            'title' => 'navigation.transaction_categories',
-            'group' => 5,
-            'group_title' => 'navigation.group_banking',
-            'link' => '/admin/accounting/categories',
-            'icon' => 'ViewGridIcon',
-            'name' => 'Transaction Categories',
-            'owner_only' => true,
-            'ability' => '',
-            'model' => ''
-        ],
-        [
-            'title' => 'navigation.team',
-            'group' => 6,
-            'group_title' => 'navigation.group_administration',
+            'title' => 'navigation.users',
+            'group' => 3,
             'link' => '/admin/users',
             'icon' => 'UsersIcon',
             'name' => 'Users',
@@ -481,8 +383,7 @@ return [
         ],
         [
             'title' => 'navigation.reports',
-            'group' => 6,
-            'group_title' => 'navigation.group_administration',
+            'group' => 3,
             'link' => '/admin/reports',
             'icon' => 'ChartBarIcon',
             'name' => 'Reports',
@@ -491,31 +392,8 @@ return [
             'model' => ''
         ],
         [
-            'title' => 'navigation.audit_log',
-            'group' => 6,
-            'group_title' => 'navigation.group_administration',
-            'link' => '/admin/audit-log',
-            'icon' => 'ClockIcon',
-            'name' => 'Audit Log',
-            'owner_only' => true,
-            'ability' => '',
-            'model' => ''
-        ],
-        [
-            'title' => 'navigation.modules',
-            'group' => 6,
-            'group_title' => 'navigation.group_administration',
-            'link' => '/admin/modules',
-            'icon' => 'PuzzleIcon',
-            'name' => 'Modules',
-            'owner_only' => true,
-            'ability' => '',
-            'model' => ''
-        ],
-        [
             'title' => 'navigation.settings',
-            'group' => 6,
-            'group_title' => 'navigation.group_administration',
+            'group' => 3,
             'link' => '/admin/settings',
             'icon' => 'CogIcon',
             'name' => 'Settings',
