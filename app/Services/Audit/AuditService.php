@@ -36,6 +36,11 @@ class AuditService
 
     protected static ?string $requestId = null;
 
+    /** Rows captured inside a business transaction, written once it commits (see record()). */
+    protected static array $queue = [];
+
+    protected static bool $draining = false;
+
     /** Disable auditing for the duration of a callback (seeders, backfills, tests). */
     public static function withoutAuditing(callable $callback)
     {
@@ -67,12 +72,61 @@ class AuditService
         }
 
         try {
-            return self::insert($data);
+            $row = self::build($data);
+
+            // Inside someone else's transaction the hash-chain lock would be held until that transaction ends and
+            // block every other audited write for the company (imports, backfills). Queue the row instead and
+            // write it right after the outermost commit; a rollback discards it (no audit row for work that never happened).
+            if (DB::transactionLevel() > 0) {
+                self::$queue[] = ['level' => DB::transactionLevel(), 'row' => $row];
+
+                return null;
+            }
+
+            return self::write($row);
         } catch (\Throwable $e) {
             self::logFailure($e);
 
             return null;
         }
+    }
+
+    /** Called when the outermost transaction commits (or the request ends). $force writes even inside a transaction. */
+    public static function drain(bool $force = false): void
+    {
+        if (self::$draining || self::$queue === [] || (! $force && DB::transactionLevel() > 0)) {
+            return;
+        }
+
+        self::$draining = true;
+
+        try {
+            $queue = self::$queue;
+            self::$queue = [];
+
+            foreach ($queue as $item) {
+                try {
+                    self::write($item['row']);
+                } catch (\Throwable $e) {
+                    self::logFailure($e);
+                }
+            }
+        } finally {
+            self::$draining = false;
+        }
+    }
+
+    /** A transaction rolled back to $level: forget rows queued by the work that was undone. */
+    public static function discardAbove(int $level): void
+    {
+        self::$queue = array_values(array_filter(self::$queue, function ($item) use ($level) {
+            return $item['level'] <= $level;
+        }));
+    }
+
+    public static function pending(): int
+    {
+        return count(self::$queue);
     }
 
     /** Convenience for non-model events (exports, e-mails, backups ...). */
@@ -90,7 +144,8 @@ class AuditService
         ]);
     }
 
-    protected static function insert(array $data): int
+    /** Resolve who/where/when now, while the request context is still the one that caused the change. */
+    protected static function build(array $data): array
     {
         $context = self::context();
 
@@ -107,7 +162,7 @@ class AuditService
 
         $createdAt = Carbon::now('UTC')->format('Y-m-d H:i:s.u');
 
-        $row = [
+        return [
             'company_id' => $companyId,
             'user_id' => $userId === null ? null : (int) $userId,
             'user_name' => self::str($userName, 255),
@@ -125,6 +180,14 @@ class AuditService
             'request_id' => self::str($data['request_id'] ?? $context['request_id'], 64),
             'created_at' => $createdAt,
         ];
+    }
+
+    /** Chain the row to the previous one and insert it (short transaction + per-chain advisory lock). */
+    protected static function write(array $row): int
+    {
+        $companyId = $row['company_id'];
+        $changed = $row['changed_fields'];
+        $createdAt = $row['created_at'];
 
         $payload = self::canonicalJson(self::payload($row));
         $key = 'audit:'.($companyId ?? 'global');
@@ -139,7 +202,7 @@ class AuditService
             // pg_advisory_xact_lock() made logins and saves wait for minutes. Wait a bounded time, then
             // write anyway (an exceedingly rare chain fork is flagged by the verify endpoint, which is
             // far better than a hung request).
-            self::acquireChainLock($key, in_array($data['event'], ['login', 'logout', 'failed_login'], true) ? 300 : 2000);
+            self::acquireChainLock($key, in_array($row['event'], ['login', 'logout', 'failed_login'], true) ? 300 : 2000);
 
             $prev = $companyId === null
                 ? DB::selectOne('SELECT hash FROM audit_logs WHERE company_id IS NULL ORDER BY id DESC LIMIT 1')

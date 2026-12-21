@@ -14,6 +14,7 @@ class RouteActionAuditor
     {
         try {
             AuditFolder::flush();
+            AuditService::drain();
 
             $request = $event->request;
             $response = $event->response;
@@ -70,6 +71,7 @@ class RouteActionAuditor
         } catch (\Throwable $e) {
             // auditing must never affect the response
         } finally {
+            AuditService::drain();
             AuditService::resetRequest();
         }
     }

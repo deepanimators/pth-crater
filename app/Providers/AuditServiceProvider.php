@@ -7,6 +7,9 @@ use Crater\Services\Audit\AuditChildObserver;
 use Crater\Services\Audit\AuditFolder;
 use Crater\Services\Audit\AuditObserver;
 use Crater\Services\Audit\RouteActionAuditor;
+use Crater\Services\Audit\AuditService;
+use Illuminate\Database\Events\TransactionCommitted;
+use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -63,12 +66,23 @@ class AuditServiceProvider extends ServiceProvider
             }
         }
 
+        // Audit rows captured inside a transaction are written after the outermost commit and dropped on rollback.
+        Event::listen(TransactionCommitted::class, function ($event) {
+            if ($event->connection->transactionLevel() === 0) {
+                AuditService::drain();
+            }
+        });
+        Event::listen(TransactionRolledBack::class, function ($event) {
+            AuditService::discardAbove($event->connection->transactionLevel());
+        });
+
         Event::subscribe(AuditAuthSubscriber::class);
         Event::listen(RequestHandled::class, RouteActionAuditor::class.'@handle');
 
         // Console commands / jobs have no RequestHandled: flush folded documents when the app shuts down.
         $this->app->terminating(function () {
             AuditFolder::flush();
+            AuditService::drain();
         });
     }
 }
