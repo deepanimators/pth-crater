@@ -1986,5 +1986,29 @@
     "priority": "Ưu tiên",
     "applied": "Số lần áp dụng",
     "active": "Hoạt động"
+  },
+  "mfa": {
+    "title": "Two-factor authentication",
+    "description": "Protect your account with a time-based one-time code from an authenticator app.",
+    "status_on": "Two-factor authentication is on",
+    "status_off": "Two-factor authentication is off",
+    "enable": "Set up two-factor authentication",
+    "scan_hint": "Add this account to your authenticator app using the setup key or the link below, then enter the 6-digit code.",
+    "secret_label": "Setup key",
+    "open_app_link": "Open in authenticator app",
+    "code_label": "Verification code",
+    "confirm": "Confirm and enable",
+    "recovery_title": "Recovery codes",
+    "recovery_hint": "Store these single-use codes somewhere safe. Each one can replace an authenticator code once. They will not be shown again.",
+    "recovery_left": "Recovery codes left: {count}",
+    "regenerate": "Generate new recovery codes",
+    "password_label": "Current password",
+    "disable": "Turn off two-factor authentication",
+    "challenge_title": "Enter your verification code",
+    "challenge_hint": "Enter the 6-digit code from your authenticator app, or one of your recovery codes.",
+    "verify": "Verify",
+    "enrolment_required_title": "Two-factor authentication is required",
+    "enrolment_required_hint": "Your role requires two-factor authentication. Set it up to continue.",
+    "invalid_code": "The code is not valid. Try again."
   }
 }
