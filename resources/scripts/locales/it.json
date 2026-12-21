@@ -63,6 +63,7 @@
     "tax": "TASSA",
     "total_amount": "AMMONTARE TOTALE",
     "bill_to": "Fattura a",
+    "bill_of_supply_no_tax": "Bill of Supply — non si applica alcuna imposta",
     "ship_to": "Invia a",
     "due": "Dovuto",
     "draft": "Bozza",

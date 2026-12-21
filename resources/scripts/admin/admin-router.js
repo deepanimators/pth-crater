@@ -57,6 +57,28 @@ const UpdateApp = () =>
 const RolesSettings = () =>
   import('@/scripts/admin/views/settings/RolesSettings.vue')
 
+// Purchases & payables, audit log (TUC Book modules)
+const VendorIndex = () => import('@/scripts/admin/views/purchases/VendorIndex.vue')
+const VendorCreate = () => import('@/scripts/admin/views/purchases/VendorCreate.vue')
+const VendorView = () => import('@/scripts/admin/views/purchases/VendorView.vue')
+const BillIndex = () => import('@/scripts/admin/views/purchases/BillIndex.vue')
+const BillCreate = () => import('@/scripts/admin/views/purchases/BillCreate.vue')
+const BillView = () => import('@/scripts/admin/views/purchases/BillView.vue')
+const BillPaymentIndex = () => import('@/scripts/admin/views/purchases/BillPaymentIndex.vue')
+const BillPaymentCreate = () => import('@/scripts/admin/views/purchases/BillPaymentCreate.vue')
+const VendorEstimateIndex = () => import('@/scripts/admin/views/purchases/VendorEstimateIndex.vue')
+const VendorEstimateCreate = () => import('@/scripts/admin/views/purchases/VendorEstimateCreate.vue')
+const ApAging = () => import('@/scripts/admin/views/purchases/ApAging.vue')
+const AuditLog = () => import('@/scripts/admin/views/audit/AuditLog.vue')
+
+// Accounting + banking pages are registered by views/accounting/routes.js (default export: array of
+// route records relative to /admin). globEager keeps the build working while that file is absent.
+const accountingRouteModules = import.meta.globEager('./views/accounting/routes.js')
+const accountingRoutes = Object.values(accountingRouteModules).reduce(
+  (all, m) => all.concat(m.default || []),
+  []
+)
+
 // Items
 const ItemsIndex = () => import('@/scripts/admin/views/items/Index.vue')
 const ItemCreate = () => import('@/scripts/admin/views/items/Create.vue')
@@ -480,6 +502,29 @@ export default [
         meta: { isOwner: true },
         component: ModuleView,
       },
+
+      // Purchases & payables (owner only; the API answers 402 module_not_licensed when the module is off)
+      { path: 'purchases/vendors', name: 'purchases.vendors', meta: { isOwner: true }, component: VendorIndex },
+      { path: 'purchases/vendors/create', name: 'purchases.vendors.create', meta: { isOwner: true }, component: VendorCreate },
+      { path: 'purchases/vendors/:id/view', name: 'purchases.vendors.view', meta: { isOwner: true }, component: VendorView },
+      { path: 'purchases/vendors/:id/edit', name: 'purchases.vendors.edit', meta: { isOwner: true }, component: VendorCreate },
+      { path: 'purchases/estimates', name: 'purchases.estimates', meta: { isOwner: true }, component: VendorEstimateIndex },
+      { path: 'purchases/estimates/create', name: 'purchases.estimates.create', meta: { isOwner: true }, component: VendorEstimateCreate },
+      { path: 'purchases/estimates/:id/edit', name: 'purchases.estimates.edit', meta: { isOwner: true }, component: VendorEstimateCreate },
+      { path: 'purchases/bills', name: 'purchases.bills', meta: { isOwner: true }, component: BillIndex },
+      { path: 'purchases/bills/create', name: 'purchases.bills.create', meta: { isOwner: true }, component: BillCreate },
+      { path: 'purchases/bills/:id/view', name: 'purchases.bills.view', meta: { isOwner: true }, component: BillView },
+      { path: 'purchases/bills/:id/edit', name: 'purchases.bills.edit', meta: { isOwner: true }, component: BillCreate },
+      { path: 'purchases/payments', name: 'purchases.payments', meta: { isOwner: true }, component: BillPaymentIndex },
+      { path: 'purchases/payments/create', name: 'purchases.payments.create', meta: { isOwner: true }, component: BillPaymentCreate },
+      { path: 'purchases/payments/:id/edit', name: 'purchases.payments.edit', meta: { isOwner: true }, component: BillPaymentCreate },
+      { path: 'purchases/ap-aging', name: 'purchases.ap-aging', meta: { isOwner: true }, component: ApAging },
+
+      // Accounting & banking (records supplied by views/accounting/routes.js)
+      ...accountingRoutes,
+
+      // Audit log
+      { path: 'audit-log', name: 'audit-log', meta: { isOwner: true }, component: AuditLog },
 
       // Reports
       {

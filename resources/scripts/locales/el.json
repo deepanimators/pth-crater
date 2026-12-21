@@ -63,6 +63,7 @@
     "tax": "ΦΟΡΟΣ",
     "total_amount": "ΣΥΝΟΛΙΚΟ ΠΟΣΟ",
     "bill_to": "Χρέωση σε",
+    "bill_of_supply_no_tax": "Bill of Supply — δεν εφαρμόζεται φόρος",
     "ship_to": "Αποστολή σε",
     "due": "Οφειλόμενο",
     "draft": "Πρόχειρο",

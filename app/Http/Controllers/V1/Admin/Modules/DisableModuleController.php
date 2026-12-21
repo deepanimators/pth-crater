@@ -2,31 +2,53 @@
 
 namespace Crater\Http\Controllers\V1\Admin\Modules;
 
-use Crater\Events\ModuleDisabledEvent;
 use Crater\Http\Controllers\Controller;
-use Crater\Models\Module as ModelsModule;
+use Crater\Models\CompanyModule;
+use Crater\Models\LicenceEvent;
+use Crater\Support\Modules\EntitlementService;
+use Crater\Support\Modules\ModuleGate;
 use Illuminate\Http\Request;
-use Nwidart\Modules\Facades\Module;
 
+/** POST /api/v1/modules/{module}/disable — switch a module off for the current company (data is kept). */
 class DisableModuleController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function __invoke(Request $request, string $module)
+    public function __invoke(Request $request, string $module, EntitlementService $entitlements)
     {
         $this->authorize('manage modules');
 
-        $module = ModelsModule::where('name', $module)->first();
-        $module->update(['enabled' => false]);
-        $installedModule = Module::find($module->name);
-        $installedModule->disable();
+        $slug = strtolower($module);
+        $companyId = ModuleGate::currentCompanyId();
+        $registry = $entitlements->registry();
 
-        ModuleDisabledEvent::dispatch($module);
+        if (! $registry->has($slug)) {
+            return response()->json(['success' => false, 'error' => 'module_not_found'], 404);
+        }
 
-        return response()->json(['success' => true]);
+        $blocking = [];
+        foreach ($registry->dependentsOf($slug) as $dependent) {
+            if ($entitlements->state($dependent, $companyId)['allowed']) {
+                $blocking[] = $dependent;
+            }
+        }
+
+        if ($blocking) {
+            return response()->json([
+                'success' => false,
+                'error' => 'dependents_enabled',
+                'module' => $slug,
+                'blocking' => $blocking,
+                'message' => 'Disable these modules first: '.implode(', ', $blocking).'.',
+            ], 422);
+        }
+
+        CompanyModule::updateOrCreate(
+            ['company_id' => $companyId, 'slug' => $slug],
+            ['enabled' => false, 'enabled_by' => $request->user()->id, 'enabled_at' => now()]
+        );
+
+        $entitlements->forgetMemo();
+        LicenceEvent::record('disabled', $slug, ['by' => $request->user()->id], $companyId);
+
+        return response()->json(['success' => true, 'state' => $entitlements->state($slug, $companyId)]);
     }
 }

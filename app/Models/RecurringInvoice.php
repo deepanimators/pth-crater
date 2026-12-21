@@ -342,14 +342,21 @@ class RecurringInvoice extends Model
         $newInvoice['base_sub_total'] = $this->exchange_rate * $this->sub_total;
         $newInvoice['base_tax'] = $this->exchange_rate * $this->tax;
         $newInvoice['base_total'] = $this->exchange_rate * $this->total;
+        // Bill of Supply customers never carry tax, even if the template did (customer type changed later)
+        $noTax = \Crater\Support\BillOfSupply::isBillOfSupplyCustomer($this->customer_id);
+
+        if ($noTax) {
+            $newInvoice = \Crater\Support\BillOfSupply::strip($newInvoice);
+        }
+
         $invoice = Invoice::create($newInvoice);
         $invoice->unique_hash = Hashids::connection(Invoice::class)->encode($invoice->id);
         $invoice->save();
 
         $this->load('items.taxes');
-        Invoice::createItems($invoice, $this->items->toArray());
+        Invoice::createItems($invoice, $noTax ? \Crater\Support\BillOfSupply::stripItems($this->items->toArray()) : $this->items->toArray());
 
-        if ($this->taxes()->exists()) {
+        if (! $noTax && $this->taxes()->exists()) {
             Invoice::createTaxes($invoice, $this->taxes->toArray());
         }
 

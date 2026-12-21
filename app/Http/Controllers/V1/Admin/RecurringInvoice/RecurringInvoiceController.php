@@ -48,7 +48,7 @@ class RecurringInvoiceController extends Controller
 
         $recurringInvoice = RecurringInvoice::createFromRequest($request);
 
-        return new RecurringInvoiceResource($recurringInvoice);
+        return (new RecurringInvoiceResource($recurringInvoice))->additional(['warnings' => \Crater\Support\BillOfSupply::warnings($request)]);
     }
 
     /**
@@ -77,7 +77,7 @@ class RecurringInvoiceController extends Controller
 
         $recurringInvoice->updateFromRequest($request);
 
-        return new RecurringInvoiceResource($recurringInvoice);
+        return (new RecurringInvoiceResource($recurringInvoice))->additional(['warnings' => \Crater\Support\BillOfSupply::warnings($request)]);
     }
 
     /**

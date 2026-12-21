@@ -888,6 +888,7 @@
     "sales_tax_heading": "Die folgenden Angaben sind erforderlich, um die Umsatzsteuer abzurufen."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — es fällt keine Steuer an",
     "contacts": "Kontakte",
     "contacts_help": "Fügen Sie Personen hinzu, die für diesen Kunden E-Mails (Rechnungen, Angebote, Zahlungen) erhalten sollen. Die obige E-Mail-Adresse bleibt die Hauptadresse.",
     "contact_person_name": "Name",

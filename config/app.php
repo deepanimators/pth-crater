@@ -172,6 +172,7 @@ return [
         Crater\Providers\AuditServiceProvider::class,
         Crater\Providers\AccountingServiceProvider::class,
         Crater\Providers\PurchasesServiceProvider::class,
+        Crater\Providers\ModuleServiceProvider::class,
         ...(class_exists(Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider::class) ? [Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider::class] : []),
     ],
 

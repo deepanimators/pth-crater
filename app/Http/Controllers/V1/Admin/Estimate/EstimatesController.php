@@ -48,7 +48,7 @@ class EstimatesController extends Controller
 
         GenerateEstimatePdfJob::dispatch($estimate);
 
-        return new EstimateResource($estimate);
+        return (new EstimateResource($estimate))->additional(['warnings' => \Crater\Support\BillOfSupply::warnings($request)]);
     }
 
     public function show(Request $request, Estimate $estimate)
@@ -66,7 +66,7 @@ class EstimatesController extends Controller
 
         GenerateEstimatePdfJob::dispatch($estimate, true);
 
-        return new EstimateResource($estimate);
+        return (new EstimateResource($estimate))->additional(['warnings' => \Crater\Support\BillOfSupply::warnings($request)]);
     }
 
     public function delete(DeleteEstimatesRequest $request)

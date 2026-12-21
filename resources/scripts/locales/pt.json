@@ -63,6 +63,7 @@
     "tax": "Imposto",
     "total_amount": "Quantidade Total",
     "bill_to": "Cobrar a",
+    "bill_of_supply_no_tax": "Bill of Supply — não é aplicado imposto",
     "ship_to": "Envie a",
     "due": "Vencida",
     "draft": "Rascunho",

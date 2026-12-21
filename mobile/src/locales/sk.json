@@ -1345,6 +1345,7 @@
     "sales_tax_heading": "Nižšie uvedené informácie sú potrebné na získanie dane z predaja."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — daň sa neuplatňuje",
     "contacts": "Kontakty",
     "contacts_help": "Pridajte osoby, ktoré majú dostávať e-maily (faktúry, ponuky, platby) pre tohto zákazníka. Vyššie uvedený e-mail zostáva hlavnou adresou.",
     "contact_person_name": "Meno",

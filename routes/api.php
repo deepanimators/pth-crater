@@ -63,13 +63,17 @@ use Crater\Http\Controllers\V1\Admin\Item\ItemsController;
 use Crater\Http\Controllers\V1\Admin\Item\UnitsController;
 use Crater\Http\Controllers\V1\Admin\Mobile\AuthController;
 use Crater\Http\Controllers\V1\Admin\Modules\ApiTokenController;
+use Crater\Http\Controllers\V1\Admin\Modules\CheckoutModuleController;
 use Crater\Http\Controllers\V1\Admin\Modules\CompleteModuleInstallationController;
+use Crater\Http\Controllers\V1\Admin\Modules\ConnectModuleController;
 use Crater\Http\Controllers\V1\Admin\Modules\CopyModuleController;
 use Crater\Http\Controllers\V1\Admin\Modules\DisableModuleController;
+use Crater\Http\Controllers\V1\Admin\Modules\DisconnectModuleController;
 use Crater\Http\Controllers\V1\Admin\Modules\DownloadModuleController;
 use Crater\Http\Controllers\V1\Admin\Modules\EnableModuleController;
 use Crater\Http\Controllers\V1\Admin\Modules\ModuleController;
 use Crater\Http\Controllers\V1\Admin\Modules\ModulesController;
+use Crater\Http\Controllers\V1\Admin\Modules\RefreshModulesController;
 use Crater\Http\Controllers\V1\Admin\Modules\UnzipModuleController;
 use Crater\Http\Controllers\V1\Admin\Modules\UploadModuleController;
 use Crater\Http\Controllers\V1\Admin\Payment\PaymentMethodsController;
@@ -362,7 +366,7 @@ Route::prefix('/v1')->group(function () {
             // Accounting (embedded general ledger)
             //----------------------------------
 
-            Route::prefix('/accounting')->group(function () {
+            Route::prefix('/accounting')->middleware('module:accounting')->group(function () {
                 Route::get('/accounts/tree', [AccountingAccountsController::class, 'tree']);
 
                 Route::apiResource('accounts', AccountingAccountsController::class);
@@ -373,38 +377,40 @@ Route::prefix('/v1')->group(function () {
 
                 Route::apiResource('journal-entries', JournalEntriesController::class)->only(['index', 'show', 'store']);
 
-                Route::get('/reports/ap-aging', ApAgingController::class);
+                Route::get('/reports/ap-aging', ApAgingController::class)->middleware('module:purchases');
 
                 Route::get('/reports/{report}', [AccountingReportsController::class, 'show'])
                     ->where('report', 'trial-balance|balance-sheet|income-statement|cash-flow|general-ledger|ar-aging');
 
-                // Banking: accounts, statement import, transactions, categorisation, rules, Plaid
-                Route::get('/bank-accounts/summary', [BankAccountsController::class, 'summary']);
-                Route::post('/bank-accounts/{bank_account}/import/preview', [BankAccountsController::class, 'importPreview']);
-                Route::post('/bank-accounts/{bank_account}/import', [BankAccountsController::class, 'import']);
-                Route::get('/bank-accounts/{bank_account}/reconciliation', [BankAccountsController::class, 'reconciliation']);
-                Route::apiResource('bank-accounts', BankAccountsController::class);
+                Route::middleware('module:banking')->group(function () {
+                    // Banking: accounts, statement import, transactions, categorisation, rules, Plaid
+                    Route::get('/bank-accounts/summary', [BankAccountsController::class, 'summary']);
+                    Route::post('/bank-accounts/{bank_account}/import/preview', [BankAccountsController::class, 'importPreview']);
+                    Route::post('/bank-accounts/{bank_account}/import', [BankAccountsController::class, 'import']);
+                    Route::get('/bank-accounts/{bank_account}/reconciliation', [BankAccountsController::class, 'reconciliation']);
+                    Route::apiResource('bank-accounts', BankAccountsController::class);
 
-                Route::post('/bank-transactions/auto-categorize', [BankTransactionsController::class, 'autoCategorize']);
-                Route::post('/bank-transactions/{bank_transaction}/categorize', [BankTransactionsController::class, 'categorize']);
-                Route::post('/bank-transactions/{bank_transaction}/match', [BankTransactionsController::class, 'match']);
-                Route::post('/bank-transactions/{bank_transaction}/ignore', [BankTransactionsController::class, 'ignore']);
-                Route::post('/bank-transactions/{bank_transaction}/undo', [BankTransactionsController::class, 'undo']);
-                Route::apiResource('bank-transactions', BankTransactionsController::class)->only(['index', 'show']);
+                    Route::post('/bank-transactions/auto-categorize', [BankTransactionsController::class, 'autoCategorize']);
+                    Route::post('/bank-transactions/{bank_transaction}/categorize', [BankTransactionsController::class, 'categorize']);
+                    Route::post('/bank-transactions/{bank_transaction}/match', [BankTransactionsController::class, 'match']);
+                    Route::post('/bank-transactions/{bank_transaction}/ignore', [BankTransactionsController::class, 'ignore']);
+                    Route::post('/bank-transactions/{bank_transaction}/undo', [BankTransactionsController::class, 'undo']);
+                    Route::apiResource('bank-transactions', BankTransactionsController::class)->only(['index', 'show']);
 
-                Route::apiResource('rules', AccountingRulesController::class);
-                Route::apiResource('transaction-categories', TransactionCategoriesController::class)->only(['index', 'store', 'update', 'destroy']);
+                    Route::apiResource('rules', AccountingRulesController::class);
+                    Route::apiResource('transaction-categories', TransactionCategoriesController::class)->only(['index', 'store', 'update', 'destroy']);
 
-                Route::post('/plaid/link-token', [PlaidController::class, 'linkToken']);
-                Route::post('/plaid/exchange', [PlaidController::class, 'exchange']);
-                Route::post('/plaid/sync', [PlaidController::class, 'sync']);
+                    Route::post('/plaid/link-token', [PlaidController::class, 'linkToken']);
+                    Route::post('/plaid/exchange', [PlaidController::class, 'exchange']);
+                    Route::post('/plaid/sync', [PlaidController::class, 'sync']);
+                });
             });
 
 
             // Audit log (owner only, read-only)
             //----------------------------------
 
-            Route::prefix('/audit-logs')->group(function () {
+            Route::prefix('/audit-logs')->middleware('module:audit-log')->group(function () {
                 Route::get('/verify', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'verify']);
 
                 Route::get('/export', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'export']);
@@ -420,7 +426,7 @@ Route::prefix('/v1')->group(function () {
             // Purchases & payables (vendors, bills, vendor payments, received estimates)
             //----------------------------------
 
-            Route::prefix('/purchases')->group(function () {
+            Route::prefix('/purchases')->middleware('module:purchases')->group(function () {
                 Route::get('/next-number', PurchaseNextNumberController::class);
 
                 Route::get('/vendors/{vendor}/stats', [VendorsController::class, 'stats']);
@@ -577,11 +583,19 @@ Route::prefix('/v1')->group(function () {
 
             Route::get('/check', ApiTokenController::class);
 
+            Route::post('/connect', ConnectModuleController::class);
+
+            Route::post('/disconnect', DisconnectModuleController::class);
+
+            Route::post('/refresh', RefreshModulesController::class);
+
             Route::get('/{module}', ModuleController::class);
 
             Route::post('/{module}/enable', EnableModuleController::class);
 
             Route::post('/{module}/disable', DisableModuleController::class);
+
+            Route::post('/{module}/checkout', CheckoutModuleController::class);
 
             Route::post('/download', DownloadModuleController::class);
 

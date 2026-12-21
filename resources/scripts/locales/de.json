@@ -63,6 +63,7 @@
     "tax": "Steuer",
     "total_amount": "GESAMTSUMME",
     "bill_to": "Rechnungsempfänger",
+    "bill_of_supply_no_tax": "Bill of Supply — es fällt keine Steuer an",
     "ship_to": "Versand an",
     "due": "Fällig",
     "draft": "Entwurf",

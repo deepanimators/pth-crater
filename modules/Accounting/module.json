@@ -1,0 +1,80 @@
+{
+  "name": "Accounting",
+  "alias": "accounting",
+  "slug": "accounting",
+  "version": "1.0.0",
+  "description": "General ledger, chart of accounts, journals and financial reports.",
+  "keywords": [
+    "accounting",
+    "ledger"
+  ],
+  "priority": 10,
+  "providers": [],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": [],
+    "optional": [
+      "banking",
+      "purchases"
+    ],
+    "category": "finance",
+    "scope": "company",
+    "abilities": [
+      {
+        "name": "manage accounting",
+        "title": "Manage accounting",
+        "owner_only": true
+      }
+    ],
+    "menu": [
+      {
+        "group": "Accounting",
+        "order": 10,
+        "title": "accounting.chart_of_accounts",
+        "route": "/admin/accounting/accounts",
+        "icon": "BookOpenIcon",
+        "ability": "manage accounting",
+        "name": "accounting.accounts"
+      },
+      {
+        "group": "Accounting",
+        "order": 20,
+        "title": "accounting.journal_entries",
+        "route": "/admin/accounting/journals",
+        "icon": "ClipboardListIcon",
+        "ability": "manage accounting",
+        "name": "accounting.journals"
+      }
+    ],
+    "settings_tabs": [],
+    "frontend": {
+      "entry": "Resources/scripts/index.js",
+      "chunk": "accounting",
+      "i18n": "Resources/lang"
+    },
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": [
+        "accounts",
+        "journal_entries",
+        "journal_lines"
+      ]
+    },
+    "feature_flags": [],
+    "commerce": {
+      "sku": "tb-accounting",
+      "plans": [
+        "starter",
+        "pro"
+      ],
+      "trial_days": 14,
+      "meter": null
+    },
+    "on_disable": "readonly",
+    "export_always": true,
+    "status": "declared"
+  }
+}

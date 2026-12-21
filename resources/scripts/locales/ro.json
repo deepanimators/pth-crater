@@ -63,6 +63,7 @@
     "tax": "IMPOZIT",
     "total_amount": "SUMA TOTALĂ",
     "bill_to": "Client",
+    "bill_of_supply_no_tax": "Bill of Supply — nu se aplică taxe",
     "ship_to": "Livrează la",
     "due": "Scadență",
     "draft": "Schiţă",

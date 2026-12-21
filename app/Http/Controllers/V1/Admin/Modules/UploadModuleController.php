@@ -18,6 +18,8 @@ class UploadModuleController extends Controller
     {
         $this->authorize('manage modules');
 
+        \Crater\Support\Modules\RemoteInstallGuard::check();
+
         $response = ModuleInstaller::upload($request);
 
         return response()->json($response);

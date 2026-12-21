@@ -888,6 +888,7 @@
     "sales_tax_heading": "Informationen nedan krävs för att hämta försäljningsskatt."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — ingen skatt tillämpas",
     "contacts": "Kontakter",
     "contacts_help": "Lägg till personer som ska få e-post (fakturor, offerter, betalningar) för den här kunden. E-postadressen ovan förblir huvudadress.",
     "contact_person_name": "Namn",

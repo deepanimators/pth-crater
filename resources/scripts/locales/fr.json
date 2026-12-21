@@ -63,6 +63,7 @@
     "tax": "TAXE",
     "total_amount": "TOTAL ",
     "bill_to": "Facturer à",
+    "bill_of_supply_no_tax": "Bill of Supply — aucune taxe ne s'applique",
     "ship_to": "Expédier à",
     "due": "En cours",
     "draft": "Brouillon",

@@ -883,6 +883,7 @@
     "sales_tax_heading": "The information below is required in order to fetch sales tax."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — no tax applies",
     "contacts": "Contacts",
     "contacts_help": "Add people who should receive emails (invoices, estimates, payments) for this customer. The email above stays the main address.",
     "contact_person_name": "Name",

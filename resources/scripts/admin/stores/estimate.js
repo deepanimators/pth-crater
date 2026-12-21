@@ -61,7 +61,19 @@ export const useEstimateStore = (useWindow = false) => {
         })
       },
 
+      isBillOfSupply() {
+        return (
+          !!this.newEstimate.customer &&
+          this.newEstimate.customer.document_type === 'BILL_OF_SUPPLY'
+        )
+      },
+
       getTotalTax() {
+        // Bill of Supply never carries tax
+        if (this.isBillOfSupply) {
+          return 0
+        }
+
         if (
           this.newEstimate.tax_per_item === 'NO' ||
           this.newEstimate.tax_per_item === null
@@ -427,6 +439,14 @@ export const useEstimateStore = (useWindow = false) => {
             .then((response) => {
               this.newEstimate.customer = response.data.data
               this.newEstimate.customer_id = response.data.data.id
+              // Bill of Supply: drop any taxes already on the document
+              if (response.data.data.document_type === 'BILL_OF_SUPPLY') {
+                this.newEstimate.taxes = []
+                this.newEstimate.items.forEach((item) => {
+                  item.taxes = []
+                  item.tax = 0
+                })
+              }
               resolve(response)
             })
             .catch((err) => {

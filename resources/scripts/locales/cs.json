@@ -63,6 +63,7 @@
     "tax": "DANĚ",
     "total_amount": "CELKOVÉ MNOŽSTVÍ",
     "bill_to": "Příjemce faktury",
+    "bill_of_supply_no_tax": "Bill of Supply — daň se neuplatňuje",
     "ship_to": "Doručovací adresa",
     "due": "Datum platnosti",
     "draft": "Koncept",

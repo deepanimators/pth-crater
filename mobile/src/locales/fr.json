@@ -888,6 +888,7 @@
     "sales_tax_heading": "Les informations ci-dessous sont nécessaires pour obtenir la taxe de vente."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — aucune taxe ne s'applique",
     "contacts": "Contacts",
     "contacts_help": "Ajoutez les personnes qui doivent recevoir les e-mails (factures, devis, paiements) de ce client. L'e-mail ci-dessus reste l'adresse principale.",
     "contact_person_name": "Nom",

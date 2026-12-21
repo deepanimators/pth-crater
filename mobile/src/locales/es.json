@@ -888,6 +888,7 @@
     "sales_tax_heading": "La siguiente información es necesaria para obtener el impuesto sobre las ventas."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — no se aplica impuesto",
     "contacts": "Contactos",
     "contacts_help": "Añada las personas que deben recibir correos electrónicos (facturas, presupuestos, pagos) de este cliente. El correo electrónico de arriba sigue siendo la dirección principal.",
     "contact_person_name": "Nombre",

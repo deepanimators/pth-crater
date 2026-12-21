@@ -63,6 +63,7 @@
     "tax": "VERO",
     "total_amount": "KOKONAIS SUMMA",
     "bill_to": "Laskutusosoite",
+    "bill_of_supply_no_tax": "Bill of Supply — veroa ei sovelleta",
     "ship_to": "Toimitusosoite",
     "due": "Erääntyy",
     "draft": "Luonnos",

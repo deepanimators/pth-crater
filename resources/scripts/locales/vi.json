@@ -63,6 +63,7 @@
     "tax": "THUẾ",
     "total_amount": "TỔNG CỘNG",
     "bill_to": "Hoa đơn để",
+    "bill_of_supply_no_tax": "Bill of Supply — không áp dụng thuế",
     "ship_to": "Tàu",
     "due": "Đến hạn",
     "draft": "Bản nháp",

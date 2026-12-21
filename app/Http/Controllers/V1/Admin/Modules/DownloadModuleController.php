@@ -18,6 +18,8 @@ class DownloadModuleController extends Controller
     {
         $this->authorize('manage modules');
 
+        \Crater\Support\Modules\RemoteInstallGuard::check();
+
         $response = ModuleInstaller::download($request->module, $request->version);
 
         return response()->json($response);

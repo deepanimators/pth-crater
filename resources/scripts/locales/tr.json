@@ -63,6 +63,7 @@
     "tax": "VERGİ",
     "total_amount": "TOPLAM",
     "bill_to": "Fatura Adresi",
+    "bill_of_supply_no_tax": "Bill of Supply — vergi uygulanmaz",
     "ship_to": "Sevkiyat Adresi",
     "due": "Son Tarih",
     "draft": "Taslak",

@@ -6,6 +6,13 @@ import {toNumber} from 'stores/item/helper';
 const isTruthy = value =>
   value === true || value === 1 || value === '1' || value === 'true';
 
+// Bill of Supply customers never carry tax (the server enforces it too)
+const isBillOfSupplyCustomer = customer =>
+  customer?.document_type === 'BILL_OF_SUPPLY';
+
+const isBillOfSupplyForm = () =>
+  isBillOfSupplyCustomer(calculationRefs?.props?.formValues?.customer);
+
 function total() {
   let selectedItems = calculationRefs?.props?.selectedItems;
   let subTotal = 0;
@@ -26,7 +33,7 @@ function tax() {
 
   let totalTax = 0;
 
-  if (isEmpty(taxes)) {
+  if (isBillOfSupplyForm() || isEmpty(taxes)) {
     return totalTax;
   }
 
@@ -50,7 +57,7 @@ function CompoundTax() {
 
   let totalTax = 0;
 
-  if (isEmpty(taxes)) {
+  if (isBillOfSupplyForm() || isEmpty(taxes)) {
     return totalTax;
   }
 
@@ -83,7 +90,7 @@ function itemTotalTaxes() {
   let selectedItems = calculationRefs?.props?.selectedItems;
   let taxes = [];
 
-  if (isEmpty(selectedItems)) {
+  if (isBillOfSupplyForm() || isEmpty(selectedItems)) {
     return [];
   }
 
@@ -162,6 +169,7 @@ const totalAmount = () => subTotal() + tax();
 const finalAmount = () => totalAmount() + CompoundTax();
 
 export {
+  isBillOfSupplyCustomer,
   total,
   tax,
   CompoundTax,

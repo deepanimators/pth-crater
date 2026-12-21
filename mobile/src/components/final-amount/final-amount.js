@@ -28,7 +28,8 @@ import {
   itemTotalTaxes,
   getTaxValue,
   getTaxName,
-  finalAmount
+  finalAmount,
+  isBillOfSupplyCustomer
 } from '@/components/final-amount/final-amount-calculation';
 
 export const FinalAmount: FC<IProps> = props => {
@@ -45,7 +46,8 @@ export const FinalAmount: FC<IProps> = props => {
     form
   } = props;
   const disabled = !isAllowToEdit;
-  let taxes = formValues?.taxes;
+  const billOfSupply = isBillOfSupplyCustomer(formValues?.customer);
+  let taxes = billOfSupply ? [] : formValues?.taxes;
 
   let taxPerItem = isBooleanTrue(tax_per_item);
   let discountPerItem = isBooleanTrue(discount_per_item);
@@ -178,7 +180,13 @@ export const FinalAmount: FC<IProps> = props => {
         })
       )}
 
-      {!taxPerItem && !disabled && (
+      {billOfSupply && (
+        <Text darkGray h5 style={{marginTop: 8}}>
+          {t('tucbook.bill_of_supply_no_tax')}
+        </Text>
+      )}
+
+      {!taxPerItem && !disabled && !billOfSupply && (
         <Field
           name="taxes"
           taxTypes={taxTypes}

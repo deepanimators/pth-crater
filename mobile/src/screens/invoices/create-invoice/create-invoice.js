@@ -30,7 +30,8 @@ import {
   totalDiscount,
   getTaxValue,
   getItemList,
-  finalAmount
+  finalAmount,
+  isBillOfSupplyCustomer
 } from '@/components/final-amount/final-amount-calculation';
 import {getApiFormattedCustomFields, showNotification} from '@/utils';
 import {CustomerSelectModal} from '@/select-modal';
@@ -348,6 +349,17 @@ export default class CreateInvoice extends React.Component<IProps, IStates> {
     data && this.state.hasProvider && this.setState({hasProvider: false});
     this.setFormField('exchange_rate', null);
     this.setFormField('customer_id', id);
+    // keep the selected customer (document type) and drop taxes for Bill of Supply
+    this.setFormField('customer', data);
+    if (isBillOfSupplyCustomer(data)) {
+      this.setFormField('taxes', []);
+      const currentItems = this.props.formValues?.items;
+      currentItems &&
+        this.setFormField(
+          'items',
+          currentItems.map(item => ({...item, taxes: [], tax: 0}))
+        );
+    }
     // keep the selected customer (addresses / document type / contacts)
     this.setFormField('customer', data);
     this.setExchangeRate(currency);
@@ -568,6 +580,11 @@ export default class CreateInvoice extends React.Component<IProps, IStates> {
 
         <ItemField
           {...this.props}
+          tax_per_item={
+            isBillOfSupplyCustomer(this.props.formValues?.customer)
+              ? false
+              : this.props.tax_per_item
+          }
           currency={this.state.currency}
           selectedItems={selectedItems}
           items={getItemList(items)}

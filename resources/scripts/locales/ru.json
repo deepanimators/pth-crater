@@ -63,6 +63,7 @@
     "tax": "НАЛОГ",
     "total_amount": "ИТОГО",
     "bill_to": "Выставить счёт",
+    "bill_of_supply_no_tax": "Bill of Supply — налог не применяется",
     "ship_to": "Доставить",
     "due": "К оплате",
     "draft": "Черновик",

@@ -63,6 +63,7 @@
     "tax": "Davek",
     "total_amount": "SKUPNI ZNESEK",
     "bill_to": "Račun na",
+    "bill_of_supply_no_tax": "Bill of Supply — davek se ne uporablja",
     "ship_to": "Poslano na",
     "due": "Zapadlost",
     "draft": "Osnutek",

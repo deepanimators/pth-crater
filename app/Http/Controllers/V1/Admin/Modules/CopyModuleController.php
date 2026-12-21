@@ -18,6 +18,8 @@ class CopyModuleController extends Controller
     {
         $this->authorize('manage modules');
 
+        \Crater\Support\Modules\RemoteInstallGuard::check();
+
         $response = ModuleInstaller::copyFiles($request->module, $request->path);
 
         return response()->json([

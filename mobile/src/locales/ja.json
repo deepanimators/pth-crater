@@ -888,6 +888,7 @@
     "sales_tax_heading": "売上税を取得するには、以下の情報が必要です。"
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — 税は適用されません",
     "contacts": "連絡先",
     "contacts_help": "この顧客に関するメール（請求書、見積書、支払い）を受け取る担当者を追加してください。上記のメールアドレスが引き続きメインのアドレスになります。",
     "contact_person_name": "名前",

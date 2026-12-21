@@ -63,6 +63,7 @@
     "tax": "POREZ",
     "total_amount": "UKUPAN IZNOS",
     "bill_to": "Dokument za",
+    "bill_of_supply_no_tax": "Bill of Supply — porez se ne primjenjuje",
     "ship_to": "Isporučiti za",
     "due": "Dužan",
     "draft": "U izradi",

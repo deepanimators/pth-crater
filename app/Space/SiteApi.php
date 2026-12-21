@@ -11,13 +11,13 @@ trait SiteApi
 {
     protected static function getRemote($url, $data = [], $token = null)
     {
-        $client = new Client(['verify' => false, 'base_uri' => config('crater.base_url').'/']);
+        $client = new Client(['verify' => true, 'allow_redirects' => false, 'base_uri' => config('marketplace.url').'/']);
 
         $headers['headers'] = [
             'Accept' => 'application/json',
             'Referer' => url('/'),
             'crater' => Setting::getSetting('version'),
-            'Authorization' => "Bearer {$token}",
+            'Authorization' => 'Bearer '.($token ?: app(\Crater\Support\Modules\MarketplaceSettings::class)->installToken()),
         ];
 
         $data['http_errors'] = false;

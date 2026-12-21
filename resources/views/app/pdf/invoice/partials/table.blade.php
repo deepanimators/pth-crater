@@ -1,3 +1,6 @@
+@php
+    $showItemTax = $invoice->tax_per_item === 'YES' && empty($isBillOfSupply);
+@endphp
 <table width="100%" class="items-table" cellspacing="0" border="0">
     <tr class="item-table-heading-row">
         <th width="2%" class="pr-20 text-right item-table-heading">#</th>
@@ -10,7 +13,7 @@
         @if($invoice->discount_per_item === 'YES')
         <th class="pl-10 text-right item-table-heading">@lang('pdf_discount_label')</th>
         @endif
-        @if($invoice->tax_per_item === 'YES')
+        @if($showItemTax)
         <th class="pl-10 text-right item-table-heading">@lang('pdf_tax_label')</th>
         @endif
         <th class="text-right item-table-heading">@lang('pdf_amount_label')</th>
@@ -65,7 +68,7 @@
                 </td>
             @endif
 
-            @if($invoice->tax_per_item === 'YES')
+            @if($showItemTax)
                 <td
                     class="pl-10 text-right item-cell"
                     style="vertical-align: top;"
@@ -121,7 +124,7 @@
             @endif
         @endif
 
-        @if ($invoice->tax_per_item === 'YES')
+        @if ($showItemTax)
             @foreach ($taxes as $tax)
                 <tr>
                     <td class="border-0 total-table-attribute-label">

@@ -1,0 +1,88 @@
+{
+  "name": "Banking",
+  "alias": "banking",
+  "slug": "banking",
+  "version": "1.0.0",
+  "description": "Bank accounts, statement import, categorisation, matching and reconciliation.",
+  "keywords": [
+    "banking",
+    "reconciliation"
+  ],
+  "priority": 20,
+  "providers": [],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": [
+      "accounting"
+    ],
+    "optional": [],
+    "category": "finance",
+    "scope": "company",
+    "abilities": [
+      {
+        "name": "manage accounting",
+        "title": "Manage banking",
+        "owner_only": true
+      }
+    ],
+    "menu": [
+      {
+        "group": "Banking & Transactions",
+        "order": 10,
+        "title": "banking.bank_accounts",
+        "route": "/admin/banking/accounts",
+        "icon": "LibraryIcon",
+        "ability": "manage accounting",
+        "name": "banking.accounts"
+      },
+      {
+        "group": "Banking & Transactions",
+        "order": 20,
+        "title": "banking.transactions",
+        "route": "/admin/banking/transactions",
+        "icon": "SwitchHorizontalIcon",
+        "ability": "manage accounting",
+        "name": "banking.transactions"
+      },
+      {
+        "group": "Banking & Transactions",
+        "order": 30,
+        "title": "banking.transaction_categories",
+        "route": "/admin/banking/categories",
+        "icon": "ViewGridIcon",
+        "ability": "manage accounting",
+        "name": "banking.categories"
+      }
+    ],
+    "settings_tabs": [],
+    "frontend": {
+      "entry": "Resources/scripts/index.js",
+      "chunk": "banking",
+      "i18n": "Resources/lang"
+    },
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": [
+        "bank_accounts",
+        "bank_transactions",
+        "categorization_rules"
+      ]
+    },
+    "feature_flags": [],
+    "commerce": {
+      "sku": "tb-banking",
+      "plans": [
+        "starter",
+        "pro"
+      ],
+      "trial_days": 14,
+      "meter": null
+    },
+    "on_disable": "readonly",
+    "export_always": true,
+    "status": "declared"
+  }
+}

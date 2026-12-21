@@ -138,7 +138,7 @@
               </div>
             </td>
           </tr>
-          <tr v-if="store[storeProp].tax_per_item === 'YES'">
+          <tr v-if="store[storeProp].tax_per_item === 'YES' && !store.isBillOfSupply">
             <td class="px-5 py-4 text-left align-top" />
             <td colspan="4" class="px-5 py-4 text-left align-top">
               <BaseContentPlaceholders v-if="loading">
@@ -431,7 +431,11 @@ function onSelectItem(itm) {
       state[props.storeProp].items[props.index].unit_name = itm.unit.name
     }
 
-    if (props.store[props.storeProp].tax_per_item === 'YES' && itm.taxes) {
+    if (
+      props.store[props.storeProp].tax_per_item === 'YES' &&
+      itm.taxes &&
+      !props.store.isBillOfSupply
+    ) {
       let index = 0
 
       // The amount saved with the item is for the item's own price; recompute it

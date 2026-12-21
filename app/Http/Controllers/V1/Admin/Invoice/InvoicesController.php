@@ -60,7 +60,7 @@ class InvoicesController extends Controller
 
         GenerateInvoicePdfJob::dispatch($invoice);
 
-        return new InvoiceResource($invoice);
+        return (new InvoiceResource($invoice))->additional(['warnings' => \Crater\Support\BillOfSupply::warnings($request)]);
     }
 
     /**
@@ -95,7 +95,7 @@ class InvoicesController extends Controller
 
         GenerateInvoicePdfJob::dispatch($invoice, true);
 
-        return new InvoiceResource($invoice);
+        return (new InvoiceResource($invoice))->additional(['warnings' => \Crater\Support\BillOfSupply::warnings($request)]);
     }
 
     /**

@@ -888,6 +888,7 @@
     "sales_tax_heading": "Sledeće informacije su potrebne za preuzimanje poreza na promet."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — porez se ne primenjuje",
     "contacts": "Kontakti",
     "contacts_help": "Dodajte osobe koje treba da primaju e-poštu (fakture, ponude, uplate) za ovog klijenta. E-pošta iznad ostaje glavna adresa.",
     "contact_person_name": "Ime",

@@ -63,6 +63,7 @@
     "tax": "مالیات",
     "total_amount": "مبلغ کل",
     "bill_to": "پرداخت کننده",
+    "bill_of_supply_no_tax": "Bill of Supply — مالیات اعمال نمی‌شود",
     "ship_to": "ارسال به",
     "due": "سر رسید",
     "draft": "پیش‌نویس",

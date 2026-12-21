@@ -888,6 +888,7 @@
     "sales_tax_heading": "De onderstaande informatie is vereist om de verkoopbelasting op te halen."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — er wordt geen belasting toegepast",
     "contacts": "Contactpersonen",
     "contacts_help": "Voeg personen toe die e-mails (facturen, offertes, betalingen) voor deze klant moeten ontvangen. Het e-mailadres hierboven blijft het hoofdadres.",
     "contact_person_name": "Naam",

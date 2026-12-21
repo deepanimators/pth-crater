@@ -11,6 +11,8 @@ use Crater\Models\CompanySetting;
 use Crater\Models\Currency;
 use Crater\Models\Module;
 use Crater\Models\Setting;
+use Crater\Support\Modules\EntitlementService;
+use Crater\Support\Modules\MarketplaceSettings;
 use Crater\Traits\GeneratesMenuTrait;
 use Illuminate\Http\Request;
 use Silber\Bouncer\BouncerFacade;
@@ -61,6 +63,12 @@ class BootstrapController extends Controller
             'copyright_text'
         ]);
 
+        // The marketplace token never leaves the server: the legacy UI only checks that api_token is set.
+        if (isset($global_settings['api_token'])) {
+            $global_settings['api_token'] = null;
+        }
+        $module_states = $this->moduleStates($current_company->id, $global_settings);
+
         return response()->json([
             'current_user' => new UserResource($current_user),
             'current_user_settings' => $current_user_settings,
@@ -74,6 +82,32 @@ class BootstrapController extends Controller
             'main_menu' => $main_menu,
             'setting_menu' => $setting_menu,
             'modules' => Module::where('enabled', true)->pluck('name'),
+            'module_states' => $module_states,
         ]);
+    }
+
+    /** Licence/enablement status of every bundled module for the current company (never throws). */
+    protected function moduleStates(int $companyId, &$global_settings): array
+    {
+        try {
+            $service = app(EntitlementService::class);
+
+            if (app(MarketplaceSettings::class)->connected()) {
+                $global_settings['api_token'] = 'connected';
+            }
+
+            app()->terminating(function () use ($service) {
+                $service->refreshIfStale();
+            });
+
+            return array_values(array_map(function ($s) {
+                return array_intersect_key($s, array_flip([
+                    'slug', 'name', 'version', 'installed', 'entitled', 'enabled', 'status', 'reason', 'allowed',
+                    'writable', 'read_only', 'source', 'plan', 'limits', 'expires_at', 'grace_until', 'depends_on', 'buy_url',
+                ]));
+            }, $service->states($companyId)));
+        } catch (\Throwable $e) {
+            return [];
+        }
     }
 }

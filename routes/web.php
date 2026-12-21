@@ -11,6 +11,7 @@ use Crater\Http\Controllers\V1\Customer\Auth\LoginController as CustomerLoginCon
 use Crater\Http\Controllers\V1\Customer\EstimatePdfController as CustomerEstimatePdfController;
 use Crater\Http\Controllers\V1\Customer\InvoicePdfController as CustomerInvoicePdfController;
 use Crater\Http\Controllers\V1\Customer\PaymentPdfController as CustomerPaymentPdfController;
+use Crater\Http\Controllers\V1\Admin\Modules\InternalRefreshController;
 use Crater\Http\Controllers\V1\Modules\ScriptController;
 use Crater\Http\Controllers\V1\Modules\StyleController;
 use Crater\Http\Controllers\V1\PDF\DownloadReceiptController;
@@ -32,6 +33,9 @@ Route::get('/storage/{path}', function (string $path) {
 
     return $disk->response($path, null, ['Cache-Control' => 'public, max-age=86400']);
 })->where('path', '.*');
+
+// Licence refresh trigger for Vercel Cron (guarded by CRON_SECRET; 404 when unset)
+Route::get('/internal/modules/refresh', InternalRefreshController::class);
 
 Route::get('/modules/styles/{style}', StyleController::class);
 

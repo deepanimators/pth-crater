@@ -888,6 +888,7 @@
     "sales_tax_heading": "Le informazioni seguenti sono necessarie per recuperare l'imposta sulle vendite."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — non si applica alcuna imposta",
     "contacts": "Contatti",
     "contacts_help": "Aggiungi le persone che devono ricevere le e-mail (fatture, preventivi, pagamenti) per questo cliente. L'e-mail sopra resta l'indirizzo principale.",
     "contact_person_name": "Nome",

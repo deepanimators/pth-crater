@@ -39,6 +39,13 @@
     </div>
 
     <div
+      v-if="store.isBillOfSupply"
+      class="w-full px-3 py-2 mt-2 text-xs font-medium text-primary-600 border border-primary-200 rounded-md bg-primary-50"
+    >
+      {{ $t('general.bill_of_supply_no_tax') }}
+    </div>
+
+    <div
       v-for="tax in itemWiseTaxes"
       :key="tax.tax_type_id"
       class="flex items-center justify-between w-full"
@@ -132,8 +139,9 @@
 
     <div
       v-if="
-        store[storeProp].tax_per_item === 'NO' ||
-        store[storeProp].tax_per_item === null
+        !store.isBillOfSupply &&
+        (store[storeProp].tax_per_item === 'NO' ||
+          store[storeProp].tax_per_item === null)
       "
     >
       <Tax
@@ -151,8 +159,9 @@
 
     <div
       v-if="
-        store[storeProp].tax_per_item === 'NO' ||
-        store[storeProp].tax_per_item === null
+        !store.isBillOfSupply &&
+        (store[storeProp].tax_per_item === 'NO' ||
+          store[storeProp].tax_per_item === null)
       "
       ref="taxModal"
       class="float-right pt-2 pb-4"
@@ -254,6 +263,9 @@ const taxes = computed({
 
 const itemWiseTaxes = computed(() => {
   let taxes = []
+  if (props.store.isBillOfSupply) {
+    return taxes
+  }
   props.store[props.storeProp].items.forEach((item) => {
     if (item.taxes) {
       item.taxes.forEach((tax) => {

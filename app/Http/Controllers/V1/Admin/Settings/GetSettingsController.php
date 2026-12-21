@@ -5,6 +5,7 @@ namespace Crater\Http\Controllers\V1\Admin\Settings;
 use Crater\Http\Controllers\Controller;
 use Crater\Http\Requests\GetSettingRequest;
 use Crater\Models\Setting;
+use Crater\Support\Modules\MarketplaceSettings;
 use Illuminate\Http\Request;
 
 class GetSettingsController extends Controller
@@ -19,7 +20,7 @@ class GetSettingsController extends Controller
     {
         $this->authorize('manage settings');
 
-        $setting = Setting::getSetting($request->key);
+        $setting = MarketplaceSettings::isReserved((string) $request->key) ? null : Setting::getSetting($request->key);
 
         return response()->json([
             $request->key => $setting

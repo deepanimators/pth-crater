@@ -63,6 +63,7 @@
     "tax": "Pajak",
     "total_amount": "Jumlah Total",
     "bill_to": "Ditagih kepada",
+    "bill_of_supply_no_tax": "Bill of Supply — tidak ada pajak yang berlaku",
     "ship_to": "Dikirim ke",
     "due": "Batas Waktu",
     "draft": "Draf",

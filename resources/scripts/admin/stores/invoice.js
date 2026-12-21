@@ -68,7 +68,19 @@ export const useInvoiceStore = (useWindow = false) => {
         })
       },
 
+      isBillOfSupply() {
+        return (
+          !!this.newInvoice.customer &&
+          this.newInvoice.customer.document_type === 'BILL_OF_SUPPLY'
+        )
+      },
+
       getTotalTax() {
+        // Bill of Supply never carries tax
+        if (this.isBillOfSupply) {
+          return 0
+        }
+
         if (
           this.newInvoice.tax_per_item === 'NO' ||
           this.newInvoice.tax_per_item === null
@@ -373,6 +385,14 @@ export const useInvoiceStore = (useWindow = false) => {
             .then((response) => {
               this.newInvoice.customer = response.data.data
               this.newInvoice.customer_id = response.data.data.id
+              // Bill of Supply: drop any taxes already on the document
+              if (response.data.data.document_type === 'BILL_OF_SUPPLY') {
+                this.newInvoice.taxes = []
+                this.newInvoice.items.forEach((item) => {
+                  item.taxes = []
+                  item.tax = 0
+                })
+              }
               if (!this.newInvoice.id) {
                 this.getNextNumber(
                   { customer_id: this.newInvoice.customer_id },

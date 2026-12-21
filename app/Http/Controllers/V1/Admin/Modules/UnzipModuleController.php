@@ -18,6 +18,8 @@ class UnzipModuleController extends Controller
     {
         $this->authorize('manage modules');
 
+        \Crater\Support\Modules\RemoteInstallGuard::check();
+
         $path = ModuleInstaller::unzip($request->module, $request->path);
 
         return response()->json([

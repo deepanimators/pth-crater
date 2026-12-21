@@ -54,6 +54,18 @@ class ConvertEstimateController extends Controller
 
         $exchange_rate = $estimate->exchange_rate;
 
+        // Bill of Supply customers never carry tax, even if the estimate did
+        $noTax = \Crater\Support\BillOfSupply::isBillOfSupplyCustomer($estimate->customer_id);
+        $bos = $noTax ? \Crater\Support\BillOfSupply::strip([
+            'sub_total' => $estimate->sub_total,
+            'discount_val' => $estimate->discount_val,
+            'exchange_rate' => $exchange_rate,
+            'total' => $noTax ? $bos['total'] : $estimate->total,
+            'due_amount' => $noTax ? $bos['total'] : $estimate->total,
+            'tax' => $estimate->tax,
+            'taxes' => [],
+        ]) : null;
+
         $invoice = Invoice::create([
             'creator_id' => Auth::id(),
             'invoice_date' => $invoice_date->format('Y-m-d'),
@@ -75,13 +87,13 @@ class ConvertEstimateController extends Controller
             'due_amount' => $estimate->total,
             'tax_per_item' => $estimate->tax_per_item,
             'discount_per_item' => $estimate->discount_per_item,
-            'tax' => $estimate->tax,
+            'tax' => $noTax ? 0 : $estimate->tax,
             'notes' => $estimate->notes,
             'exchange_rate' => $exchange_rate,
             'base_discount_val' => $estimate->discount_val * $exchange_rate,
             'base_sub_total' => $estimate->sub_total * $exchange_rate,
-            'base_total' => $estimate->total * $exchange_rate,
-            'base_tax' => $estimate->tax * $exchange_rate,
+            'base_total' => ($noTax ? $bos['total'] : $estimate->total) * $exchange_rate,
+            'base_tax' => $noTax ? 0 : $estimate->tax * $exchange_rate,
             'currency_id' => $estimate->currency_id,
             'sales_tax_type' => $estimate->sales_tax_type,
             'sales_tax_address_type' => $estimate->sales_tax_address_type,
@@ -90,6 +102,9 @@ class ConvertEstimateController extends Controller
         $invoice->unique_hash = Hashids::connection(Invoice::class)->encode($invoice->id);
         $invoice->save();
         $invoiceItems = $estimate->items->toArray();
+        if ($noTax) {
+            $invoiceItems = \Crater\Support\BillOfSupply::stripItems($invoiceItems);
+        }
 
         foreach ($invoiceItems as $invoiceItem) {
             $invoiceItem['company_id'] = $request->header('company');
@@ -113,7 +128,7 @@ class ConvertEstimateController extends Controller
             }
         }
 
-        if ($estimate->taxes) {
+        if ($estimate->taxes && ! $noTax) {
             foreach ($estimate->taxes->toArray() as $tax) {
                 $tax['company_id'] = $request->header('company');
                 $tax['exchange_rate'] = $exchange_rate;

@@ -1,7 +1,10 @@
-# Crater Modules
+# Bundled modules
 
-Powered by https://github.com/nWidart/laravel-modules
+Each folder is a module that ships **inside** the platform build and is licensed through the TUC Now
+marketplace (https://tucnow.in). `module.json` declares it; `ModuleRegistry` discovers it.
 
-## License
+The five manifests here are currently *declared only* ("status": "declared"): their PHP code still lives in
+`app/` (accounting, banking, purchases, audit log) and moves into `Modules/<Name>/` in MOD-4.
+Licence gating already applies through the `module:<slug>` route middleware.
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+See docs/modules/05-kernel-implementation.md.

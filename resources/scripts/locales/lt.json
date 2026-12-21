@@ -63,6 +63,7 @@
     "tax": "MOKESTIS",
     "total_amount": "VISO",
     "bill_to": "Sąskaitos gavėjas",
+    "bill_of_supply_no_tax": "Bill of Supply — mokestis netaikomas",
     "ship_to": "Siųsti į",
     "due": "Iki",
     "draft": "Juodraštis",

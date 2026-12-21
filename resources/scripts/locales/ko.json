@@ -63,6 +63,7 @@
     "tax": "세",
     "total_amount": "총액",
     "bill_to": "청구 대상",
+    "bill_of_supply_no_tax": "Bill of Supply — 세금이 적용되지 않습니다",
     "ship_to": "배송지",
     "due": "정당한",
     "draft": "초안",

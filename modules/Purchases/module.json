@@ -1,0 +1,80 @@
+{
+  "name": "Purchases",
+  "alias": "purchases",
+  "slug": "purchases",
+  "version": "1.0.0",
+  "description": "Vendors, bills, bill payments, vendor estimates and payables aging.",
+  "keywords": [
+    "purchases",
+    "payables"
+  ],
+  "priority": 30,
+  "providers": [],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": [
+      "accounting"
+    ],
+    "optional": [],
+    "category": "finance",
+    "scope": "company",
+    "abilities": [
+      {
+        "name": "manage accounting",
+        "title": "Manage purchases",
+        "owner_only": true
+      }
+    ],
+    "menu": [
+      {
+        "group": "Purchases & Payables",
+        "order": 10,
+        "title": "purchases.vendors",
+        "route": "/admin/purchases/vendors",
+        "icon": "UsersIcon",
+        "ability": "manage accounting",
+        "name": "purchases.vendors"
+      },
+      {
+        "group": "Purchases & Payables",
+        "order": 20,
+        "title": "purchases.bills",
+        "route": "/admin/purchases/bills",
+        "icon": "DocumentTextIcon",
+        "ability": "manage accounting",
+        "name": "purchases.bills"
+      }
+    ],
+    "settings_tabs": [],
+    "frontend": {
+      "entry": "Resources/scripts/index.js",
+      "chunk": "purchases",
+      "i18n": "Resources/lang"
+    },
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": [
+        "vendors",
+        "bills",
+        "bill_items",
+        "bill_payments"
+      ]
+    },
+    "feature_flags": [],
+    "commerce": {
+      "sku": "tb-purchases",
+      "plans": [
+        "starter",
+        "pro"
+      ],
+      "trial_days": 14,
+      "meter": null
+    },
+    "on_disable": "readonly",
+    "export_always": true,
+    "status": "declared"
+  }
+}

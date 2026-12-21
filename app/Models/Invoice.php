@@ -316,6 +316,12 @@ class Invoice extends Model implements HasMedia
         return $query->paginate($limit);
     }
 
+    /** Bill of Supply documents never carry tax (pure function over a payload array). */
+    public static function stripTaxesForBillOfSupply(array $payload): array
+    {
+        return \Crater\Support\BillOfSupply::strip($payload);
+    }
+
     public static function createInvoice($request)
     {
         $data = $request->getInvoicePayload();

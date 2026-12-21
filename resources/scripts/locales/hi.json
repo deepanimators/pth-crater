@@ -63,6 +63,7 @@
     "tax": "कर",
     "total_amount": "कुल राशि",
     "bill_to": "के नाम बिल करें:",
+    "bill_of_supply_no_tax": "Bill of Supply — कोई कर लागू नहीं",
     "ship_to": "यहां भेजें",
     "due": "बाकी",
     "draft": "प्रारूप",

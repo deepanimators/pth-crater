@@ -63,6 +63,7 @@
     "tax": "BELASTING",
     "total_amount": "TOTAALBEDRAG",
     "bill_to": "Factuur aan",
+    "bill_of_supply_no_tax": "Bill of Supply — er wordt geen belasting toegepast",
     "ship_to": "Verzend naar",
     "due": "Openstaand",
     "draft": "Concept",

@@ -1,0 +1,66 @@
+{
+  "name": "AuditLog",
+  "alias": "audit-log",
+  "slug": "audit-log",
+  "version": "1.0.0",
+  "description": "Viewer, hash-chain verification, export and per-record history of the audit trail.",
+  "keywords": [
+    "audit",
+    "compliance"
+  ],
+  "priority": 40,
+  "providers": [],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": [],
+    "optional": [],
+    "category": "compliance",
+    "scope": "company",
+    "abilities": [
+      {
+        "name": "view audit log",
+        "title": "View audit log",
+        "owner_only": true
+      }
+    ],
+    "menu": [
+      {
+        "group": "Administration",
+        "order": 50,
+        "title": "audit.audit_log",
+        "route": "/admin/audit-log",
+        "icon": "ClockIcon",
+        "ability": "view audit log",
+        "name": "audit.log"
+      }
+    ],
+    "settings_tabs": [],
+    "frontend": {
+      "entry": "Resources/scripts/index.js",
+      "chunk": "audit-log",
+      "i18n": "Resources/lang"
+    },
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": [
+        "audit_logs"
+      ]
+    },
+    "feature_flags": [],
+    "commerce": {
+      "sku": "tb-audit-log",
+      "plans": [
+        "starter",
+        "pro"
+      ],
+      "trial_days": 14,
+      "meter": null
+    },
+    "on_disable": "readonly",
+    "export_always": true,
+    "status": "declared"
+  }
+}

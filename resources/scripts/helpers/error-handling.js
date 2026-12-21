@@ -13,6 +13,17 @@ export const handleError = (err) => {
     })
   } else {
     if (
+      err.response.status === 402 &&
+      err.response.data &&
+      /^module_/.test(err.response.data.error || '')
+    ) {
+      // Module not licensed / read-only: pages show a locked state with a Buy button;
+      // the toast just explains why the action did not happen.
+      showToaster(err.response.data.message || 'Module not available', false)
+      return
+    }
+
+    if (
       err.response.data &&
       (err.response.statusText === 'Unauthorized' ||
         err.response.data === ' Unauthorized.')

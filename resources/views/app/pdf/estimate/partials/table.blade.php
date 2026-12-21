@@ -1,3 +1,6 @@
+@php
+    $showItemTax = $estimate->tax_per_item === 'YES' && (($estimate->customer->document_type ?? '') !== 'BILL_OF_SUPPLY');
+@endphp
 <table width="100%" class="items-table" cellspacing="0" border="0">
     <tr class="item-table-heading-row">
         <th width="2%" class="pr-20 text-right item-table-heading">#</th>
@@ -102,7 +105,7 @@
             @endif
         @endif
         
-        @if ($estimate->tax_per_item === 'YES')
+        @if ($showItemTax)
             @foreach ($taxes as $tax)
                 <tr>
                     <td class="border-0 total-table-attribute-label">

@@ -47,6 +47,18 @@ class CloneInvoiceController extends Controller
 
         $exchange_rate = $invoice->exchange_rate;
 
+        // Bill of Supply customers never carry tax, even if the source invoice did (customer type changed later)
+        $noTax = \Crater\Support\BillOfSupply::isBillOfSupplyCustomer($invoice->customer_id);
+        $bos = $noTax ? \Crater\Support\BillOfSupply::strip([
+            'sub_total' => $invoice->sub_total,
+            'discount_val' => $invoice->discount_val,
+            'exchange_rate' => $exchange_rate,
+            'total' => $noTax ? $bos['total'] : $invoice->total,
+            'due_amount' => $noTax ? $bos['total'] : $invoice->total,
+            'tax' => $invoice->tax,
+            'taxes' => [],
+        ]) : null;
+
         $newInvoice = Invoice::create([
             'invoice_date' => $date->format('Y-m-d'),
             'due_date' => $due_date,
@@ -67,14 +79,14 @@ class CloneInvoiceController extends Controller
             'due_amount' => $invoice->total,
             'tax_per_item' => $invoice->tax_per_item,
             'discount_per_item' => $invoice->discount_per_item,
-            'tax' => $invoice->tax,
+            'tax' => $noTax ? 0 : $invoice->tax,
             'notes' => $invoice->notes,
             'exchange_rate' => $exchange_rate,
-            'base_total' => $invoice->total * $exchange_rate,
+            'base_total' => ($noTax ? $bos['total'] : $invoice->total) * $exchange_rate,
             'base_discount_val' => $invoice->discount_val * $exchange_rate,
             'base_sub_total' => $invoice->sub_total * $exchange_rate,
-            'base_tax' => $invoice->tax * $exchange_rate,
-            'base_due_amount' => $invoice->total * $exchange_rate,
+            'base_tax' => $noTax ? 0 : $invoice->tax * $exchange_rate,
+            'base_due_amount' => ($noTax ? $bos['total'] : $invoice->total) * $exchange_rate,
             'currency_id' => $invoice->currency_id,
             'sales_tax_type' => $invoice->sales_tax_type,
             'sales_tax_address_type' => $invoice->sales_tax_address_type,
@@ -85,6 +97,9 @@ class CloneInvoiceController extends Controller
         $invoice->load('items.taxes');
 
         $invoiceItems = $invoice->items->toArray();
+        if ($noTax) {
+            $invoiceItems = \Crater\Support\BillOfSupply::stripItems($invoiceItems);
+        }
 
         foreach ($invoiceItems as $invoiceItem) {
             $invoiceItem['company_id'] = $request->header('company');
@@ -108,7 +123,7 @@ class CloneInvoiceController extends Controller
             }
         }
 
-        if ($invoice->taxes) {
+        if ($invoice->taxes && ! $noTax) {
             foreach ($invoice->taxes->toArray() as $tax) {
                 $tax['company_id'] = $request->header('company');
                 $newInvoice->taxes()->create($tax);

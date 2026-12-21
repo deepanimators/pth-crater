@@ -77,7 +77,19 @@ export const useRecurringInvoiceStore = (useWindow = false) => {
         })
       },
 
+      isBillOfSupply() {
+        return (
+          !!this.newRecurringInvoice.customer &&
+          this.newRecurringInvoice.customer.document_type === 'BILL_OF_SUPPLY'
+        )
+      },
+
       getTotalTax() {
+        // Bill of Supply never carries tax
+        if (this.isBillOfSupply) {
+          return 0
+        }
+
         if (
           this.newRecurringInvoice.tax_per_item === 'NO' ||
           this.newRecurringInvoice.tax_per_item === null
@@ -192,6 +204,14 @@ export const useRecurringInvoiceStore = (useWindow = false) => {
             .then((response) => {
               this.newRecurringInvoice.customer = response.data.data
               this.newRecurringInvoice.customer_id = response.data.data.id
+              // Bill of Supply: drop any taxes already on the document
+              if (response.data.data.document_type === 'BILL_OF_SUPPLY') {
+                this.newRecurringInvoice.taxes = []
+                this.newRecurringInvoice.items.forEach((item) => {
+                  item.taxes = []
+                  item.tax = 0
+                })
+              }
               resolve(response)
             })
             .catch((err) => {

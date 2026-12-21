@@ -1,0 +1,56 @@
+{
+  "name": "AiAssistant",
+  "alias": "ai-assistant",
+  "slug": "ai-assistant",
+  "version": "1.0.0",
+  "description": "Copilot, document extraction and categorisation suggestions (service-backed, metered).",
+  "keywords": [
+    "ai",
+    "assistant"
+  ],
+  "priority": 50,
+  "providers": [],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": [],
+    "optional": [
+      "accounting",
+      "banking"
+    ],
+    "category": "ai",
+    "scope": "company",
+    "abilities": [
+      {
+        "name": "use ai assistant",
+        "title": "Use the AI assistant"
+      }
+    ],
+    "menu": [],
+    "settings_tabs": [],
+    "frontend": {
+      "entry": "Resources/scripts/index.js",
+      "chunk": "ai-assistant",
+      "i18n": "Resources/lang"
+    },
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": []
+    },
+    "feature_flags": [],
+    "commerce": {
+      "sku": "tb-ai-assistant",
+      "plans": [
+        "starter",
+        "pro"
+      ],
+      "trial_days": 14,
+      "meter": "ai_tokens"
+    },
+    "on_disable": "readonly",
+    "export_always": false,
+    "status": "declared"
+  }
+}

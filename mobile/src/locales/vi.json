@@ -888,6 +888,7 @@
     "sales_tax_heading": "Cần có thông tin dưới đây để lấy thuế bán hàng."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — không áp dụng thuế",
     "contacts": "Liên hệ",
     "contacts_help": "Thêm những người cần nhận email (hóa đơn, báo giá, thanh toán) của khách hàng này. Email ở trên vẫn là địa chỉ chính.",
     "contact_person_name": "Tên",

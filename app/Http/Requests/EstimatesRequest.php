@@ -108,6 +108,14 @@ class EstimatesRequest extends FormRequest
         return $rules;
     }
 
+    /**
+     * Bill of Supply customers never carry tax: normalise before validation and saving.
+     */
+    protected function prepareForValidation()
+    {
+        \Crater\Support\BillOfSupply::applyToRequest($this);
+    }
+
     public function getEstimatePayload()
     {
         $company_currency = CompanySetting::getSetting('currency', $this->header('company'));

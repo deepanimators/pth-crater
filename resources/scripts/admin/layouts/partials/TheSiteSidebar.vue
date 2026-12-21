@@ -83,6 +83,12 @@
               :key="menu"
               class="mt-5 space-y-1"
             >
+              <p
+                v-if="menu[0] && menu[0].group_title"
+                class="px-4 pt-1 pb-1 text-xs font-semibold tracking-wide text-gray-400"
+              >
+                {{ $t(menu[0].group_title) }}
+              </p>
               <router-link
                 v-for="item in menu"
                 :key="item.name"
@@ -135,8 +141,14 @@
     <div
       v-for="menu in globalStore.menuGroups"
       :key="menu"
-      class="p-0 m-0 mt-6 list-none"
+      class="p-0 m-0 mt-5 list-none"
     >
+      <p
+        v-if="menu[0] && menu[0].group_title"
+        class="px-6 pb-1 text-xs font-semibold tracking-wide text-gray-400"
+      >
+        {{ $t(menu[0].group_title) }}
+      </p>
       <router-link
         v-for="item in menu"
         :key="item"
@@ -145,7 +157,7 @@
           hasActiveUrl(item.link)
             ? 'text-primary-500 border-primary-500 bg-gray-100 '
             : 'text-black',
-          'cursor-pointer px-0 pl-6 hover:bg-gray-50 py-3 group flex items-center border-l-4 border-solid border-transparent text-sm not-italic font-medium',
+          'cursor-pointer px-0 pl-6 hover:bg-gray-50 py-2.5 group flex items-center border-l-4 border-solid border-transparent text-sm not-italic font-medium',
         ]"
       >
         <BaseIcon

@@ -888,6 +888,7 @@
     "sales_tax_heading": "Tālāk norādītā informācija ir nepieciešama, lai iegūtu pārdošanas nodokli."
   },
   "tucbook": {
+    "bill_of_supply_no_tax": "Bill of Supply — nodoklis netiek piemērots",
     "contacts": "Kontaktpersonas",
     "contacts_help": "Pievienojiet personas, kurām jāsaņem šī klienta e-pasta ziņojumi (rēķini, tāmes, maksājumi). Iepriekš norādītā e-pasta adrese joprojām ir galvenā.",
     "contact_person_name": "Vārds",

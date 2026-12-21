@@ -18,6 +18,8 @@ class CompleteModuleInstallationController extends Controller
     {
         $this->authorize('manage modules');
 
+        \Crater\Support\Modules\RemoteInstallGuard::check();
+
         $response = ModuleInstaller::complete($request->module, $request->version);
 
         return response()->json([
