@@ -561,7 +561,7 @@ class ModuleKernelTest extends TestCase
         $this->assertTrue($accounting['bundled']);
         $this->assertSame('Accounting', $accounting['module_name']);
         $this->assertFalse($accounting['purchased']);
-        $this->assertStringContainsString('tucnow.in/modules/accounting', $accounting['buy_url']);
+        $this->assertStringContainsString('tucnow.in/catalog/accounting', $accounting['buy_url']);
 
         // connected but the marketplace answers 500 → still the local list, with the error in meta
         $this->connectWith($this->token());

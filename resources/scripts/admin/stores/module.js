@@ -81,6 +81,9 @@ export const useModuleStore = (useWindow = false) => {
               if (response.data.meta && response.data.meta.modules) {
                 this.modules = response.data.meta.modules
               }
+              if (response.data.meta && 'connected' in response.data.meta) {
+                this.meta.connected = !!response.data.meta.connected
+              }
               resolve(response)
             })
             .catch((err) => {

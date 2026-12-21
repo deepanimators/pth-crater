@@ -18,7 +18,7 @@
       >
         <BaseButton variant="primary">{{ $t('modules.buy_module') }}</BaseButton>
       </a>
-      <router-link :to="(lock && lock.manage_url) || '/admin/modules'">
+      <router-link :to="manageTo">
         <BaseButton variant="primary-outline">
           {{ $t('modules.manage_modules') }}
         </BaseButton>
@@ -28,10 +28,22 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
   lock: {
     type: Object,
     default: null,
   },
+})
+
+// Deep link into Settings -> Modules, highlighting the module that is locked.
+const manageTo = computed(() => {
+  const base = (props.lock && props.lock.manage_url) || '/admin/modules'
+  const slug = props.lock && props.lock.module
+
+  if (!slug || base.includes('module=')) return base
+
+  return `${base}${base.includes('?') ? '&' : '?'}module=${encodeURIComponent(slug)}`
 })
 </script>

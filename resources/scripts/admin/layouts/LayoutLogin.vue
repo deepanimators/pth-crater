@@ -104,7 +104,7 @@
             not-italic
             font-normal
             leading-normal
-            text-left text-gray-100
+            text-left text-white text-opacity-90
             xl:text-base xl:leading-6
             md:none
             lg:block
