@@ -23,3 +23,6 @@
 /resources/scripts/shims-vue.d.ts
 /resources/scripts/stores
 /resources/static
+/.claude
+/.mcp.json
+/skills-lock.json
