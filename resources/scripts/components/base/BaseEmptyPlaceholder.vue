@@ -6,7 +6,7 @@
     <div class="mt-2">
       <label class="font-medium">{{ title }}</label>
     </div>
-    <div class="mt-2">
+    <div v-if="description" class="mt-2">
       <label class="text-gray-500">
         {{ description }}
       </label>
@@ -21,11 +21,11 @@
 const props = defineProps({
   title: {
     type: String,
-    default: String,
+    default: '',
   },
   description: {
     type: String,
-    default: String,
+    default: '',
   },
 })
 </script>
