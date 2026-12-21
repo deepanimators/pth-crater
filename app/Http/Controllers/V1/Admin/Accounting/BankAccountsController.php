@@ -183,6 +183,53 @@ class BankAccountsController extends AccountingController
                 });
             };
             $steps['w-two-selects-again'] = $two;
+            $steps['w-two-selects-writepdo'] = function () {
+                return DB::transaction(function () {
+                    DB::select('select 1 as a', [], false);
+
+                    return DB::selectOne('select 2 as b', [], false)->b;
+                });
+            };
+            $steps['w-two-statements'] = function () {
+                return DB::transaction(function () {
+                    DB::statement('select 1');
+
+                    return DB::statement('select 2') ? 'ok' : 'no';
+                });
+            };
+            $steps['w-two-raw-fetchobj'] = function () {
+                return DB::transaction(function () {
+                    $pdo = DB::getPdo();
+                    $a = $pdo->prepare('select 1 as a');
+                    $a->setFetchMode(\PDO::FETCH_OBJ);
+                    $a->execute();
+                    $a->fetchAll();
+                    $b = $pdo->prepare('select 2 as b');
+                    $b->setFetchMode(\PDO::FETCH_OBJ);
+                    $b->execute();
+
+                    return json_encode($b->fetchAll());
+                });
+            };
+            $steps['w-laravel-then-rawquery'] = function () {
+                return DB::transaction(function () {
+                    DB::select('select 1 as a');
+                    $r = DB::getPdo()->query('select 2');
+
+                    return $r ? 'raw ok' : json_encode(DB::getPdo()->errorInfo());
+                });
+            };
+            $steps['w-pdo-attrs'] = function () {
+                $pdo = DB::getPdo();
+
+                return json_encode([
+                    'emulate' => $pdo->getAttribute(\PDO::ATTR_EMULATE_PREPARES),
+                    'stringify' => $pdo->getAttribute(\PDO::ATTR_STRINGIFY_FETCHES),
+                    'errmode' => $pdo->getAttribute(\PDO::ATTR_ERRMODE),
+                    'same_read' => DB::connection()->getReadPdo() === $pdo,
+                    'ver' => $pdo->getAttribute(\PDO::ATTR_SERVER_VERSION),
+                ]);
+            };
             foreach ($variants as $name => [$sql, $binds]) {
                 $steps['tx-'.$name] = function () use ($sql, $binds) {
                     return DB::transaction(function () use ($sql, $binds) {
