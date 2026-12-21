@@ -123,6 +123,21 @@ class BankAccountsController extends AccountingController
                 'plain-between-int' => function () use ($cid) { return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); },
                 'tx-between-int' => function () use ($cid) { return DB::transaction(function () use ($cid) { return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); }); },
                 'tx-eq-then-between-int' => function () use ($cid) { return DB::transaction(function () use ($cid) { Account::where('company_id', $cid)->where('code', '1000')->first(); return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); }); },
+                'tx-id-then-between' => function () use ($cid) { return DB::transaction(function () use ($cid) { Account::where('company_id', $cid)->where('code', '1000')->value('id'); return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); }); },
+                'tx-star-then-select1' => function () use ($cid) { return DB::transaction(function () use ($cid) { Account::where('company_id', $cid)->where('code', '1000')->first(); return DB::selectOne('select 1 as one')->one; }); },
+                'tx-star-then-pdo' => function () use ($cid) {
+                    return DB::transaction(function () use ($cid) {
+                        $pdo = DB::getPdo();
+                        $st = $pdo->prepare('select * from accounts where company_id = ? and code = ? limit 1');
+                        $st->execute([$cid, '1000']);
+                        $n = count($st->fetchAll());
+                        $e1 = json_encode($st->errorInfo());
+                        $r = $pdo->query('select 1');
+                        $e2 = $r ? 'ok' : json_encode($pdo->errorInfo());
+
+                        return "rows $n err1 $e1 next $e2";
+                    });
+                },
             ];
             foreach ($steps as $name => $fn) {
                 try {
