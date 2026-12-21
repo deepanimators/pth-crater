@@ -166,7 +166,7 @@ class MarketplaceSettings
         $this->cache = [];
 
         try {
-            $this->cache = Setting::where('option', 'like', 'marketplace\_%')
+            $this->cache = Setting::where('option', 'like', 'marketplace%')
                 ->orWhere('option', 'api_token')
                 ->pluck('value', 'option')
                 ->all();

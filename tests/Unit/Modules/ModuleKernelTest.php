@@ -500,6 +500,7 @@ class ModuleKernelTest extends TestCase
         });
 
         // rollback protection: an older entitlement_version is rejected
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['tucnow.in/api/v1/entitlements*' => Http::response(['token' => $this->token(['ver' => 2]), 'entitlement_version' => 2], 200)]);
         $result = $service->refresh(true);
         $this->assertFalse($result['ok']);
@@ -521,6 +522,7 @@ class ModuleKernelTest extends TestCase
         // offline: refresh fails but the stored licence keeps working (grace)
         $service = $this->connectWith($this->token());
         $this->enable(3, 'accounting');
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(['tucnow.in/*' => Http::response('boom', 500)]);
         $result = $service->refresh(true);
         $this->assertFalse($result['ok']);
@@ -536,6 +538,7 @@ class ModuleKernelTest extends TestCase
         $this->assertFalse($ping['ok']);
         Http::assertSentCount(1); // no follow-up request to the redirect target
 
+        Http::swap(new \Illuminate\Http\Client\Factory());
         Http::fake(function () {
             throw new \Illuminate\Http\Client\ConnectionException('timeout');
         });
