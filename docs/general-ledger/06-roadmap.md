@@ -4,11 +4,8 @@ Ordered by value for a GST-registered Indian small business. Each item lists why
 
 ## Next (P1/P2)
 
-1. **Vendors, bills and accounts payable** *(biggest remaining gap)*
-   - Today there is no vendor, no purchase bill and no expense tax split, so Input GST and Accounts Payable stay empty.
-   - Add `vendors`, `bills` (+ lines with GST), vendor payments, and extend posting: `Dr Expense, Dr 1300 Input GST, Cr 2100 AP`, then `Dr AP, Cr Bank`. AP aging report. Make expenses optionally carry a GST split.
-2. **Credit notes, debit notes and refunds**
-   - Not in the current document model. Credit note posts the reverse of an invoice (`Dr Sales, Dr tax payable, Cr AR`) and can be applied to open invoices or refunded (`Dr AR, Cr Bank`). Needed for GST returns (GSTR-1 CDNR).
+1. ~~**Vendors, bills and accounts payable**~~ **Done** (module `purchases`, see [../purchases/README.md](../purchases/README.md)): vendors, bills with GST lines, vendor payments, AP aging, posting `Dr Expense, Dr 1300 Input GST, Cr 2100 AP` then `Dr AP, Cr Bank`. Expenses can now carry an optional GST split (`PUT /api/v1/accounting/expenses/{id}/gst`, table `expense_taxes`) that posts Input GST. Still open: vendor advances / overpayment of bills, input GST split into 1301-1303.
+2. ~~**Credit notes, debit notes and refunds**~~ **Done** (module `accounting`, migration `2026_12_25_000000_create_sales_notes_advances_expense_taxes`): tables `sales_notes`, `sales_note_items`, `sales_note_taxes`, `credit_settlements`. A credit note posts the reverse of an invoice (`Dr Sales, Dr tax payable, Cr AR`), is applied to open invoices (no journal) or refunded (`Dr AR, Cr Bank`); a debit note posts `Dr AR, Cr Sales, Cr tax payable` and is settled with a receipt. PDF with the company's own JPEG logo; GSTR-1 CDNR/CDNUR export (`GET /api/v1/accounting/sales-notes/cdnr`); Bill of Supply notes carry no tax. Still open: e-invoice (IRN) for notes, notes in foreign currency applied across currencies, a `CDNR` JSON in the portal's exact upload schema.
 3. **Period lock hardening and audit log**
    - First release ships a reversible lock date and never hard-deletes journals. Next: an edit/audit log table (who changed which document and what), role-based exceptions to the lock (ERPNext-style), optional irreversible "hard lock" for auditors (Odoo-style, only on explicit request).
 4. **GST filing reports**
@@ -28,8 +25,8 @@ Ordered by value for a GST-registered Indian small business. Each item lists why
 
 ## Known limits of this release
 
-- Payments apply to one invoice and cannot exceed it; advances/overpayments are not possible yet.
-- Expenses have no GST, so Input GST is never posted automatically.
+- A customer payment is applied to one invoice; any excess (or a payment without invoice) becomes a customer advance (table `payment_advances`) that is applied to invoices or refunded under Accounting → Customer Credits. Splitting one payment over several invoices at entry is not possible yet (apply the advance instead). Vendor (bill) payments still cannot exceed the bill.
+- Expenses post Input GST only when a GST split is set on the expense (Accounting → Expense GST); the expense form itself has no GST fields yet.
 - Combined GST tax types (e.g. "GST 18%") post to Other Taxes Payable unless named CGST/SGST/IGST.
 - Reports cover one company at a time (no consolidation across Portmytech and TUC Book).
 - Statement upload is limited by the host's ~64 KB request limit; the browser splits files into small batches automatically. Very large statements (> ~20,000 lines) take a few minutes.

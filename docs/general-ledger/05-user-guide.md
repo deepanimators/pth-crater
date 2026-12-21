@@ -74,7 +74,28 @@ The older **Reports** page (Sales by customer, Sales by item, Profit & Loss, Exp
 
 ## 8. GST accounts
 
-Invoices post tax to **CGST Payable**, **SGST Payable** or **IGST Payable** according to the tax name on the invoice. Bill of Supply invoices have no tax. After you pay GST to the government, record the payment as a bank transaction categorised to the relevant payable account, or as a manual journal. Input tax credit on purchases and TDS are not automatic yet (see roadmap).
+Invoices post tax to **CGST Payable**, **SGST Payable** or **IGST Payable** according to the tax name on the invoice. Bill of Supply invoices have no tax. After you pay GST to the government, record the payment as a bank transaction categorised to the relevant payable account, or as a manual journal. Input tax credit on purchase bills and on expenses with a GST split is posted automatically (see 8b and 8c); TDS is not automatic yet (see roadmap).
+
+## 8a. Credit notes, debit notes, advances and refunds
+
+Open **Accounting → Credit Notes** (or **Debit Notes**).
+
+- **Credit note**: use it when you give a customer money or goods value back (sales return, post-sale discount, a mistake in the invoice). It posts the exact reverse of the invoice: Dr Sales, Dr CGST/SGST/IGST Payable, Cr Accounts Receivable. Pick the customer and, if there is one, the **original invoice**; the credit cannot exceed what the invoice was for. Tick *Apply to the invoice straight away* to reduce the invoice's amount due at once.
+- **Debit note**: use it when you need to charge more (extra charge, price correction). It posts Dr Accounts Receivable, Cr Sales, Cr tax payable. Record the money with **Receive payment** on the note.
+- Numbers look like `CN-000001/12/2026` and `DN-000002/12/2026` and never change when you edit. A customer set to **Bill of Supply** (or an invoice numbered `BOS-`) gets notes **without any tax**.
+- **GST return fields**: each note stores the reason, place of supply, your GSTIN, the customer's GSTIN, the original invoice number and date, and the CGST/SGST/IGST/Cess split. Ask your administrator for the export (there is no screen button yet; API: `GET /api/v1/accounting/sales-notes/cdnr?from_date&to_date&format=csv`) to get the rows for GSTR-1 CDNR (registered customers) and CDNUR (unregistered).
+- **PDF**: the note opens as a PDF with your own company logo (Settings → Company Information; only JPEG logos can be embedded).
+- **Using a credit**: on the note choose **Apply to invoice** (no journal: the customer simply owes less) or **Refund** (Dr Accounts Receivable, Cr Bank/Cash, record how you paid). **Undo** reverses an application, refund or receipt. A note that has been used cannot be edited or deleted until the use is undone.
+
+**Advance payments and overpayment.** If you record a payment without an invoice, or for more than the invoice still owes, the invoice is paid only up to its due amount and the rest is kept as an **advance** for that customer. Open **Accounting → Customer Credits** to see unapplied credit notes and advances, **Apply** them to an open invoice later, or **Refund** them. The page also shows Accounts Receivable in the ledger against *open invoices minus unapplied credits*; the difference should always be 0.00. A payment whose advance has been applied or refunded cannot be deleted until that is undone.
+
+## 8b. GST on expenses (Input GST)
+
+Open **Accounting → Expense GST**, press **GST** next to an expense, pick the GST tax types and say whether the input tax credit (ITC) is eligible. The expense amount is treated as **tax-inclusive**: TUC Book splits it into the net cost and the GST and posts Dr Expense (net), Dr Input GST (eligible part), Cr Bank/Cash. A non-eligible GST stays in the expense. Remove all taxes to go back to a plain expense.
+
+## 8c. Vendors, bills and payables
+
+See [Purchases & Payables](../purchases/README.md). Bills post Dr Expense, Dr Input GST, Cr Accounts Payable; bill payments post Dr Accounts Payable, Cr Bank. **Accounting → Reports → Accounts Payable Aging** shows what you owe by age and ties to the ledger.
 
 ## 9. Closing a period
 
@@ -96,3 +117,5 @@ Invoices post tax to **CGST Payable**, **SGST Payable** or **IGST Payable** acco
 | Statement import says many duplicates | The lines were already imported. Normal. |
 | Upload fails with 403 | The file batch was too big. Reload the page and try again; very large statements are split automatically. |
 | Invoice not in the ledger | Drafts do not post. Send the invoice (or mark it as sent). |
+| "Credit notes would exceed the invoice total" | The credit notes on that invoice already add up to its total. Pick another invoice or reduce the amount. |
+| Cannot edit/delete a note or payment | It was applied, refunded or settled. Open it and press Undo on each line first. |
