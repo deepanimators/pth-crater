@@ -37,6 +37,9 @@ class Gstr1Service
             foreach ($inv['warnings'] as $w) {
                 $warnings[] = ['invoice' => $inv['number'], 'code' => $w];
             }
+            if (strlen($inv['number']) > 16) {
+                $warnings[] = ['invoice' => $inv['number'], 'code' => 'invoice_number_shortened_for_portal'];
+            }
 
             $taxedLines = [];
             foreach ($inv['lines'] as $line) {
@@ -141,6 +144,22 @@ class Gstr1Service
 
     // ------------------------------------------------------------------ portal JSON
 
+    /**
+     * The portal accepts at most 16 characters ([A-Za-z0-9/-]). Our numbers (INV-000325/12/2026 = 18 chars) are shortened by
+     * writing the year with two digits (INV-000325/12/26); anything still too long keeps its last 16 characters.
+     * The shortened number must be agreed with the CA: it differs from the number printed on the invoice.
+     */
+    public static function portalInvoiceNumber($number): string
+    {
+        $n = preg_replace('/[^A-Za-z0-9\/\-]/', '', (string) $number);
+
+        if (strlen($n) > 16) {
+            $n = preg_replace('#/(\d{2})(\d{2})$#', '/$2', $n);
+        }
+
+        return strlen($n) > 16 ? substr($n, -16) : $n;
+    }
+
     public function toPortalJson(array $data): array
     {
         $r = function ($minor) {
@@ -151,7 +170,7 @@ class Gstr1Service
             return date('d-m-Y', strtotime($d));
         };
         $inum = function ($n) {
-            return substr(preg_replace('/[^A-Za-z0-9\/\-]/', '', (string) $n), 0, 16);
+            return self::portalInvoiceNumber($n);
         };
         $items = function (array $lines, bool $withSplit) use ($r) {
             $out = [];

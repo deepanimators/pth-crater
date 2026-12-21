@@ -153,3 +153,39 @@ Run (sqlite in-memory, never touches a real database): `DB_CONNECTION=sqlite DB_
 * MOD-5 frontend: Modules page (Buy/Enable/Check licence), `402` interceptor, sidebar groups, loader. Bootstrap now also returns `module_states` (the legacy `modules` name list is unchanged for the existing Vue store).
 * Licence refresh after the response relies on `terminate()`; on Vercel the function may be frozen right after the response — the optional daily cron is the reliable path.
 * `Cache::lock` is per-process with `CACHE_DRIVER=array`; concurrent refreshes are harmless (idempotent upserts) but not de-duplicated across instances.
+
+## 9. Platform reliability + marketplace contract additions (2026-12-24: C2, C4, C5, C7)
+
+Status: **implemented in source, not migrated/deployed.** Migrations: `2026_12_24_000000_create_idempotency_and_webhook_inbox_tables` (`idempotency_keys`, `webhook_inbox`, `cron_leases`) and `2026_12_24_100000_create_usage_spool_table` (`usage_spool`). All additive; apply on the UNPOOLED host after a backup. Everything degrades to a no-op while a table is missing.
+
+### 9.1 HTTP scheduler (C2) — `GET|POST /internal/cron/run`
+`schedule:run` never runs on Vercel (QUEUE=sync, no cron daemon), so recurring invoices, overdue sweeps etc. did not execute. The route (guarded by `CRON_SECRET` via `Authorization: Bearer` or `X-Cron-Secret`; **404 when unset**) runs `Crater\Support\Cron\SchedulerRunner`:
+
+1. recurring invoices with `next_invoice_at <= now` (max 50/run). Each occurrence is **claimed** with a compare-and-swap on `next_invoice_at` before generation, so overlapping/retried triggers never create the same invoice twice; a failure restores the old date (retried next run). Note: the model's own `updateNextInvoiceDate()` recomputes from `starts_at` (stays in the past for old schedules); the runner re-sets the future date after generating.
+2. overdue invoices, 3. expired estimates (bulk UPDATE, max 500/run, no model events)
+4. marketplace licence refresh, 5. usage spool flush (C4), 6. housekeeping (expired idempotency keys, inbox rows > 30 days)
+
+*Locking*: a TTL lease row in `cron_leases` (atomic UPDATE/INSERT, waits `CRON_LOCK_WAIT` s, then answers `{"status":"busy"}`). A Postgres **session** advisory lock is NOT used: behind pgbouncer (transaction mode) it leaks to another backend, and an xact-level lock would need a long idle-in-transaction session (forbidden by CLAUDE.md). The lease expires by itself if the function is killed.
+*Bounded*: wall-clock budget `CRON_MAX_SECONDS` (default 40) checked between tasks and items; leftovers are reported as `truncated` and handled by the next trigger.
+*Schedule*: `vercel.json` has `{"path":"/internal/cron/run","schedule":"0 3 * * *"}`. Hobby = once per day (hour precision), so a recurring invoice due at 09:00 is generated the next 03:00 run and an hourly cron expression would be late. For finer granularity use Vercel Pro (`*/15 * * * *`) or ANY external trigger: `curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://tucbook.pthapp.co.in/internal/cron/run` every 5-15 min (cron-job.org, GitHub Actions `schedule`, UptimeRobot with custom header). Overlap is safe. The old `/internal/modules/refresh` route stays.
+
+### 9.2 Idempotency (C5)
+Route middleware `idempotent` (on the authenticated API group; acts only on `POST /api/v1/{invoices,payments,customers,expenses}` carrying `Idempotency-Key: <8-100 chars of A-Za-z0-9_-:.>`). Scope = user + company + key. Same key + same body -> the stored 2xx answer is replayed with `Idempotent-Replayed: true` (24 h); same key + different body -> 422 `idempotency_key_reused`; concurrent duplicate -> 409 `idempotency_in_progress` (+`Retry-After`); non-2xx answers are not stored (the key is released). Clients (web axios, mobile) must still send the header on create calls; nothing changes for clients that do not.
+
+### 9.3 Marketplace webhook receiver (C5 client)
+`POST /api/v1/marketplace/webhook` (public, throttled). Standard-Webhooks style: `webhook-id`, `webhook-timestamp` (+-300 s), `webhook-signature: v1,<base64 hmac-sha256(install_secret, "id.ts.body")>`; the install secret is the one issued at registration (stored encrypted; `whsec_<base64>` form also accepted). 404 while no secret exists. Every event is inserted into `webhook_inbox` with unique `(provider,event_id)`; duplicates answer 200 `duplicate`. `entitlement.updated`, `subscription.past_due|cancelled`, `licence.revoked` answer 202 and then **pull** the licence after the response (`EntitlementService::refresh(true)`, locked + anti-rollback). Other types are stored as `ignored`. Webhooks are hints; the signed licence stays the truth.
+
+### 9.4 Buy / upgrade CTA (C2/C7)
+`MarketplaceClient::buyUrl()` now adds `return_url=<APP_URL>/admin/modules/<slug>?checkout=success` (from APP_URL only; the marketplace must only honour return URLs on the registered installation domain). `ModuleLockedState.vue` (the 402 card) shows a "Payment received" banner with a "Check licence now" button (`POST /api/v1/modules/refresh`) when `?checkout=success`, and appends `return_url` for the current page when the server link has none. **Needs a front-end build** (`public/build`) with the pinned toolchain to go live.
+
+### 9.5 JWKS + claims v2 (licence)
+`MARKETPLACE_JWKS_URL` (off by default) lets `LicenseVerifier` resolve an unknown `kid` from the marketplace JWKS (https, marketplace host only, RSA/RS256/`use=sig`, >= 2048 bit, cached `MARKETPLACE_JWKS_TTL` s, stale copy kept 24 h, 30 s failure cool-down). Static/shipped keys always win and unknown kids still fail. `LicenseVerifier::normalize()` maps v2 entitlement names (`module/status/limits/source/companies`) onto the v1 short keys, exposes `acct` as `_acct` and `seats.purchased` as `_seats` (also in `EntitlementService::summary()` as `account_id`, `seats_purchased`); per-entitlement `exp` was already honoured; `aud` may be an array; unknown claims are ignored. v1 tokens are unchanged.
+
+### 9.6 Usage spool (C4)
+`UsageReporter::record($module,$metric,$qty,$companyId,$dims)` writes to `usage_spool` (no network, deduped by event id). `flush()` (called by the scheduler) posts `{"events":[...]}` to `POST /usage` in batches <= 40 000 bytes / 500 events with a stable per-batch `Idempotency-Key`; on failure rows back off 1 min -> 6 h (25 attempts max) and stay spooled; sent rows are purged after 7 days. Nothing calls `record()` yet — metering call sites (AI assistant, bank sync) are the next step.
+
+### 9.7 Env vars
+`CRON_SECRET` (required for the scheduler), `CRON_MAX_SECONDS` (40), `CRON_LOCK_WAIT` (3), `MARKETPLACE_JWKS_URL` (empty), `MARKETPLACE_JWKS_TTL` (600). Set `CRON_SECRET` on Vercel (Production) BEFORE the next deploy that contains the cron entry, otherwise the daily cron gets 404.
+
+### 9.8 Tests
+`tests/Feature/Platform/{IdempotencyKeyTest,MarketplaceWebhookTest,InternalCronTest}.php`, `tests/Unit/Modules/{JwksClaimsV2Test,UsageSpoolTest}.php` (sqlite memory, Http faked). Locally PHP 8.4 breaks Carbon 2.58 (`setLastErrors(false)`); use PHP <= 8.1 (the deploy runtime) or a bootstrap that pre-loads a patched `Carbon\Traits\Creator`.
