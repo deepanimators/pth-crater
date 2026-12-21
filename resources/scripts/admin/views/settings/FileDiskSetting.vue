@@ -20,6 +20,18 @@
       :data="fetchData"
       :columns="fileDiskColumns"
     >
+      <template #cell-driver="{ row }">
+        <span>{{ row.data.driver }}</span>
+        <BaseBadge
+          v-if="row.data.driver === 'r2'"
+          class="ml-2"
+          bg-color="#FEF3C7"
+          color="#92400E"
+        >
+          {{ $t('settings.disk.r2_badge') }}
+        </BaseBadge>
+      </template>
+
       <template #cell-set_as_default="{ row }">
         <BaseBadge
           :bg-color="

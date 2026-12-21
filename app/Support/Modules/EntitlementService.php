@@ -513,6 +513,24 @@ class EntitlementService
         return ['ok' => true, 'error' => null, 'changed' => $changed];
     }
 
+    /**
+     * Store an ALREADY VERIFIED licence token exactly like a successful marketplace refresh would
+     * (used by `modules:test-licence --store`; callers must verify the token first).
+     */
+    public function acceptToken(string $token, array $claims): void
+    {
+        $this->settings->set('marketplace_license_token', $token);
+        $this->settings->set('marketplace_license_ver', (int) ($claims['ver'] ?? 0));
+        $this->settings->set('marketplace_last_ok_at', now()->toIso8601String());
+        $this->settings->set('marketplace_last_error', '');
+        $this->settings->set('marketplace_refresh_after', time() + max(300, (int) config('marketplace.default_refresh_after', 21600)));
+
+        $this->syncRows($claims);
+        $this->forgetMemo();
+
+        LicenceEvent::record('refresh_ok', null, ['ver' => $claims['ver'] ?? null, 'modules' => count($claims['ent']), 'kid' => $claims['_kid'] ?? null, 'test' => true]);
+    }
+
     /** Mirror the verified claims into module_licenses (UI/reporting only; the gate re-verifies the token). */
     protected function syncRows(array $claims): void
     {

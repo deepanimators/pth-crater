@@ -152,6 +152,15 @@ export const showError = (error) => {
       showToaster('errors.invalid_credentials')
       break
 
+    case 'disk_invalid_endpoint':
+    case 'disk_invalid_access_key':
+    case 'disk_bucket_not_found':
+    case 'disk_access_denied':
+    case 'disk_endpoint_unreachable':
+    case 'disk_write_failed':
+      showToaster(`errors.${error}`)
+      break
+
     case 'not_allowed':
       showToaster('errors.not_allowed')
       break

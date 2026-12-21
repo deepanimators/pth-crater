@@ -42,7 +42,15 @@ $parseKeys = function () {
         // 'tn-2026-12' => ['alg' => 'RS256', 'pem' => "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"],
     ];
 
-    return array_merge($shipped, $keys);
+    // Throwaway TEST keys (kid prefix `tucnow-test`) are dropped unless test mode is on, and in production
+    // unless MARKETPLACE_ALLOW_TEST_KEYS_IN_PRODUCTION=true as well. See docs/modules/07-testing-modules-locally.md.
+    $testKeysEnabled = \Crater\Support\Modules\TestKeys::enabled(
+        filter_var(env('MARKETPLACE_TEST_MODE', false), FILTER_VALIDATE_BOOLEAN),
+        env('APP_ENV') === 'production',
+        filter_var(env('MARKETPLACE_ALLOW_TEST_KEYS_IN_PRODUCTION', false), FILTER_VALIDATE_BOOLEAN)
+    );
+
+    return \Crater\Support\Modules\TestKeys::filter(array_merge($shipped, $keys), $testKeysEnabled);
 };
 
 return [
@@ -62,6 +70,13 @@ return [
 
     // Signing public keys by `kid`. The verifier pins the algorithm per kid.
     'keys' => $parseKeys(),
+
+    // True only when throwaway TEST licences may be verified (never the case in production by default).
+    'test_keys_enabled' => \Crater\Support\Modules\TestKeys::enabled(
+        filter_var(env('MARKETPLACE_TEST_MODE', false), FILTER_VALIDATE_BOOLEAN),
+        env('APP_ENV') === 'production',
+        filter_var(env('MARKETPLACE_ALLOW_TEST_KEYS_IN_PRODUCTION', false), FILTER_VALIDATE_BOOLEAN)
+    ),
 
     // HTTP behaviour.
     'http' => [

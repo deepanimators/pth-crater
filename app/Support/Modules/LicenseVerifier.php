@@ -58,6 +58,12 @@ class LicenseVerifier
         }
 
         $kid = $header['kid'] ?? null;
+
+        // Defense in depth: throwaway test keys are never honoured unless test mode allows them.
+        if (TestKeys::isTestKid($kid) && ! config('marketplace.test_keys_enabled', false)) {
+            throw new LicenceException('test_key_disabled');
+        }
+
         $key = is_string($kid) ? ($this->keys[$kid] ?? null) : null;
 
         if (! $key || empty($key['pem'])) {
