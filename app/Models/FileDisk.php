@@ -323,7 +323,17 @@ class FileDisk extends Model
             $key = $adapter->applyPathPrefix('__crater_check/'.bin2hex(random_bytes(6)).'.txt');
             $body = 'Check Credentials';
 
-            $client->headBucket(['Bucket' => $bucket]);
+            // A GET (unlike HEAD) returns the error body, so a bad key / missing bucket is named precisely.
+            // Other failures (e.g. no list permission) are left to the write/read check below.
+            try {
+                $client->listObjectsV2(['Bucket' => $bucket, 'MaxKeys' => 1]);
+            } catch (\Aws\Exception\AwsException $e) {
+                if (in_array((string) $e->getAwsErrorCode(), ['InvalidAccessKeyId', 'SignatureDoesNotMatch', 'InvalidToken', 'NoSuchBucket'], true)
+                    || ! $e->getResponse()) {
+                    throw $e;
+                }
+            }
+
             $client->putObject(['Bucket' => $bucket, 'Key' => $key, 'Body' => $body]);
             $client->headObject(['Bucket' => $bucket, 'Key' => $key]);
             $read = (string) $client->getObject(['Bucket' => $bucket, 'Key' => $key])['Body'];
@@ -352,6 +362,11 @@ class FileDisk extends Model
     {
         $code = (string) $e->getAwsErrorCode();
 
+        if ($code === '' && $e->getResponse()) {
+            $status = $e->getResponse()->getStatusCode();
+            $code = in_array($status, [401, 403], true) ? 'AccessDenied' : ($status === 404 ? 'NoSuchBucket' : '');
+        }
+
         if (! $e->getResponse() && $code === '') {
             return self::failure('disk_endpoint_unreachable', 'Could not reach the storage endpoint. Check the endpoint URL and that it is reachable.');
         }
@@ -367,7 +382,7 @@ class FileDisk extends Model
                 return self::failure('disk_bucket_not_found', 'Bucket "'.$bucket.'" was not found at this endpoint.');
             case 'AccessDenied':
             case 'Forbidden':
-                return self::failure('disk_access_denied', 'The credentials have no read and write permission for this bucket.');
+                return self::failure('disk_access_denied', 'The credentials cannot read and write this bucket. Check the bucket name and that the API token has Object Read & Write permission for it.');
         }
 
         return self::failure('disk_write_failed', 'The storage provider rejected the request ('.($code ?: 'error').').');

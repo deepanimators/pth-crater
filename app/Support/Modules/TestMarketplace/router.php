@@ -8,6 +8,11 @@
 use Crater\Support\Modules\TestKeys;
 use Crater\Support\Modules\TestMarketplace\DummyMarketplace;
 
+// Library deprecation notices must never leak into the response (they would also freeze the status line).
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
+ini_set('display_errors', '0');
+ini_set('log_errors', '0');
+
 $root = dirname(__DIR__, 4);
 require $root.'/vendor/autoload.php';
 
