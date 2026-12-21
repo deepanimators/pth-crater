@@ -534,7 +534,7 @@ class Invoice extends Model implements HasMedia
                     $tax['base_amount'] = $tax['amount'] * $exchange_rate;
                     $tax['currency_id'] = $invoice->currency_id;
 
-                    if (gettype($tax['amount']) !== "NULL") {
+                    if (gettype($tax['amount']) !== "NULL" && ! (empty($tax['tax_type_id']) && empty($tax['name']))) {
                         if (array_key_exists('recurring_invoice_id', $invoiceItem)) {
                             unset($invoiceItem['recurring_invoice_id']);
                         }
@@ -560,7 +560,7 @@ class Invoice extends Model implements HasMedia
             $tax['base_amount'] = $tax['amount'] * $exchange_rate;
             $tax['currency_id'] = $invoice->currency_id;
 
-            if (gettype($tax['amount']) !== "NULL") {
+            if (gettype($tax['amount']) !== "NULL" && ! (empty($tax['tax_type_id']) && empty($tax['name']))) {
                 if (array_key_exists('recurring_invoice_id', $tax)) {
                     unset($tax['recurring_invoice_id']);
                 }

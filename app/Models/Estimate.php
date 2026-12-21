@@ -314,7 +314,7 @@ class Estimate extends Model implements HasMedia
 
             if (array_key_exists('taxes', $estimateItem) && $estimateItem['taxes']) {
                 foreach ($estimateItem['taxes'] as $tax) {
-                    if (gettype($tax['amount']) !== "NULL") {
+                    if (gettype($tax['amount']) !== "NULL" && ! (empty($tax['tax_type_id']) && empty($tax['name']))) {
                         $tax['company_id'] = $request->header('company');
                         $item->taxes()->create($tax);
                     }
@@ -332,7 +332,7 @@ class Estimate extends Model implements HasMedia
         $estimateTaxes = $request->taxes;
 
         foreach ($estimateTaxes as $tax) {
-            if (gettype($tax['amount']) !== "NULL") {
+            if (gettype($tax['amount']) !== "NULL" && ! (empty($tax['tax_type_id']) && empty($tax['name']))) {
                 $tax['company_id'] = $request->header('company');
                 $tax['exchange_rate'] = $exchange_rate;
                 $tax['base_amount'] = $tax['amount'] * $exchange_rate;

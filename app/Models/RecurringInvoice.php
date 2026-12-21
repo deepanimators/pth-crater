@@ -242,7 +242,7 @@ class RecurringInvoice extends Model
             if (array_key_exists('taxes', $invoiceItem) && $invoiceItem['taxes']) {
                 foreach ($invoiceItem['taxes'] as $tax) {
                     $tax['company_id'] = $recurringInvoice->company_id;
-                    if (gettype($tax['amount']) !== "NULL") {
+                    if (gettype($tax['amount']) !== "NULL" && ! (empty($tax['tax_type_id']) && empty($tax['name']))) {
                         $item->taxes()->create($tax);
                     }
                 }
@@ -255,7 +255,7 @@ class RecurringInvoice extends Model
         foreach ($taxes as $tax) {
             $tax['company_id'] = $recurringInvoice->company_id;
 
-            if (gettype($tax['amount']) !== "NULL") {
+            if (gettype($tax['amount']) !== "NULL" && ! (empty($tax['tax_type_id']) && empty($tax['name']))) {
                 $recurringInvoice->taxes()->create($tax);
             }
         }
