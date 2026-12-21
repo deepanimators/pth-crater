@@ -7,6 +7,7 @@ export * from './fiscal-year-select-modal';
 export * from './item-select-modal';
 export * from './invoice-select-modal';
 export * from './language-select-modal';
+export * from './theme-mode-select-modal';
 export * from './note-select-modal';
 export * from './payment-mode-select-modal';
 export * from './role-select-modal';

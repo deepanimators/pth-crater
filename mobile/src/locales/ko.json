@@ -912,6 +912,10 @@
     "bill_to": "청구 대상",
     "ship_to": "배송 대상",
     "recipients_help": "여러 이메일 주소는 쉼표로 구분하세요. 아래 연락처를 탭하여 추가하거나 제거하세요.",
-    "cc": "참조(Cc)"
+    "cc": "참조(Cc)",
+    "appearance": "화면 테마",
+    "theme_light": "라이트",
+    "theme_dark": "다크",
+    "theme_system": "시스템"
   }
 }

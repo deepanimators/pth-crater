@@ -912,6 +912,10 @@
     "bill_to": "Factureren aan",
     "ship_to": "Verzenden naar",
     "recipients_help": "Scheid meerdere e-mailadressen met komma's. Tik hieronder op een contactpersoon om deze toe te voegen of te verwijderen.",
-    "cc": "Cc"
+    "cc": "Cc",
+    "appearance": "Weergave",
+    "theme_light": "Licht",
+    "theme_dark": "Donker",
+    "theme_system": "Systeem"
   }
 }

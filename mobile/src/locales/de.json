@@ -912,6 +912,10 @@
     "bill_to": "Rechnung an",
     "ship_to": "Lieferung an",
     "recipients_help": "Trennen Sie mehrere E-Mail-Adressen mit Kommas. Tippen Sie unten auf einen Kontakt, um ihn hinzuzufügen oder zu entfernen.",
-    "cc": "Cc"
+    "cc": "Cc",
+    "appearance": "Darstellung",
+    "theme_light": "Hell",
+    "theme_dark": "Dunkel",
+    "theme_system": "System"
   }
 }

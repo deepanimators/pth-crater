@@ -8,7 +8,9 @@ import {IProps, IStates} from './account-type.d';
 import {fetchCurrentUser, updateCurrentUser} from 'stores/user/actions';
 import {ACCOUNT_FORM} from 'stores/user/types';
 import {secondaryHeader} from '@/utils';
-import {LanguageSelectModal} from '@/select-modal';
+import {LanguageSelectModal, ThemeModeSelectModal} from '@/select-modal';
+import {getThemeMode, setThemeMode} from '@/utils/theme-mode';
+import {updateUserSettings} from 'stores/user/service';
 import {
   Text,
   DefaultLayout,
@@ -42,7 +44,8 @@ export default class Account extends React.Component<IProps, IStates> {
     const user = {
       name: data.name,
       email: data.email,
-      language: data.language
+      language: data.language,
+      themeMode: getThemeMode()
     };
     dispatch(initialize(ACCOUNT_FORM, user));
     this.setState({avatarUrl: data?.avatar, isFetchingInitialData: false});
@@ -60,7 +63,10 @@ export default class Account extends React.Component<IProps, IStates> {
       return;
     }
 
-    dispatch(updateCurrentUser(values, avatar));
+    // appearance is a device/profile preference saved on selection, not part of the account payload
+    const {themeMode, ...accountValues} = values;
+
+    dispatch(updateCurrentUser(accountValues, avatar));
   };
 
   render() {
@@ -146,6 +152,17 @@ export default class Account extends React.Component<IProps, IStates> {
           component={LanguageSelectModal}
           onSelect={val => this.setFormField('language', val.code)}
           isRequired
+        />
+
+        <Field
+          name="themeMode"
+          component={ThemeModeSelectModal}
+          onSelect={val => {
+            this.setFormField('themeMode', val.code);
+            setThemeMode(val.code);
+            // keep the web app in sync (user_settings.theme); a failed save never blocks the switch
+            updateUserSettings({theme: val.code})?.catch?.(() => {});
+          }}
         />
 
         <BaseDivider dividerStyle={styles.dividerLine} />

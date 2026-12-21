@@ -12,6 +12,11 @@ import {colors, loadFonts} from './styles';
 import {darkTheme} from './theme/dark';
 import {lightTheme} from './theme/light';
 import {FlashMessage, Loading} from '@/components';
+import {
+  loadThemeMode,
+  resolveColorScheme,
+  subscribeThemeMode
+} from '@/utils/theme-mode';
 
 console.warn = () => {};
 LogBox.ignoreLogs(['Warning: ...']);
@@ -28,11 +33,17 @@ class App extends Component<{}, IState> {
   }
 
   componentDidMount() {
-    this.switchCurrentTheme(Appearance.getColorScheme());
+    loadThemeMode().then(() =>
+      this.switchCurrentTheme(resolveColorScheme(Appearance.getColorScheme()))
+    );
+    this.unsubscribeThemeMode = subscribeThemeMode(() =>
+      this.switchCurrentTheme(resolveColorScheme(Appearance.getColorScheme()))
+    );
     AppState?.addEventListener?.('change', this.handleAppStateChange);
   }
 
   componentWillUnmount() {
+    this.unsubscribeThemeMode?.();
     AppState?.removeEventListener?.('change', this.handleAppStateChange);
   }
 
@@ -42,7 +53,7 @@ class App extends Component<{}, IState> {
         return;
       }
 
-      const newColorScheme = Appearance.getColorScheme();
+      const newColorScheme = resolveColorScheme(Appearance.getColorScheme());
       const oldColorScheme = this.state?.theme?.mode;
 
       newColorScheme !== oldColorScheme &&

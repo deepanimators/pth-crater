@@ -912,6 +912,10 @@
     "bill_to": "Facturer à",
     "ship_to": "Livrer à",
     "recipients_help": "Séparez plusieurs adresses e-mail par des virgules. Touchez un contact ci-dessous pour l'ajouter ou le retirer.",
-    "cc": "Cc"
+    "cc": "Cc",
+    "appearance": "Apparence",
+    "theme_light": "Clair",
+    "theme_dark": "Sombre",
+    "theme_system": "Système"
   }
 }

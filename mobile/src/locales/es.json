@@ -912,6 +912,10 @@
     "bill_to": "Facturar a",
     "ship_to": "Enviar a",
     "recipients_help": "Separe varias direcciones de correo electrónico con comas. Toque un contacto abajo para añadirlo o quitarlo.",
-    "cc": "Cc"
+    "cc": "Cc",
+    "appearance": "Apariencia",
+    "theme_light": "Claro",
+    "theme_dark": "Oscuro",
+    "theme_system": "Sistema"
   }
 }

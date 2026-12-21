@@ -912,6 +912,10 @@
     "bill_to": "Rēķina saņēmējs",
     "ship_to": "Piegādes adrese",
     "recipients_help": "Atdaliet vairākas e-pasta adreses ar komatiem. Pieskarieties kontaktpersonai zemāk, lai to pievienotu vai noņemtu.",
-    "cc": "Cc"
+    "cc": "Cc",
+    "appearance": "Izskats",
+    "theme_light": "Gaišs",
+    "theme_dark": "Tumšs",
+    "theme_system": "Sistēma"
   }
 }

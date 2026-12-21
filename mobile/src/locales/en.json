@@ -907,6 +907,10 @@
     "bill_to": "Bill to",
     "ship_to": "Ship to",
     "recipients_help": "Separate several email addresses with commas. Tap a contact below to add or remove it.",
-    "cc": "Cc"
+    "cc": "Cc",
+    "appearance": "Appearance",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "theme_system": "System"
   }
 }

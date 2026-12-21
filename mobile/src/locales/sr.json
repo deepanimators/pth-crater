@@ -912,6 +912,10 @@
     "bill_to": "Naplatiti od",
     "ship_to": "Isporučiti na",
     "recipients_help": "Odvojite više adresa e-pošte zarezima. Dodirnite kontakt ispod da ga dodate ili uklonite.",
-    "cc": "Cc"
+    "cc": "Cc",
+    "appearance": "Izgled",
+    "theme_light": "Svetla",
+    "theme_dark": "Tamna",
+    "theme_system": "Sistem"
   }
 }

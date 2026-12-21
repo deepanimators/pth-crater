@@ -912,6 +912,10 @@
     "bill_to": "Thanh toán cho",
     "ship_to": "Giao đến",
     "recipients_help": "Phân tách nhiều địa chỉ email bằng dấu phẩy. Chạm vào một liên hệ bên dưới để thêm hoặc xóa.",
-    "cc": "Cc"
+    "cc": "Cc",
+    "appearance": "Giao diện",
+    "theme_light": "Sáng",
+    "theme_dark": "Tối",
+    "theme_system": "Hệ thống"
   }
 }

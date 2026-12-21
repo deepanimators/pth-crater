@@ -1369,6 +1369,10 @@
     "bill_to": "Fakturovať na",
     "ship_to": "Doručiť na",
     "recipients_help": "Viacero e-mailových adries oddeľte čiarkami. Ťuknutím na kontakt nižšie ho pridáte alebo odstránite.",
-    "cc": "Cc"
+    "cc": "Cc",
+    "appearance": "Vzhľad",
+    "theme_light": "Svetlý",
+    "theme_dark": "Tmavý",
+    "theme_system": "Systém"
   }
 }

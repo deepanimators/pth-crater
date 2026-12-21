@@ -912,6 +912,10 @@
     "bill_to": "Faktureras till",
     "ship_to": "Levereras till",
     "recipients_help": "Separera flera e-postadresser med kommatecken. Tryck på en kontakt nedan för att lägga till eller ta bort den.",
-    "cc": "Cc"
+    "cc": "Cc",
+    "appearance": "Utseende",
+    "theme_light": "Ljust",
+    "theme_dark": "Mörkt",
+    "theme_system": "System"
   }
 }
