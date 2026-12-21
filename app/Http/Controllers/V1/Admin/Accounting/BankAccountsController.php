@@ -111,7 +111,7 @@ class BankAccountsController extends AccountingController
             // Vercel keeps only the stack tail of an exception; one short line keeps the cause readable.
             error_log('bank-account create failed: '.get_class($e).': '.substr(preg_replace('/\s+/', ' ', $e->getMessage()), 0, 400).' @ '.basename($e->getFile()).':'.$e->getLine());
 
-            throw $e;
+            return response()->json(['success' => false, 'error' => 'bank_account_create_failed', 'message' => 'The bank account could not be saved. Please try again; if it keeps failing contact support.'], 500);
         }
 
         return new BankAccountResource($account->load('ledgerAccount:id,code,name'));
