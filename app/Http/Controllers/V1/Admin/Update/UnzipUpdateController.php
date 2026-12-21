@@ -4,6 +4,7 @@ namespace Crater\Http\Controllers\V1\Admin\Update;
 
 use Crater\Http\Controllers\Controller;
 use Crater\Space\Updater;
+use Crater\Support\Updates\UpdatesGuard;
 use Illuminate\Http\Request;
 
 class UnzipUpdateController extends Controller
@@ -16,6 +17,10 @@ class UnzipUpdateController extends Controller
      */
     public function __invoke(Request $request)
     {
+        if (! UpdatesGuard::inPlaceAllowed()) {
+            return UpdatesGuard::denied();
+        }
+
         if ((! $request->user()) || (! $request->user()->isOwner())) {
             return response()->json([
                 'success' => false,

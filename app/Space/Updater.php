@@ -13,104 +13,78 @@ class Updater
 {
     use SiteApi;
 
+    /** Legacy entry point: the marketplace release API replaces the old Crater update server. */
     public static function checkForUpdate($installed_version)
     {
-        $data = null;
-        if (env('APP_ENV') === 'development' || env('APP_ENV') === 'local') {
-            $url = 'downloads/check/latest/'.$installed_version.'?type=update&is_dev=1';
-        } else {
-            $url = 'downloads/check/latest/'.$installed_version.'?type=update';
-        }
-
-        $response = static::getRemote($url, ['timeout' => 100, 'track_redirects' => true]);
-
-        if ($response && ($response->getStatusCode() == 200)) {
-            $data = $response->getBody()->getContents();
-        }
-
-        $data = json_decode($data);
-
-        if ($data->success && $data->version && property_exists($data->version, 'extensions')) {
-            $extensions = $data->version->extensions;
-            $extensionData = [];
-            foreach (json_decode($extensions) as $extension) {
-                $extensionData[$extension] = phpversion($extension) ? true : false;
-            }
-            $extensionData['php'.'('.$data->version->minimum_php_version.')'] = version_compare(phpversion(), $data->version->minimum_php_version, ">=");
-            $data->version->extensions = $extensionData;
-        }
-
-        return $data;
+        return app(\Crater\Support\Updates\ReleaseService::class)->check();
     }
 
+    /**
+     * Local-development only (see UpdatesGuard). Downloads the signed package announced by the
+     * marketplace for `$new_version` and refuses anything whose SHA-256 differs.
+     */
     public static function download($new_version, $is_cmd = 0)
     {
-        $data = null;
-        $path = null;
-
-        if (env('APP_ENV') === 'development') {
-            $url = 'downloads/file/'.$new_version.'?type=update&is_dev=1&is_cmd='.$is_cmd;
-        } else {
-            $url = 'downloads/file/'.$new_version.'?type=update&is_cmd='.$is_cmd;
+        if (! \Crater\Support\Updates\UpdatesGuard::inPlaceAllowed()) {
+            throw new \RuntimeException('updates_are_deployed');
         }
 
-        $response = static::getRemote($url, ['timeout' => 100, 'track_redirects' => true]);
+        $download = app(\Crater\Support\Updates\ReleaseService::class)->downloadFor((string) $new_version);
 
-        // Exception
-        if ($response instanceof RequestException) {
-            return [
-                'success' => false,
-                'error' => 'Download Exception',
-                'data' => [
-                    'path' => $path,
-                ],
-            ];
+        if (! $download) {
+            throw new \RuntimeException('release_not_available');
         }
 
-        if ($response && ($response->getStatusCode() == 200)) {
-            $data = $response->getBody()->getContents();
+        if (! empty($download['size']) && $download['size'] > 200 * 1024 * 1024) {
+            throw new \RuntimeException('package_too_large');
         }
 
-        // Create temp directory
-        $temp_dir = storage_path('app/temp-'.md5(mt_rand()));
-
-        if (! File::isDirectory($temp_dir)) {
-            File::makeDirectory($temp_dir);
-        }
-
+        $temp_dir = storage_path('app/temp-'.bin2hex(random_bytes(8)));
+        File::makeDirectory($temp_dir, 0700, true);
         $zip_file_path = $temp_dir.'/upload.zip';
 
-        // Add content to the Zip file
-        $uploaded = is_int(file_put_contents($zip_file_path, $data)) ? true : false;
+        $client = new \GuzzleHttp\Client(['verify' => true, 'allow_redirects' => false, 'timeout' => 300]);
+        $client->request('GET', $download['url'], ['sink' => $zip_file_path]);
 
-        if (! $uploaded) {
-            return false;
+        if (! hash_equals($download['sha256'], hash_file('sha256', $zip_file_path))) {
+            File::deleteDirectory($temp_dir);
+
+            throw new \RuntimeException('checksum_mismatch');
         }
 
         return $zip_file_path;
     }
 
+    /** Extracts into a fresh temp dir, rejecting any entry that could land outside it. */
     public static function unzip($zip_file_path)
     {
         if (! file_exists($zip_file_path)) {
             throw new \Exception('Zip file not found');
         }
 
-        $temp_extract_dir = storage_path('app/temp2-'.md5(mt_rand()));
+        $temp_extract_dir = storage_path('app/temp2-'.bin2hex(random_bytes(8)));
+        File::makeDirectory($temp_extract_dir, 0700, true);
 
-        if (! File::isDirectory($temp_extract_dir)) {
-            File::makeDirectory($temp_extract_dir);
-        }
-        // Unzip the file
         $zip = new ZipArchive();
 
-        if ($zip->open($zip_file_path)) {
-            $zip->extractTo($temp_extract_dir);
+        if ($zip->open($zip_file_path) !== true) {
+            throw new \Exception('Invalid package');
         }
 
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = (string) $zip->getNameIndex($i);
+
+            if ($name === '' || $name[0] === '/' || str_contains($name, '..') || str_contains($name, '\\') || preg_match('/^[A-Za-z]:/', $name)) {
+                $zip->close();
+                File::deleteDirectory($temp_extract_dir);
+
+                throw new \Exception('Unsafe path in package: '.$name);
+            }
+        }
+
+        $zip->extractTo($temp_extract_dir);
         $zip->close();
 
-        // Delete zip file
         File::delete($zip_file_path);
 
         return $temp_extract_dir;
@@ -118,7 +92,20 @@ class Updater
 
     public static function copyFiles($temp_extract_dir)
     {
-        if (! File::copyDirectory($temp_extract_dir.'/Crater', base_path())) {
+        $real = realpath($temp_extract_dir);
+        $root = $real && is_dir($real.'/TucBook') ? $real.'/TucBook' : ($real ? $real.'/Crater' : null);
+
+        if (! $real || strpos($real, realpath(storage_path('app'))) !== 0 || ! $root || ! is_dir($root)) {
+            return false;
+        }
+
+        // Never overwrite local configuration or user data.
+        foreach (['.env', 'storage', 'bootstrap/cache'] as $protected) {
+            File::deleteDirectory($root.'/'.$protected);
+            File::delete($root.'/'.$protected);
+        }
+
+        if (! File::copyDirectory($root, base_path())) {
             return false;
         }
 
@@ -132,7 +119,11 @@ class Updater
     {
         $files = json_decode($json);
 
-        foreach ($files as $file) {
+        foreach ((array) $files as $file) {
+            // only plain relative paths inside the app, never configuration or data
+            if (! is_string($file) || str_contains($file, '..') || $file === '' || $file[0] === '/' || preg_match('#^(\.env|storage/|bootstrap/cache/)#', $file)) {
+                continue;
+            }
             \File::delete(base_path($file));
         }
 

@@ -2,7 +2,8 @@
 
 namespace Crater\Http\Controllers;
 
-use Crater\Models\Setting;
+use Crater\Support\Updates\AppVersion;
+use Crater\Support\Updates\UpdatesGuard;
 use Illuminate\Http\Request;
 
 class AppVersionController extends Controller
@@ -15,10 +16,12 @@ class AppVersionController extends Controller
      */
     public function __invoke(Request $request)
     {
-        $version = Setting::getSetting('version');
-
         return response()->json([
-            'version' => $version,
+            'version' => AppVersion::current(),
+            'product' => AppVersion::PRODUCT,
+            'platform' => AppVersion::platform(),
+            'marketplace_url' => (string) config('marketplace.url'),
+            'in_place_updates' => UpdatesGuard::inPlaceAllowed(),
         ]);
     }
 }

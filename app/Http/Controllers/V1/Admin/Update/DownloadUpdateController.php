@@ -4,6 +4,7 @@ namespace Crater\Http\Controllers\V1\Admin\Update;
 
 use Crater\Http\Controllers\Controller;
 use Crater\Space\Updater;
+use Crater\Support\Updates\UpdatesGuard;
 use Illuminate\Http\Request;
 
 class DownloadUpdateController extends Controller
@@ -16,6 +17,10 @@ class DownloadUpdateController extends Controller
      */
     public function __invoke(Request $request)
     {
+        if (! UpdatesGuard::inPlaceAllowed()) {
+            return UpdatesGuard::denied();
+        }
+
         if ((! $request->user()) || (! $request->user()->isOwner())) {
             return response()->json([
                 'success' => false,
@@ -27,7 +32,14 @@ class DownloadUpdateController extends Controller
             'version' => 'required',
         ]);
 
-        $path = Updater::download($request->version);
+        try {
+            $path = Updater::download($request->version);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage(),
+            ], 422);
+        }
 
         return response()->json([
             'success' => true,

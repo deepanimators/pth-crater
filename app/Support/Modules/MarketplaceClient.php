@@ -40,7 +40,7 @@ class MarketplaceClient
     {
         $query = http_build_query(array_filter(['installation' => $this->settings->installationId()]));
 
-        return $this->base.'/modules/'.rawurlencode($slug).($query ? '?'.$query : '');
+        return $this->base.'/catalog/'.rawurlencode($slug).($query ? '?'.$query : '');
     }
 
     public function validateTarget(): ?string
@@ -103,6 +103,12 @@ class MarketplaceClient
     public function revocations(?string $since = null): array
     {
         return $this->request('GET', '/entitlements/revocations', array_filter(['since' => $since]));
+    }
+
+    /** Latest published release of a product (e.g. tuc-book, tuc-book-mobile). */
+    public function latestRelease(string $product, array $query = []): array
+    {
+        return $this->request('GET', '/products/'.rawurlencode($product).'/releases/latest', $query);
     }
 
     public function checkout(array $payload): array

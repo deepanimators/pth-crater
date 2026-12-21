@@ -96,7 +96,7 @@
             </BaseButton>
 
             <a
-              :href="`${globalStore.config.base_url}/auth/customer/register`"
+              :href="`${globalStore.config.base_url}/signup`"
               class="mt-6 block"
               target="_blank"
             >

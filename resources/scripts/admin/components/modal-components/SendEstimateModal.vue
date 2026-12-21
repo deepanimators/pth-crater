@@ -153,6 +153,13 @@ import { useEstimateStore } from '@/scripts/admin/stores/estimate'
 import { useNotificationStore } from '@/scripts/stores/notification'
 import { useCompanyStore } from '@/scripts/admin/stores/company'
 import { useMailDriverStore } from '@/scripts/admin/stores/mail-driver'
+import RecipientsInput from '@/scripts/admin/components/RecipientsInput.vue'
+import {
+  isValidEmailList,
+  isValidOptionalEmailList,
+  defaultRecipients,
+  recipientChoices,
+} from '@/scripts/helpers/email-list'
 
 const modalStore = useModalStore()
 const estimateStore = useEstimateStore()

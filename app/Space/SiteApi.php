@@ -16,7 +16,7 @@ trait SiteApi
         $headers['headers'] = [
             'Accept' => 'application/json',
             'Referer' => url('/'),
-            'crater' => Setting::getSetting('version'),
+            'crater' => \Crater\Support\Updates\AppVersion::current(),
             'Authorization' => 'Bearer '.($token ?: app(\Crater\Support\Modules\MarketplaceSettings::class)->installToken()),
         ];
 

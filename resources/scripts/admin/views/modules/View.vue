@@ -244,7 +244,7 @@
         <!-- If Module is not purchased -->
         <a
           v-if="!moduleData.purchased"
-          :href="`${globalStore.config.base_url}/modules/${moduleData.slug}`"
+          :href="`${globalStore.config.base_url}/catalog/${moduleData.slug}`"
           target="_blank"
           class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2"
         >

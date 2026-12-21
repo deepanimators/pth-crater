@@ -3,8 +3,9 @@
 namespace Crater\Http\Controllers\V1\Admin\Update;
 
 use Crater\Http\Controllers\Controller;
-use Crater\Models\Setting;
 use Crater\Space\Updater;
+use Crater\Support\Updates\ReleaseService;
+use Crater\Support\Updates\UpdatesGuard;
 use Illuminate\Http\Request;
 
 class UpdateController extends Controller
@@ -12,6 +13,10 @@ class UpdateController extends Controller
     public function download(Request $request)
     {
         $this->authorize('manage update app');
+
+        if (! UpdatesGuard::inPlaceAllowed()) {
+            return UpdatesGuard::denied();
+        }
 
         $request->validate([
             'version' => 'required',
@@ -28,6 +33,10 @@ class UpdateController extends Controller
     public function unzip(Request $request)
     {
         $this->authorize('manage update app');
+
+        if (! UpdatesGuard::inPlaceAllowed()) {
+            return UpdatesGuard::denied();
+        }
 
         $request->validate([
             'path' => 'required',
@@ -52,6 +61,10 @@ class UpdateController extends Controller
     {
         $this->authorize('manage update app');
 
+        if (! UpdatesGuard::inPlaceAllowed()) {
+            return UpdatesGuard::denied();
+        }
+
         $request->validate([
             'path' => 'required',
         ]);
@@ -68,6 +81,10 @@ class UpdateController extends Controller
     {
         $this->authorize('manage update app');
 
+        if (! UpdatesGuard::inPlaceAllowed()) {
+            return UpdatesGuard::denied();
+        }
+
         Updater::migrateUpdate();
 
         return response()->json([
@@ -78,6 +95,10 @@ class UpdateController extends Controller
     public function finishUpdate(Request $request)
     {
         $this->authorize('manage update app');
+
+        if (! UpdatesGuard::inPlaceAllowed()) {
+            return UpdatesGuard::denied();
+        }
 
         $request->validate([
             'installed' => 'required',
@@ -93,9 +114,20 @@ class UpdateController extends Controller
     {
         $this->authorize('manage update app');
 
-        set_time_limit(600); // 10 minutes
+        set_time_limit(60);
 
-        $json = Updater::checkForUpdate(Setting::getSetting('version'));
+        // The update check talks to the TUC Now marketplace; never fail the page when it is unreachable.
+        try {
+            $json = Updater::checkForUpdate(Setting::getSetting('version'));
+        } catch (\Throwable $e) {
+            report($e);
+
+            $json = [
+                'success' => false,
+                'is_available' => false,
+                'message' => 'Could not reach the TUC Now marketplace to check for updates.',
+            ];
+        }
 
         return response()->json($json);
     }

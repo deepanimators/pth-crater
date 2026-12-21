@@ -3,17 +3,14 @@
 namespace Crater\Http\Controllers\V1\Admin\Update;
 
 use Crater\Http\Controllers\Controller;
-use Crater\Models\Setting;
-use Crater\Space\Updater;
+use Crater\Support\Updates\ReleaseService;
 use Illuminate\Http\Request;
 
 class CheckVersionController extends Controller
 {
     /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     * Latest TUC Book release from the TUC Now marketplace (tucnow.in). Never fails with a 500:
+     * an unreachable or unconfigured marketplace simply means "no update information".
      */
     public function __invoke(Request $request)
     {
@@ -24,9 +21,17 @@ class CheckVersionController extends Controller
             ], 401);
         }
 
-        set_time_limit(600); // 10 minutes
-
-        $json = Updater::checkForUpdate(Setting::getSetting('version'));
+        try {
+            $json = app(ReleaseService::class)->check((string) $request->query('channel', 'stable'));
+        } catch (\Throwable $e) {
+            report($e);
+            $json = [
+                'is_available' => false,
+                'current' => \Crater\Support\Updates\AppVersion::current(),
+                'version' => null,
+                'message' => 'marketplace_unreachable',
+            ];
+        }
 
         return response()->json($json);
     }

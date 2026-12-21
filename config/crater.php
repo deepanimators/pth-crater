@@ -46,7 +46,7 @@ return [
     /*
     * Marketplace url.
     */
-    'base_url' => 'https://craterapp.com',
+    'base_url' => env('MARKETPLACE_URL', 'https://tucnow.in'),
 
     /*
     * List of languages supported by Crater.

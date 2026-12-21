@@ -127,7 +127,7 @@
           class="w-8 h-8 text-lg leading-none text-gray-600 bg-white border border-gray-300 border-solid rounded-md disabled:opacity-40"
           :disabled="zoom <= 1"
           :aria-label="$t('general.zoom_out')"
-          @click="changeZoom(-0.25)"
+          @click="changeZoom(-0.5)"
         >
           −
         </button>
@@ -137,9 +137,9 @@
         <button
           type="button"
           class="w-8 h-8 text-lg leading-none text-gray-600 bg-white border border-gray-300 border-solid rounded-md disabled:opacity-40"
-          :disabled="zoom >= 2"
+          :disabled="zoom >= 3"
           :aria-label="$t('general.zoom_in')"
-          @click="changeZoom(0.25)"
+          @click="changeZoom(0.5)"
         >
           +
         </button>
@@ -343,7 +343,7 @@ function setMode(value) {
 }
 
 function changeZoom(delta) {
-  zoom.value = Math.min(2, Math.max(1, Math.round((zoom.value + delta) * 100) / 100))
+  zoom.value = Math.min(3, Math.max(1, Math.round((zoom.value + delta) * 100) / 100))
 }
 
 function onMediaChange(e) {

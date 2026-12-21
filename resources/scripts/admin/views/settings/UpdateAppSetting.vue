@@ -3,133 +3,205 @@
     :title="$t('settings.update_app.title')"
     :description="$t('settings.update_app.description')"
   >
-    <div class="pb-8 ml-0">
-      <label class="text-sm not-italic font-medium input-label">
-        {{ $t('settings.update_app.current_version') }}
-      </label>
-
-      <div
-        class="
-          box-border
-          flex
-          w-16
-          p-3
-          my-2
-          text-sm text-gray-600
-          bg-gray-200
-          border border-gray-200 border-solid
-          rounded-md
-          version
-        "
-      >
-        {{ currentVersion }}
+    <div class="pb-8 ml-0 w-full max-w-3xl">
+      <!-- where updates come from -->
+      <div class="flex p-4 mb-6 rounded-md bg-primary-50">
+        <BaseIcon
+          name="InformationCircleIcon"
+          class="w-5 h-5 shrink-0 text-primary-400"
+          aria-hidden="true"
+        />
+        <p class="ml-3 text-sm leading-5 text-primary-700">
+          {{ $t('settings.update_app.marketplace_notice') }}
+          <a
+            :href="marketplaceUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium underline text-primary-800"
+          >
+            {{ marketplaceHost }}
+          </a>
+        </p>
       </div>
 
-      <BaseButton
-        :loading="isCheckingforUpdate"
-        :disabled="isCheckingforUpdate || isUpdating"
-        variant="primary-outline"
-        class="mt-6"
-        @click="checkUpdate"
-      >
-        {{ $t('settings.update_app.check_update') }}
-      </BaseButton>
-
-      <BaseDivider v-if="isUpdateAvailable" class="mt-6 mb-4" />
-
-      <div v-show="!isUpdating" v-if="isUpdateAvailable" class="mt-4 content">
-        <BaseHeading type="heading-title" class="mb-2">
-          {{ $t('settings.update_app.avail_update') }}
-        </BaseHeading>
-
-        <div class="rounded-md bg-primary-50 p-4 mb-3">
-          <div class="flex">
-            <div class="shrink-0">
-              <BaseIcon
-                name="InformationCircleIcon"
-                class="h-5 w-5 text-primary-400"
-                aria-hidden="true"
-              />
-            </div>
-            <div class="ml-3">
-              <h3 class="text-sm font-medium text-primary-800">
-                {{ $t('general.note') }}
-              </h3>
-              <div class="mt-2 text-sm text-primary-700">
-                <p>
-                  {{ $t('settings.update_app.update_warning') }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <label class="text-sm not-italic font-medium input-label">
-          {{ $t('settings.update_app.next_version') }}
-        </label>
-        <br />
-        <div
-          class="
-            box-border
-            flex
-            w-16
-            p-3
-            my-2
-            text-sm text-gray-600
-            bg-gray-200
-            border border-gray-200 border-solid
-            rounded-md
-            version
-          "
-        >
-          {{ updateData.version }}
-        </div>
-
-        <div
-          class="
-            pl-5
-            mt-4
-            mb-8
-            text-sm
-            leading-snug
-            text-gray-500
-            update-description
-          "
-          style="white-space: pre-wrap; max-width: 480px"
-          v-html="description"
-        ></div>
-
-        <label class="text-sm not-italic font-medium input-label">
-          {{ $t('settings.update_app.requirements') }}
-        </label>
-
-        <table class="w-1/2 mt-2 border-2 border-gray-200 BaseTable-fixed">
-          <tr
-            v-for="(ext, i) in requiredExtentions"
-            :key="i"
-            class="p-2 border-2 border-gray-200"
+      <!-- current version + check -->
+      <div class="flex flex-wrap items-end gap-4">
+        <div>
+          <label class="block text-sm not-italic font-medium input-label">
+            {{ $t('settings.update_app.current_version') }}
+          </label>
+          <span
+            class="inline-flex items-center px-3 py-2 mt-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-200 rounded-md version"
           >
-            <td width="70%" class="p-2 text-sm truncate">
-              {{ i }}
-            </td>
-            <td width="30%" class="p-2 text-sm text-right">
-              <span
-                v-if="ext"
-                class="inline-block w-4 h-4 ml-3 mr-2 bg-green-500 rounded-full"
-              />
-              <span
-                v-else
-                class="inline-block w-4 h-4 ml-3 mr-2 bg-red-500 rounded-full"
-              />
-            </td>
-          </tr>
-        </table>
+            {{ currentVersion || '—' }}
+          </span>
+        </div>
 
-        <BaseButton class="mt-10" variant="primary" @click="onUpdateApp">
-          {{ $t('settings.update_app.update') }}
+        <BaseButton
+          :loading="isCheckingforUpdate"
+          :disabled="isCheckingforUpdate || isUpdating"
+          variant="primary-outline"
+          @click="checkUpdate"
+        >
+          {{ $t('settings.update_app.check_update') }}
         </BaseButton>
       </div>
 
+      <!-- status messages -->
+      <div
+        v-if="statusMessage"
+        class="p-4 mt-6 text-sm rounded-md"
+        :class="
+          statusType === 'error'
+            ? 'bg-red-50 text-red-700'
+            : 'bg-gray-50 text-gray-600'
+        "
+      >
+        <p>{{ statusMessage }}</p>
+        <router-link
+          v-if="needsConnection"
+          to="/admin/modules"
+          class="inline-block mt-2 font-medium underline text-primary-500"
+        >
+          {{ $t('settings.update_app.connect_marketplace') }}
+        </router-link>
+      </div>
+
+      <BaseDivider v-if="isUpdateAvailable" class="mt-6 mb-4" />
+
+      <!-- update available -->
+      <div v-show="!isUpdating" v-if="isUpdateAvailable" class="mt-4 content">
+        <BaseHeading type="heading-title" class="mb-3">
+          {{ $t('settings.update_app.avail_update') }}
+        </BaseHeading>
+
+        <dl class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div>
+            <dt class="text-xs font-medium text-gray-500 uppercase">
+              {{ $t('settings.update_app.latest_version') }}
+            </dt>
+            <dd class="mt-1">
+              <span
+                class="inline-flex px-3 py-1 text-sm font-semibold rounded-md bg-primary-100 text-primary-800"
+              >
+                {{ updateData.version }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium text-gray-500 uppercase">
+              {{ $t('settings.update_app.released_on') }}
+            </dt>
+            <dd class="mt-1 text-sm text-gray-700">{{ releasedOn }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium text-gray-500 uppercase">
+              {{ $t('settings.update_app.channel') }}
+            </dt>
+            <dd class="mt-1">
+              <span
+                class="inline-flex px-2 py-1 text-xs font-medium text-gray-700 uppercase bg-gray-100 rounded-md"
+              >
+                {{ updateData.channel }}
+              </span>
+            </dd>
+          </div>
+          <div v-if="updateData.mandatory">
+            <dt class="text-xs font-medium text-gray-500 uppercase">&nbsp;</dt>
+            <dd class="mt-1">
+              <span
+                class="inline-flex px-2 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-md"
+              >
+                {{ $t('settings.update_app.mandatory') }}
+              </span>
+            </dd>
+          </div>
+        </dl>
+
+        <div v-if="changelogHtml" class="mt-6">
+          <label class="block text-sm not-italic font-medium input-label">
+            {{ $t('settings.update_app.release_notes') }}
+          </label>
+          <div
+            class="mt-2 text-sm leading-6 text-gray-600 break-words update-description"
+            v-html="changelogHtml"
+          ></div>
+        </div>
+
+        <div v-if="requirementRows.length" class="mt-6">
+          <label class="block text-sm not-italic font-medium input-label">
+            {{ $t('settings.update_app.requirements') }}
+          </label>
+          <table class="w-full mt-2 border border-gray-200 sm:w-2/3">
+            <tr
+              v-for="row in requirementRows"
+              :key="row.label"
+              class="border-b border-gray-200 last:border-b-0"
+            >
+              <td class="p-2 text-sm truncate">{{ row.label }}</td>
+              <td class="p-2 text-right">
+                <span
+                  :class="row.ok ? 'bg-green-500' : 'bg-red-500'"
+                  class="inline-block w-3 h-3 rounded-full"
+                />
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- marketplace-rolled-out updates (Git / Vercel deployments) -->
+        <div v-if="!inPlaceEnabled" class="p-4 mt-6 rounded-md bg-gray-50">
+          <p class="text-sm leading-5 text-gray-600">
+            {{ $t('settings.update_app.rollout_notice') }}
+          </p>
+          <p v-if="deployNotes" class="mt-2 text-sm text-gray-500">
+            {{ deployNotes }}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3 mt-6">
+          <a
+            v-if="releaseNotesUrl"
+            :href="releaseNotesUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <BaseButton type="button" variant="primary-outline">
+              {{ $t('settings.update_app.view_release_notes') }}
+            </BaseButton>
+          </a>
+
+          <a
+            v-if="!inPlaceEnabled && updateData.download && updateData.download.url"
+            :href="updateData.download.url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <BaseButton type="button" variant="primary-outline">
+              {{ $t('settings.update_app.download_signed') }}
+            </BaseButton>
+          </a>
+
+          <BaseButton
+            v-if="inPlaceEnabled"
+            variant="primary"
+            :disabled="!allowToUpdate"
+            @click="onUpdateApp"
+          >
+            {{ $t('settings.update_app.update') }}
+          </BaseButton>
+        </div>
+
+        <p
+          v-if="!inPlaceEnabled && updateData.download && updateData.download.sha256"
+          class="mt-3 text-xs text-gray-500 break-all"
+        >
+          {{ $t('settings.update_app.sha256') }}:
+          <code>{{ updateData.download.sha256 }}</code>
+        </p>
+      </div>
+
+      <!-- in-place progress (local development only) -->
       <div v-if="isUpdating" class="relative flex justify-between mt-4 content">
         <div>
           <h6 class="m-0 mb-3 font-medium sw-section-title">
@@ -150,14 +222,7 @@
         <li
           v-for="step in updateSteps"
           :key="step.stepUrl"
-          class="
-            flex
-            justify-between
-            w-full
-            py-3
-            border-b border-gray-200 border-solid
-            last:border-b-0
-          "
+          class="flex justify-between w-full py-3 border-b border-gray-200 border-solid last:border-b-0"
         >
           <p class="m-0 text-sm leading-8">{{ $t(step.translationKey) }}</p>
           <div class="flex flex-row items-center">
@@ -188,6 +253,7 @@ import { handleError } from '@/scripts/helpers/error-handling'
 import { useCompanyStore } from '@/scripts/admin/stores/company'
 import { useExchangeRateStore } from '@/scripts/admin/stores/exchange-rate'
 import { useDialogStore } from '@/scripts/stores/dialog'
+import { sanitizeHtml } from '@/scripts/helpers/sanitize-html'
 
 const notificationStore = useNotificationStore()
 const dialogStore = useDialogStore()
@@ -197,7 +263,14 @@ const exchangeRateStore = useExchangeRateStore()
 
 let isUpdateAvailable = ref(false)
 let isCheckingforUpdate = ref(false)
-let description = ref('')
+let changelogHtml = ref('')
+let inPlaceEnabled = ref(false)
+let marketplaceUrl = ref('https://tucnow.in')
+let releaseNotesUrl = ref('')
+let deployNotes = ref('')
+let statusMessage = ref('')
+let statusType = ref('info')
+let needsConnection = ref(false)
 let currentVersion = ref('')
 let requiredExtentions = ref(null)
 let deletedFiles = ref(null)
@@ -249,9 +322,12 @@ const updateSteps = reactive([
 ])
 
 const updateData = reactive({
-  isMinor: Boolean,
   installed: '',
   version: '',
+  channel: 'stable',
+  released_at: null,
+  mandatory: false,
+  download: null,
 })
 
 let minPhpVesrion = ref(null)
@@ -266,6 +342,28 @@ window.addEventListener('beforeunload', (event) => {
 
 axios.get('/api/v1/app/version').then((res) => {
   currentVersion.value = res.data.version
+  inPlaceEnabled.value = !!res.data.in_place_updates
+  if (res.data.marketplace_url) marketplaceUrl.value = res.data.marketplace_url
+})
+
+const marketplaceHost = computed(() =>
+  marketplaceUrl.value.replace(/^https?:\/\//, '')
+)
+
+const releasedOn = computed(() => {
+  if (!updateData.released_at) return '—'
+  const d = new Date(updateData.released_at)
+  return isNaN(d.getTime()) ? updateData.released_at : d.toLocaleDateString()
+})
+
+const requirementRows = computed(() => {
+  const rows = []
+  if (requiredExtentions.value) {
+    Object.keys(requiredExtentions.value).forEach((k) =>
+      rows.push({ label: k, ok: !!requiredExtentions.value[k] })
+    )
+  }
+  return rows
 })
 
 // comapnyStore
@@ -304,31 +402,52 @@ function statusClass(step) {
 }
 
 async function checkUpdate() {
+  statusMessage.value = ''
+  needsConnection.value = false
+  isUpdateAvailable.value = false
+
   try {
     isCheckingforUpdate.value = true
-    let response = await axios.get('/api/v1/check/update')
+    const { data } = await axios.get('/api/v1/check/update')
     isCheckingforUpdate.value = false
-    if (!response.data.version) {
-      notificationStore.showNotification({
-        title: 'Info!',
-        type: 'info',
-        message: t('settings.update_app.latest_message'),
-      })
+
+    if (data.marketplace_url) marketplaceUrl.value = data.marketplace_url
+    releaseNotesUrl.value = data.release_notes_url || ''
+    inPlaceEnabled.value = !!data.in_place_enabled
+    if (data.current) currentVersion.value = data.current
+
+    if (!data.is_available || !data.version) {
+      statusType.value = data.error ? 'error' : 'info'
+      needsConnection.value = data.message === 'connect_marketplace'
+      statusMessage.value =
+        data.message === 'connect_marketplace'
+          ? t('settings.update_app.not_connected')
+          : data.message === 'marketplace_unreachable'
+          ? t('settings.update_app.unreachable')
+          : t('settings.update_app.latest_message')
       return
     }
 
-    if (response.data) {
-      updateData.isMinor = response.data.is_minor
-      updateData.version = response.data.version.version
-      description.value = response.data.version.description
-      requiredExtentions.value = response.data.version.extensions
-      isUpdateAvailable.value = true
-      minPhpVesrion.value = response.data.version.minimum_php_version
-      deletedFiles.value = response.data.version.deleted_files
+    const v = data.version
+    updateData.version = v.version
+    updateData.channel = v.channel || 'stable'
+    updateData.released_at = v.released_at
+    updateData.mandatory = !!v.mandatory
+    updateData.download = v.download || null
+    changelogHtml.value = sanitizeHtml(v.changelog_html || '')
+    deployNotes.value = v.deploy_notes || ''
+
+    const req = {}
+    if (v.requires && v.requires.php) {
+      req['php (' + v.requires.php + ')'] = v.requires.php_ok !== false
     }
+    requiredExtentions.value = Object.keys(req).length ? req : null
+    isUpdateAvailable.value = true
   } catch (e) {
     isUpdateAvailable.value = false
     isCheckingforUpdate.value = false
+    statusType.value = 'error'
+    statusMessage.value = t('settings.update_app.unreachable')
     handleError(e)
   }
 }

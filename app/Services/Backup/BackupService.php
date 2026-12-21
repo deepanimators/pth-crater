@@ -20,6 +20,9 @@ use RuntimeException;
  */
 class BackupService
 {
+    /** @var \Illuminate\Database\Connection dedicated export connection */
+    protected $conn;
+
     public const DIRECTORY = 'backups';
     public const MAGIC = 'CRBK1';
     public const KEEP = 30;
@@ -141,20 +144,26 @@ class BackupService
 
     protected function buildArchive(): string
     {
-        $pdo = DB::connection()->getPdo();
-
         if (DB::connection()->getDriverName() !== 'pgsql') {
             throw new RuntimeException('Database export currently supports PostgreSQL only.');
         }
 
-        DB::beginTransaction();
+        // Dedicated connection: the request may already be inside a transaction (audit/ledger hooks),
+        // and SET TRANSACTION fails (aborting everything after it) unless it is the first statement.
+        config(['database.connections.backup_export' => config('database.connections.'.config('database.default'))]);
+        DB::purge('backup_export');
+        $this->conn = DB::connection('backup_export');
+        $pdo = $this->conn->getPdo();
+
+        $this->conn->beginTransaction();
 
         try {
-            DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+            $this->conn->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
 
             $files = $this->export($pdo);
         } finally {
-            DB::rollBack();
+            $this->conn->rollBack();
+            DB::disconnect('backup_export');
         }
 
         $tar = '';
@@ -171,9 +180,9 @@ class BackupService
         $stamp = date('Ymd-His');
         $tables = array_map(function ($r) {
             return $r->table_name;
-        }, DB::select("select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1"));
+        }, $this->conn->select("select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1"));
 
-        $sequences = DB::select("select sequencename, data_type, start_value, increment_by, last_value from pg_sequences where schemaname='public'");
+        $sequences = $this->conn->select("select sequencename, data_type, start_value, increment_by, last_value from pg_sequences where schemaname='public'");
 
         $ddl = ["-- Crater database export {$stamp} (schema)", "SET client_encoding = 'UTF8';", ''];
 
@@ -183,7 +192,7 @@ class BackupService
 
         // One round trip for every table's columns (each query costs a network hop).
         $columns = [];
-        foreach (DB::select(
+        foreach ($this->conn->select(
             "select c.relname as t, a.attname as n, format_type(a.atttypid,a.atttypmod) as ty, a.attnotnull as nn, pg_get_expr(d.adbin,d.adrelid) as df
              from pg_attribute a
              join pg_class c on c.oid=a.attrelid and c.relkind='r' and c.relnamespace='public'::regnamespace
@@ -198,12 +207,12 @@ class BackupService
         }
 
         $constraints = [];
-        foreach (DB::select("select conrelid::regclass::text as rel, conname, pg_get_constraintdef(oid) as def from pg_constraint
+        foreach ($this->conn->select("select conrelid::regclass::text as rel, conname, pg_get_constraintdef(oid) as def from pg_constraint
                              where connamespace='public'::regnamespace and contype<>'n' order by (contype='f'), conname") as $c) {
             $constraints[] = 'ALTER TABLE '.$c->rel.' ADD CONSTRAINT "'.$c->conname.'" '.$c->def.';';
         }
 
-        foreach (DB::select("select indexdef from pg_indexes where schemaname='public'
+        foreach ($this->conn->select("select indexdef from pg_indexes where schemaname='public'
                              and indexname not in (select conname from pg_constraint where connamespace='public'::regnamespace) order by 1") as $i) {
             $constraints[] = $i->indexdef.';';
         }
