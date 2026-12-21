@@ -207,7 +207,10 @@ Route::prefix('/v1')->group(function () {
     // Plaid webhook (public by design; inert until Plaid is configured, see PlaidController::webhook)
     Route::post('/accounting/plaid/webhook', [PlaidController::class, 'webhook']);
 
-    Route::middleware(['auth:sanctum', 'mfa', 'company'])->group(function () {
+    // Marketplace -> platform webhooks (signed with the install secret; see MarketplaceWebhookController)
+    Route::post('/marketplace/webhook', \Crater\Http\Controllers\V1\Admin\Modules\MarketplaceWebhookController::class)->middleware('throttle:60,1');
+
+    Route::middleware(['auth:sanctum', 'mfa', 'company', 'idempotent'])->group(function () {
         Route::middleware(['bouncer'])->group(function () {
 
             // Bootstrap

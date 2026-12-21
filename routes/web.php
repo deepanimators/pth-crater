@@ -43,6 +43,9 @@ Route::get('/storage/{path}', function (string $path) {
 // Licence refresh trigger for Vercel Cron (guarded by CRON_SECRET; 404 when unset)
 Route::get('/internal/modules/refresh', InternalRefreshController::class);
 
+// HTTP scheduler (recurring invoices, overdue sweeps, licence refresh, usage flush); same CRON_SECRET guard
+Route::match(['GET', 'POST'], '/internal/cron/run', \Crater\Http\Controllers\V1\Admin\InternalCronController::class);
+
 Route::get('/modules/styles/{style}', StyleController::class);
 
 Route::get('/modules/scripts/{script}', ScriptController::class);

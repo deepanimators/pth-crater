@@ -17,6 +17,9 @@ class PurchaseNumbers
         'bill' => ['bills', 'bill_number', 'bill_number_format', '{{SERIES:BILL}}{{DELIMITER:-}}{{SEQUENCE:6}}{{DELIMITER:/}}{{DATE_FORMAT:m}}{{DELIMITER:/}}{{DATE_FORMAT:Y}}'],
         'bill_payment' => ['bill_payments', 'payment_number', 'bill_payment_number_format', '{{SERIES:PAYOUT}}{{DELIMITER:-}}{{SEQUENCE:6}}'],
         'vendor_estimate' => ['vendor_estimates', 'estimate_number', 'vendor_estimate_number_format', '{{SERIES:VEST}}{{DELIMITER:-}}{{SEQUENCE:6}}'],
+        // sales notes share one sequence (like INV/BOS): CN-000001/12/2026, DN-000002/12/2026
+        'credit_note' => ['sales_notes', 'note_number', 'credit_note_number_format', '{{SERIES:CN}}{{DELIMITER:-}}{{SEQUENCE:6}}{{DELIMITER:/}}{{DATE_FORMAT:m}}{{DELIMITER:/}}{{DATE_FORMAT:Y}}'],
+        'debit_note' => ['sales_notes', 'note_number', 'debit_note_number_format', '{{SERIES:DN}}{{DELIMITER:-}}{{SEQUENCE:6}}{{DELIMITER:/}}{{DATE_FORMAT:m}}{{DELIMITER:/}}{{DATE_FORMAT:Y}}'],
     ];
 
     /**

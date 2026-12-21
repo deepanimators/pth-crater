@@ -799,7 +799,10 @@
     "load_failed": "Nevarēja ielādēt moduļus",
     "retry": "Mēģināt vēlreiz",
     "view_marketplace": "Skatīt marketplace",
-    "bundled_note": "Ar TUC Book piegādātie moduļi ir norādīti zemāk. Savienojieties ar marketplace, lai iegādātos vairāk un uzturētu licences aktuālas."
+    "bundled_note": "Ar TUC Book piegādātie moduļi ir norādīti zemāk. Savienojieties ar marketplace, lai iegādātos vairāk un uzturētu licences aktuālas.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Lietotāji",

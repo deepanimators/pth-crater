@@ -38,9 +38,21 @@ class MarketplaceClient
     /** Public link to buy a module on the marketplace site. */
     public function buyUrl(string $slug): string
     {
-        $query = http_build_query(array_filter(['installation' => $this->settings->installationId()]));
+        $query = http_build_query(array_filter([
+            'installation' => $this->settings->installationId(),
+            // where the marketplace sends the buyer back after checkout (the 402 card shows a success banner)
+            'return_url' => self::returnUrl($slug),
+        ]));
 
         return $this->base.'/catalog/'.rawurlencode($slug).($query ? '?'.$query : '');
+    }
+
+    /** Same-origin return URL after a purchase; built from APP_URL only (never from request input). */
+    public static function returnUrl(string $slug): ?string
+    {
+        $app = rtrim((string) config('app.url'), '/');
+
+        return $app === '' ? null : $app.'/admin/modules/'.rawurlencode($slug).'?checkout=success';
     }
 
     public function validateTarget(): ?string
@@ -111,6 +123,38 @@ class MarketplaceClient
         return $this->request('GET', '/products/'.rawurlencode($product).'/releases/latest', $query);
     }
 
+    /** Metering batch; the idempotency key is stable per batch so a retry can never double count. */
+    public function usage(array $events, string $idempotencyKey): array
+    {
+        return $this->request('POST', '/usage', ['events' => $events], null, true, $idempotencyKey);
+    }
+
+    /** Public JWKS (no token needed). Same TLS / no-redirect / timeout rules as every other call. */
+    public function jwks(string $url): array
+    {
+        $parts = parse_url($url);
+        $base = parse_url($this->base);
+
+        // JWKS must come from the marketplace host itself, over https (unless local dev escape hatch).
+        if ($this->validateTarget() !== null || ($parts['host'] ?? null) !== ($base['host'] ?? '')
+            || (($parts['scheme'] ?? '') !== 'https' && ! (bool) config('marketplace.allow_insecure'))) {
+            return $this->failure(0, 'jwks_url_not_allowed');
+        }
+
+        try {
+            $cfg = (array) config('marketplace.http');
+            $response = Http::withOptions(['verify' => true, 'allow_redirects' => false, 'connect_timeout' => $cfg['connect_timeout'] ?? 3])
+                ->timeout($cfg['timeout'] ?? 8)->acceptJson()->get($url);
+        } catch (\Throwable $e) {
+            return $this->failure(0, 'network_error', $e->getMessage());
+        }
+
+        $json = $response->json();
+
+        return ['ok' => $response->successful() && is_array($json), 'status' => $response->status(),
+            'data' => is_array($json) ? $json : [], 'error' => $response->successful() ? null : 'upstream_error', 'headers' => $response->headers()];
+    }
+
     public function checkout(array $payload): array
     {
         return $this->request('POST', '/checkout', $payload, null, true);
@@ -118,7 +162,7 @@ class MarketplaceClient
 
     // -------------------------------------------------------------------------------------------
 
-    protected function request(string $method, string $path, array $data = [], ?string $tokenOverride = null, bool $idempotent = false): array
+    protected function request(string $method, string $path, array $data = [], ?string $tokenOverride = null, bool $idempotent = false, ?string $idempotencyKey = null): array
     {
         if ($error = $this->validateTarget()) {
             return $this->failure(0, $error);
@@ -137,7 +181,7 @@ class MarketplaceClient
         $body = $isGet ? '' : json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         try {
-            $pending = $this->pending($token, $method, $path.$query, $body, $idempotent);
+            $pending = $this->pending($token, $method, $path.$query, $body, $idempotent, $idempotencyKey);
             /** @var Response $response */
             $response = $isGet
                 ? $pending->get($url, $data)
@@ -163,7 +207,7 @@ class MarketplaceClient
         return ['ok' => $status === 304, 'status' => $status, 'data' => $data, 'error' => $code, 'message' => $message, 'headers' => $response->headers()];
     }
 
-    protected function pending(string $token, string $method, string $pathWithQuery, string $body, bool $idempotent): PendingRequest
+    protected function pending(string $token, string $method, string $pathWithQuery, string $body, bool $idempotent, ?string $idempotencyKey = null): PendingRequest
     {
         $cfg = (array) config('marketplace.http');
         $headers = [
@@ -178,7 +222,7 @@ class MarketplaceClient
         }
 
         if ($idempotent && $method !== 'GET') {
-            $headers['Idempotency-Key'] = (string) Str::uuid();
+            $headers['Idempotency-Key'] = $idempotencyKey ?: (string) Str::uuid();
         }
 
         // Optional request signing (once the marketplace issued an install secret at registration).

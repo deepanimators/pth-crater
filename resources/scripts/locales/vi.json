@@ -799,7 +799,10 @@
     "load_failed": "Không thể tải các mô-đun",
     "retry": "Thử lại",
     "view_marketplace": "Xem trên marketplace",
-    "bundled_note": "Các mô-đun đi kèm TUC Book được liệt kê bên dưới. Hãy kết nối với marketplace để mua thêm và giữ giấy phép luôn cập nhật."
+    "bundled_note": "Các mô-đun đi kèm TUC Book được liệt kê bên dưới. Hãy kết nối với marketplace để mua thêm và giữ giấy phép luôn cập nhật.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Người dùng",

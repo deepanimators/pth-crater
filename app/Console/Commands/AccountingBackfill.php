@@ -79,8 +79,9 @@ class AccountingBackfill extends Command
                 ->leftJoin('expense_categories', 'expense_categories.id', '=', 'expenses.expense_category_id')
                 ->where('expenses.company_id', $companyId)
                 ->select('expenses.*', 'expense_categories.name as category_name')->orderBy('expenses.id')->get();
+            $expenseTaxes = $posting->expenseTaxRows($expenses->pluck('id')->all());
             foreach ($expenses as $e) {
-                $items[] = ['source_type' => 'expense', 'source_id' => $e->id, 'entry' => $posting->buildExpenseEntry($e)];
+                $items[] = ['source_type' => 'expense', 'source_id' => $e->id, 'entry' => $posting->buildExpenseEntry($e, $expenseTaxes->get($e->id))];
             }
 
             $orphans = $posting->purgeOrphans($companyId);

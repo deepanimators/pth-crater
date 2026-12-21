@@ -799,7 +799,10 @@
     "load_failed": "Modüller yüklenemedi",
     "retry": "Tekrar dene",
     "view_marketplace": "Marketplace'te görüntüle",
-    "bundled_note": "TUC Book ile gelen modüller aşağıda listelenir. Daha fazlasını satın almak ve lisanslarınızı güncel tutmak için marketplace'e bağlanın."
+    "bundled_note": "TUC Book ile gelen modüller aşağıda listelenir. Daha fazlasını satın almak ve lisanslarınızı güncel tutmak için marketplace'e bağlanın.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Kullanıcılar",

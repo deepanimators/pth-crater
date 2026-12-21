@@ -620,6 +620,8 @@ class EntitlementService
             'account' => is_array($account) ? $account : null,
             'licence_phase' => $phase,
             'licence_version' => $this->settings->licenseVersion() ?: null,
+            'account_id' => $claims['_acct'] ?? null,
+            'seats_purchased' => $claims['_seats'] ?? null,
             'licence_expires_at' => $claims ? date('c', (int) $claims['exp']) : null,
             'grace_until' => $claims && $phase === 'grace' ? date('c', $this->verifier->graceUntil($claims)) : null,
             'last_checked_at' => $this->settings->get('marketplace_last_checked_at') ?: null,

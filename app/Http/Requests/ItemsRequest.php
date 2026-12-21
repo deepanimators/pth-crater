@@ -2,6 +2,7 @@
 
 namespace Crater\Http\Requests;
 
+use Crater\Support\Gst\GstSchema;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ItemsRequest extends FormRequest
@@ -23,7 +24,7 @@ class ItemsRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'name' => [
                 'required',
             ],
@@ -37,5 +38,12 @@ class ItemsRequest extends FormRequest
                 'nullable',
             ],
         ];
+
+        if (GstSchema::has('items', 'hsn_sac')) {
+            $rules['hsn_sac'] = ['nullable', 'regex:/^[0-9]{4,8}$/'];
+            $rules['gst_rate'] = ['nullable', 'numeric', 'min:0', 'max:100'];
+        }
+
+        return $rules;
     }
 }

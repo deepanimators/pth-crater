@@ -7,6 +7,7 @@ use Barryvdh\DomPDF\Facade as PDF;
 use Carbon\Carbon;
 use Crater\Mail\SendInvoiceMail;
 use Crater\Services\SerialNumberFormatter;
+use Crater\Support\Gst\GstSchema;
 use Crater\Traits\GeneratesPdfTrait;
 use Crater\Traits\HasCustomFieldsTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -523,6 +524,15 @@ class Invoice extends Model implements HasMedia
 
             if (array_key_exists('recurring_invoice_id', $invoiceItem)) {
                 unset($invoiceItem['recurring_invoice_id']);
+            }
+
+            // B2: snapshot the item's HSN/SAC on the line (only once the GST migration has run)
+            if (GstSchema::has('invoice_items', 'hsn_sac')) {
+                if (empty($invoiceItem['hsn_sac']) && ! empty($invoiceItem['item_id']) && GstSchema::has('items', 'hsn_sac')) {
+                    $invoiceItem['hsn_sac'] = Item::where('id', $invoiceItem['item_id'])->value('hsn_sac');
+                }
+            } else {
+                unset($invoiceItem['hsn_sac']);
             }
 
             $item = $invoice->items()->create($invoiceItem);

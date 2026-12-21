@@ -799,7 +799,10 @@
     "load_failed": "モジュールを読み込めませんでした",
     "retry": "もう一度試す",
     "view_marketplace": "マーケットプレイスで見る",
-    "bundled_note": "TUC Book に同梱のモジュールを以下に表示します。マーケットプレイスに接続すると、追加購入やライセンスの更新ができます。"
+    "bundled_note": "TUC Book に同梱のモジュールを以下に表示します。マーケットプレイスに接続すると、追加購入やライセンスの更新ができます。",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Users",

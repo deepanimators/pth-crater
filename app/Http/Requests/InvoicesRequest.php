@@ -5,6 +5,8 @@ namespace Crater\Http\Requests;
 use Crater\Models\CompanySetting;
 use Crater\Models\Customer;
 use Crater\Models\Invoice;
+use Crater\Services\Gst\GstTaxEngine;
+use Crater\Support\Gst\GstSchema;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -84,6 +86,11 @@ class InvoicesRequest extends FormRequest
             ],
         ];
 
+        if (GstSchema::has('invoices', 'place_of_supply')) {
+            $rules['place_of_supply'] = ['nullable', 'string', 'size:2', Rule::in(array_keys(config('gst.states')))];
+            $rules['reverse_charge'] = ['nullable', 'boolean'];
+        }
+
         $companyCurrency = CompanySetting::getSetting('currency', $this->header('company'));
 
         $customer = Customer::find($this->customer_id);
@@ -123,7 +130,14 @@ class InvoicesRequest extends FormRequest
         $exchange_rate = $company_currency != $current_currency ? $this->exchange_rate : 1;
         $currency = Customer::find($this->customer_id)->currency_id;
 
-        return collect($this->except('items', 'taxes'))
+        $gst = [];
+        if (GstSchema::has('invoices', 'place_of_supply') && $this->isMethod('POST') && ! $this->filled('place_of_supply')) {
+            // B2: remember where the supply was made at creation time (existing documents never change on edit)
+            $gst['place_of_supply'] = GstTaxEngine::defaultPlaceOfSupply((int) $this->header('company'), $this->customer_id);
+        }
+
+        $payload = collect($this->except('items', 'taxes'))
+            ->merge($gst)
             ->merge([
                 'creator_id' => $this->user()->id ?? null,
                 'status' => $this->has('invoiceSend') ? Invoice::STATUS_SENT : Invoice::STATUS_DRAFT,
@@ -141,5 +155,7 @@ class InvoicesRequest extends FormRequest
                 'currency_id' => $currency,
             ])
             ->toArray();
+
+        return GstSchema::only('invoices', $payload, ['place_of_supply', 'reverse_charge']);
     }
 }

@@ -799,7 +799,10 @@
     "load_failed": "Modul tidak dapat dimuat",
     "retry": "Coba lagi",
     "view_marketplace": "Lihat di marketplace",
-    "bundled_note": "Modul bawaan TUC Book tercantum di bawah. Hubungkan ke marketplace untuk membeli lebih banyak dan menjaga lisensi tetap terbaru."
+    "bundled_note": "Modul bawaan TUC Book tercantum di bawah. Hubungkan ke marketplace untuk membeli lebih banyak dan menjaga lisensi tetap terbaru.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Pengguna",

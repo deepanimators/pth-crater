@@ -132,7 +132,11 @@ class PostingService
         ];
     }
 
-    public function buildExpenseEntry(object $expense): ?array
+    /**
+     * @param \Illuminate\Support\Collection|array|null $taxes expense_taxes rows (GST contained in the amount); when
+     *        present the eligible part is posted to 1300 Input GST and the rest stays in the expense
+     */
+    public function buildExpenseEntry(object $expense, $taxes = null): ?array
     {
         $amount = (int) ($this->useBase($expense) && $expense->base_amount ? $expense->base_amount : $expense->amount);
 
@@ -142,14 +146,58 @@ class PostingService
 
         $account = $this->expenseAccountCode((int) $expense->company_id, $expense->expense_category_id, $expense->category_name ?? null);
 
+        // GST split: Dr Input GST per tax name (eligible only), expense = amount - input GST
+        $inputGst = [];
+        $rate = $this->useBase($expense) && (int) $expense->amount !== 0 ? $amount / (int) $expense->amount : 1.0;
+        foreach (collect($taxes ?: []) as $tax) {
+            $eligible = $tax->itc_eligible === true || $tax->itc_eligible === 1 || $tax->itc_eligible === '1' || $tax->itc_eligible === 't' || $tax->itc_eligible === 'true';
+            $part = (int) round((int) $tax->amount * $rate);
+            if ($eligible && $part > 0) {
+                $inputGst[(string) $tax->name] = ($inputGst[(string) $tax->name] ?? 0) + $part;
+            }
+        }
+        $inputTotal = min(array_sum($inputGst), $amount);
+        if ($inputTotal < array_sum($inputGst)) {
+            $inputGst = [];  // inconsistent split (more GST than the amount): ignore rather than post a negative expense
+            $inputTotal = 0;
+        }
+
+        $lines = [
+            ['account_code' => $account, 'debit' => $amount - $inputTotal, 'credit' => 0, 'customer_id' => $expense->customer_id, 'memo' => 'Expense'],
+        ];
+        foreach ($inputGst as $name => $part) {
+            $lines[] = ['account_code' => '1300', 'debit' => $part, 'credit' => 0, 'memo' => 'Input '.$name];
+        }
+        $lines[] = ['account_code' => $this->paymentAccountCode((int) $expense->company_id, $expense->payment_method_id), 'debit' => 0, 'credit' => $amount, 'memo' => 'Paid'];
+
         return [
             'date' => (string) $expense->expense_date,
             'memo' => 'Expense'.(! empty($expense->category_name) ? ' - '.$expense->category_name : '').(! empty($expense->notes) ? ': '.mb_substr(strip_tags((string) $expense->notes), 0, 80) : ''),
-            'lines' => [
-                ['account_code' => $account, 'debit' => $amount, 'credit' => 0, 'customer_id' => $expense->customer_id, 'memo' => 'Expense'],
-                ['account_code' => $this->paymentAccountCode((int) $expense->company_id, $expense->payment_method_id), 'debit' => 0, 'credit' => $amount, 'memo' => 'Paid'],
-            ],
+            'lines' => $lines,
         ];
+    }
+
+    /** expense_taxes rows of the given expenses, keyed by expense id (empty before the migration ran) */
+    public function expenseTaxRows(array $expenseIds)
+    {
+        if (! $expenseIds) {
+            return collect();
+        }
+
+        try {
+            if (! \Illuminate\Support\Facades\Schema::hasTable('expense_taxes')) {
+                return collect();
+            }
+
+            $rows = collect();
+            foreach (array_chunk($expenseIds, 400) as $chunk) {
+                $rows = $rows->merge(DB::table('expense_taxes')->whereIn('expense_id', $chunk)->get());
+            }
+
+            return $rows->groupBy('expense_id');
+        } catch (\Throwable $e) {
+            return collect();
+        }
     }
 
     // ---------------------------------------------------------------- per-document sync
@@ -221,7 +269,7 @@ class PostingService
             return 'removed';
         }
 
-        $entry = $this->buildExpenseEntry($expense);
+        $entry = $this->buildExpenseEntry($expense, $this->expenseTaxRows([(int) $id])->get((int) $id));
         app(LedgerService::class)->replaceForSource((int) $expense->company_id, 'expense', $id, $entry);
 
         return $entry ? 'posted' : 'removed';

@@ -799,7 +799,10 @@
     "load_failed": "تعذّر تحميل الوحدات",
     "retry": "حاول مرة أخرى",
     "view_marketplace": "عرض في السوق",
-    "bundled_note": "الوحدات المضمّنة مع TUC Book مدرجة أدناه. اتصل بالسوق لشراء المزيد وإبقاء التراخيص محدّثة."
+    "bundled_note": "الوحدات المضمّنة مع TUC Book مدرجة أدناه. اتصل بالسوق لشراء المزيد وإبقاء التراخيص محدّثة.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "المستخدمون",

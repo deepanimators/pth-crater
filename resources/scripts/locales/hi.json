@@ -799,7 +799,10 @@
     "load_failed": "मॉड्यूल लोड नहीं हो सके",
     "retry": "फिर कोशिश करें",
     "view_marketplace": "मार्केटप्लेस पर देखें",
-    "bundled_note": "TUC Book के साथ आए मॉड्यूल नीचे सूचीबद्ध हैं। और खरीदने और लाइसेंस अद्यतन रखने के लिए मार्केटप्लेस से जुड़ें।"
+    "bundled_note": "TUC Book के साथ आए मॉड्यूल नीचे सूचीबद्ध हैं। और खरीदने और लाइसेंस अद्यतन रखने के लिए मार्केटप्लेस से जुड़ें।",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "उपयोगकर्ताओं",

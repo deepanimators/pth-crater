@@ -799,7 +799,10 @@
     "load_failed": "Moduulien lataus epäonnistui",
     "retry": "Yritä uudelleen",
     "view_marketplace": "Näytä marketplacessa",
-    "bundled_note": "TUC Bookin mukana tulevat moduulit näkyvät alla. Yhdistä marketplaceen ostaaksesi lisää ja pitääksesi lisenssit ajan tasalla."
+    "bundled_note": "TUC Bookin mukana tulevat moduulit näkyvät alla. Yhdistä marketplaceen ostaaksesi lisää ja pitääksesi lisenssit ajan tasalla.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Käyttäjät",

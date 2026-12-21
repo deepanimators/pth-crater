@@ -799,7 +799,10 @@
     "load_failed": "Modulele nu au putut fi încărcate",
     "retry": "Încearcă din nou",
     "view_marketplace": "Vezi pe marketplace",
-    "bundled_note": "Modulele livrate cu TUC Book sunt listate mai jos. Conectați-vă la marketplace pentru a cumpăra mai multe și a ține licențele la zi."
+    "bundled_note": "Modulele livrate cu TUC Book sunt listate mai jos. Conectați-vă la marketplace pentru a cumpăra mai multe și a ține licențele la zi.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Users",

@@ -799,7 +799,10 @@
     "load_failed": "无法加载模块",
     "retry": "重试",
     "view_marketplace": "在应用市场中查看",
-    "bundled_note": "TUC Book 内置的模块列在下方。连接应用市场即可购买更多模块并保持许可证最新。"
+    "bundled_note": "TUC Book 内置的模块列在下方。连接应用市场即可购买更多模块并保持许可证最新。",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "用戶",

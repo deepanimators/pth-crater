@@ -799,7 +799,10 @@
     "load_failed": "Nije moguće učitati module",
     "retry": "Pokušaj ponovo",
     "view_marketplace": "Pogledaj na marketplaceu",
-    "bundled_note": "Moduli isporučeni uz TUC Book navedeni su u nastavku. Povežite se sa marketplaceom da biste kupili još i održali licence ažurnim."
+    "bundled_note": "Moduli isporučeni uz TUC Book navedeni su u nastavku. Povežite se sa marketplaceom da biste kupili još i održali licence ažurnim.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Korisnici",

@@ -22,8 +22,12 @@ class LicenseVerifier
 
     protected $skew;
 
-    public function __construct(?array $keys = null, ?string $issuer = null, ?string $audience = null, ?int $skew = null)
+    /** @var JwksKeyProvider|null optional JWKS key source (adds kids, never overrides static ones) */
+    protected $jwks;
+
+    public function __construct(?array $keys = null, ?string $issuer = null, ?string $audience = null, ?int $skew = null, ?JwksKeyProvider $jwks = null)
     {
+        $this->jwks = $jwks ?? ($keys === null ? new JwksKeyProvider() : null); // explicit key sets (tests/tools) stay static
         $this->keys = $keys ?? (array) config('marketplace.keys', []);
         $this->issuer = $issuer ?? config('marketplace.issuer');
         $this->audience = $audience ?? config('marketplace.audience');
@@ -65,6 +69,10 @@ class LicenseVerifier
         }
 
         $key = is_string($kid) ? ($this->keys[$kid] ?? null) : null;
+
+        if (! $key && is_string($kid) && $this->jwks && $this->jwks->enabled()) {
+            $key = $this->jwks->find($kid);
+        }
 
         if (! $key || empty($key['pem'])) {
             throw new LicenceException('unknown_kid');
@@ -112,6 +120,41 @@ class LicenseVerifier
         }
 
         $claims['_kid'] = $kid;
+
+        return self::normalize($claims);
+    }
+
+    /**
+     * Claims v2 (docs/marketplace contract 3.2) -> the shape the rest of the platform reads. Backwards
+     * compatible: v1 tokens (short keys m/st/plan/src/exp/cmp/lim) pass through unchanged; v2 long names
+     * (module/status/limits/source/companies) are mapped onto them without overriding short keys.
+     *
+     *  - per-entitlement `exp` (already honoured by EntitlementService)
+     *  - `acct`  -> `_acct` (organisation id), `seats.purchased` -> `_seats` (int|null)
+     *  - unknown claims are ignored (contract 9)
+     */
+    public static function normalize(array $claims): array
+    {
+        $map = ['module' => 'm', 'status' => 'st', 'limits' => 'lim', 'source' => 'src', 'companies' => 'cmp'];
+        $ent = [];
+
+        foreach ($claims['ent'] as $e) {
+            if (! is_array($e)) {
+                continue;
+            }
+            foreach ($map as $long => $short) {
+                if (! array_key_exists($short, $e) && array_key_exists($long, $e)) {
+                    $e[$short] = $e[$long];
+                }
+            }
+            $ent[] = $e;
+        }
+
+        $claims['ent'] = $ent;
+        $claims['_acct'] = isset($claims['acct']) && is_string($claims['acct']) ? $claims['acct'] : null;
+
+        $seats = $claims['seats']['purchased'] ?? ($claims['seats'] ?? null);
+        $claims['_seats'] = is_numeric($seats) && (int) $seats >= 0 ? (int) $seats : null;
 
         return $claims;
     }

@@ -135,24 +135,26 @@ template builder (F8) · performance budgets & i18n (E7/E8) · AI features (see 
 
 A tenant's security/IT team should be able to say "yes" to every line:
 
+Status on 2026-12-21 (verified in the repo, not in production): `[x]` done, `[~]` partial/built but unproven, `[ ]` missing. Detail in the "Implementation status" table of doc 03.
+
 **Security & identity**
-- [ ] MFA available and enforceable for owner/admin roles (A2)
-- [ ] Password ≥ 12 + breached-password check, login lockout/throttle, session/token expiry, active-session list (A5)
-- [ ] CORS restricted; per-route rate limits; WAF/bot protection in front (A11)
-- [ ] CSP (at least report-only), frame-ancestors, referrer/permissions policy, ZAP baseline clean (A12)
+- [~] MFA available and enforceable for owner/admin roles (A2)
+- [~] Password ≥ 12 + breached-password check, login lockout/throttle, session/token expiry, active-session list (A5)
+- [~] CORS restricted; per-route rate limits; WAF/bot protection in front (A11)
+- [~] CSP (at least report-only), frame-ancestors, referrer/permissions policy, ZAP baseline clean (A12)
 - [ ] Automated cross-tenant authorization test matrix in CI + global company scope + RLS on tenant tables (A13)
 - [ ] Supported runtime: PHP ≥ 8.3 on Laravel 13 (or 12 only as a short stop), dependency audit in CI (A1)
 
 **Compliance & audit**
-- [ ] Immutable edit log for all financial documents and settings, exportable, retained ≥ 8 years (A7/B1) [S1]
+- [~] Immutable edit log (built 2026-12-21: hash chain, append-only trigger, export; no tests, not proven in prod) for all financial documents and settings, exportable, retained ≥ 8 years (A7/B1) [S1]
 - [ ] GST data model (GSTIN, HSN/SAC, place of supply) and credit notes (B2/F1)
 - [ ] Bulk import/export with opening balances (F10)
 
 **Reliability & operations**
 - [ ] Scheduler and queues running (recurring invoices, status jobs, mail, PDFs) (C2/C3)
 - [ ] Error tracking, structured logs with request/company ids, uptime monitor, health endpoint, status page (C4)
-- [ ] Daily automated backups with an off-site copy; restore drill executed and timed; RPO/RTO published (C6)
-- [ ] Staging environment, CI from lock file, migration checklist, one-click rollback (C9/E2/E3)
+- [~] Daily automated backups with an off-site copy (manual encrypted export exists; no schedule/off-site/drill); restore drill executed and timed; RPO/RTO published (C6)
+- [~] Staging environment, CI from lock file (CI rewritten 2026-12-21, unproven; no staging; no rollback on Hobby), migration checklist, one-click rollback (C9/E2/E3)
 - [ ] Hosting on a commercially licensed, SLA-backed platform in an India region for enterprise customers (C1/B9)
 
 **Delivery & collections**
@@ -160,7 +162,7 @@ A tenant's security/IT team should be able to say "yes" to every line:
 - [ ] Online payment (UPI/cards/netbanking) with reconciliation (D3)
 
 **Quality**
-- [ ] Test suite green on Postgres with regression tests for every production incident class (E1)
+- [~] Test suite green on Postgres (CI job added 2026-12-21; baseline not yet proven green) with regression tests for every production incident class (E1)
 
 ---
 

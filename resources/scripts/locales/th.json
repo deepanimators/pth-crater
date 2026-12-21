@@ -799,7 +799,10 @@
     "load_failed": "ไม่สามารถโหลดโมดูลได้",
     "retry": "ลองอีกครั้ง",
     "view_marketplace": "ดูในมาร์เก็ตเพลส",
-    "bundled_note": "โมดูลที่มาพร้อม TUC Book แสดงไว้ด้านล่าง เชื่อมต่อกับมาร์เก็ตเพลสเพื่อซื้อเพิ่มและรักษาไลเซนส์ให้เป็นปัจจุบัน"
+    "bundled_note": "โมดูลที่มาพร้อม TUC Book แสดงไว้ด้านล่าง เชื่อมต่อกับมาร์เก็ตเพลสเพื่อซื้อเพิ่มและรักษาไลเซนส์ให้เป็นปัจจุบัน",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "ผู้ใช้งาน",

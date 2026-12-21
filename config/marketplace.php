@@ -78,6 +78,11 @@ return [
         filter_var(env('MARKETPLACE_ALLOW_TEST_KEYS_IN_PRODUCTION', false), FILTER_VALIDATE_BOOLEAN)
     ),
 
+    // Optional JWKS (e.g. https://tucnow.in/.well-known/jwks.json). Adds signing keys by `kid` on top of the
+    // static ones above (which always win). Empty = off (default; keys shipped with the release only).
+    'jwks_url' => (string) env('MARKETPLACE_JWKS_URL', ''),
+    'jwks_ttl' => (int) env('MARKETPLACE_JWKS_TTL', 600),
+
     // HTTP behaviour.
     'http' => [
         'connect_timeout' => (float) env('MARKETPLACE_CONNECT_TIMEOUT', 3),

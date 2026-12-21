@@ -799,7 +799,10 @@
     "load_failed": "Nepavyko įkelti modulių",
     "retry": "Bandyti dar kartą",
     "view_marketplace": "Žiūrėti marketplace",
-    "bundled_note": "Su TUC Book pateikti moduliai išvardyti žemiau. Prisijunkite prie marketplace, kad įsigytumėte daugiau ir išlaikytumėte licencijas aktualias."
+    "bundled_note": "Su TUC Book pateikti moduliai išvardyti žemiau. Prisijunkite prie marketplace, kad įsigytumėte daugiau ir išlaikytumėte licencijas aktualias.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Vartotojai",

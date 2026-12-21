@@ -799,7 +799,10 @@
     "load_failed": "Moduly sa nepodarilo načítať",
     "retry": "Skúsiť znova",
     "view_marketplace": "Zobraziť na marketplace",
-    "bundled_note": "Moduly dodávané s TUC Book sú uvedené nižšie. Pripojte sa k marketplace, aby ste mohli kúpiť ďalšie a udržiavať licencie aktuálne."
+    "bundled_note": "Moduly dodávané s TUC Book sú uvedené nižšie. Pripojte sa k marketplace, aby ste mohli kúpiť ďalšie a udržiavať licencie aktuálne.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Uživatelia",

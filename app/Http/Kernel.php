@@ -75,6 +75,7 @@ class Kernel extends HttpKernel
         'cron-job' => \Crater\Http\Middleware\CronJobMiddleware::class,
         'customer-portal' => \Crater\Http\Middleware\CustomerPortalMiddleware::class,
         'module' => \Crater\Http\Middleware\EnsureModuleEnabled::class,
+        'idempotent' => \Crater\Http\Middleware\IdempotencyKey::class,
         'mfa' => \Crater\Http\Middleware\EnforceMfa::class,
     ];
 

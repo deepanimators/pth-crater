@@ -799,7 +799,10 @@
     "load_failed": "No se pudieron cargar los módulos",
     "retry": "Intentar de nuevo",
     "view_marketplace": "Ver en el marketplace",
-    "bundled_note": "Los módulos incluidos con TUC Book aparecen abajo. Conéctese al marketplace para comprar más y mantener las licencias al día."
+    "bundled_note": "Los módulos incluidos con TUC Book aparecen abajo. Conéctese al marketplace para comprar más y mantener las licencias al día.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Usuarios",

@@ -8,6 +8,9 @@
       "runtime": "vercel-php@0.5.5"
     }
   },
+  "crons": [
+    { "path": "/internal/cron/run", "schedule": "0 3 * * *" }
+  ],
   "routes": [
     { "src": "^/(index\\.php)?$", "dest": "/api/index.php" },
     { "src": "^/api/(?!index\\.php$)(.*)", "dest": "/api/index.php" },

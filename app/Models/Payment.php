@@ -6,6 +6,7 @@ use Barryvdh\DomPDF\Facade as PDF;
 use Carbon\Carbon;
 use Crater\Jobs\GeneratePaymentPdfJob;
 use Crater\Mail\SendPaymentMail;
+use Crater\Services\Accounting\PaymentAdvanceService;
 use Crater\Services\SerialNumberFormatter;
 use Crater\Traits\GeneratesPdfTrait;
 use Crater\Traits\HasCustomFieldsTrait;
@@ -156,9 +157,15 @@ class Payment extends Model implements HasMedia
     {
         $data = $request->getPaymentPayload();
 
+        // Only what the invoice still owes is applied to it; any excess (or the whole amount when no
+        // invoice was chosen) is kept as a customer advance (payment_advances).
+        $applied = 0;
         if ($request->invoice_id) {
             $invoice = Invoice::find($request->invoice_id);
-            $invoice->subtractInvoicePayment($request->amount);
+            $applied = min((int) $request->amount, max(0, (int) $invoice->due_amount));
+            if ($applied > 0) {
+                $invoice->subtractInvoicePayment($applied);
+            }
         }
 
         $payment = Payment::create($data);
@@ -173,6 +180,8 @@ class Payment extends Model implements HasMedia
         $payment->sequence_number = $serial->nextSequenceNumber;
         $payment->customer_sequence_number = $serial->nextCustomerSequenceNumber;
         $payment->save();
+
+        PaymentAdvanceService::sync($payment, (int) $payment->amount - $applied);
 
         $company_currency = CompanySetting::getSetting('currency', $request->header('company'));
 
@@ -200,20 +209,23 @@ class Payment extends Model implements HasMedia
     {
         $data = $request->getPaymentPayload();
 
-        if ($request->invoice_id && (! $this->invoice_id || $this->invoice_id !== $request->invoice_id)) {
-            $invoice = Invoice::find($request->invoice_id);
-            $invoice->subtractInvoicePayment($request->amount);
+        // release what this payment applied to its invoice, then apply what the new invoice still owes
+        // (excess stays a customer advance)
+        $oldApplied = $this->invoice_id ? PaymentAdvanceService::appliedToInvoice($this) : 0;
+        $newInvoice = $request->invoice_id ? Invoice::find($request->invoice_id) : null;
+        $sameInvoice = $newInvoice && (int) $this->invoice_id === (int) $newInvoice->id;
+        $newDue = $newInvoice ? (int) $newInvoice->due_amount + ($sameInvoice ? $oldApplied : 0) : 0;
+        $newApplied = $newInvoice ? min((int) $request->amount, max(0, $newDue)) : 0;
+
+        PaymentAdvanceService::assertCanShrinkTo($this, (int) $request->amount - $newApplied);
+
+        if ($this->invoice_id && $oldApplied > 0) {
+            $invoice = Invoice::find($this->invoice_id);
+            $invoice->addInvoicePayment(min($oldApplied, max(0, (int) $invoice->total - (int) $invoice->due_amount)));
         }
 
-        if ($this->invoice_id && (! $request->invoice_id || $this->invoice_id !== $request->invoice_id)) {
-            $invoice = Invoice::find($this->invoice_id);
-            $invoice->addInvoicePayment($this->amount);
-        }
-
-        if ($this->invoice_id && $this->invoice_id === $request->invoice_id && $request->amount !== $this->amount) {
-            $invoice = Invoice::find($this->invoice_id);
-            $invoice->addInvoicePayment($this->amount);
-            $invoice->subtractInvoicePayment($request->amount);
+        if ($newInvoice && $newApplied > 0) {
+            Invoice::find($newInvoice->id)->subtractInvoicePayment($newApplied);
         }
 
         $serial = (new SerialNumberFormatter())
@@ -225,6 +237,8 @@ class Payment extends Model implements HasMedia
 
         $data['customer_sequence_number'] = $serial->nextCustomerSequenceNumber;
         $this->update($data);
+
+        PaymentAdvanceService::sync($this, (int) $request->amount - $newApplied);
 
         $company_currency = CompanySetting::getSetting('currency', $request->header('company'));
 
@@ -253,9 +267,12 @@ class Payment extends Model implements HasMedia
         foreach ($ids as $id) {
             $payment = Payment::find($id);
 
+            PaymentAdvanceService::assertDeletable($payment);
+
             if ($payment->invoice_id != null) {
                 $invoice = Invoice::find($payment->invoice_id);
-                $invoice->due_amount = ((int)$invoice->due_amount + (int)$payment->amount);
+                // only the part that was applied to the invoice comes back (the rest was an advance)
+                $invoice->due_amount = min((int)$invoice->total, (int)$invoice->due_amount + PaymentAdvanceService::appliedToInvoice($payment));
 
                 if ($invoice->due_amount == $invoice->total) {
                     $invoice->paid_status = Invoice::STATUS_UNPAID;

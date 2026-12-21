@@ -799,7 +799,10 @@
     "load_failed": "Не удалось загрузить модули",
     "retry": "Повторить",
     "view_marketplace": "Открыть в маркетплейсе",
-    "bundled_note": "Модули, поставляемые с TUC Book, перечислены ниже. Подключитесь к маркетплейсу, чтобы купить другие и поддерживать лицензии в актуальном состоянии."
+    "bundled_note": "Модули, поставляемые с TUC Book, перечислены ниже. Подключитесь к маркетплейсу, чтобы купить другие и поддерживать лицензии в актуальном состоянии.",
+    "checkout_success_title": "Payment received",
+    "checkout_success_description": "Thank you. Your licence is being updated; if the module is still locked, check your licence now.",
+    "check_licence_now": "Check licence now"
   },
   "users": {
     "title": "Пользователи",

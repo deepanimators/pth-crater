@@ -3,6 +3,9 @@
 namespace Crater\Http\Requests;
 
 use Crater\Models\Address;
+use Crater\Rules\GstinRule;
+use Crater\Support\Gst\Gstin;
+use Crater\Support\Gst\GstSchema;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
@@ -153,6 +156,12 @@ class CustomerRequest extends FormRequest
             ]
         ];
 
+        if (GstSchema::has('customers', 'gstin')) {
+            $rules['gstin'] = ['nullable', new GstinRule()];
+            $rules['state_code'] = ['nullable', 'string', 'size:2', Rule::in(array_merge(array_keys(config('gst.states')), array_keys(config('gst.legacy_state_codes'))))];
+            $rules['gst_treatment'] = ['nullable', Rule::in(config('gst.treatments'))];
+        }
+
         if ($this->isMethod('PUT') && $this->email != null) {
             $rules['email'] = [
                 'email',
@@ -182,9 +191,15 @@ class CustomerRequest extends FormRequest
                 'payment_prefix',
                 'invoice_prefix',
                 'document_type',
+                'gstin',
+                'state_code',
+                'gst_treatment',
             ])
             ->reject(function ($value, $key) {
                 return $key === 'document_type' && $value === null;
+            })
+            ->map(function ($value, $key) {
+                return $key === 'gstin' ? Gstin::normalize($value) : $value;
             })
             ->merge([
                 'creator_id' => $this->user()->id,
