@@ -501,11 +501,14 @@ class FileDisk extends Model
         ];
 
         if (! $this->setAsDefault()) {
-            if ($request->set_as_default) {
+            // the column is NOT NULL: a request without the flag must mean "not default", never NULL
+            $asDefault = filter_var($request->set_as_default, FILTER_VALIDATE_BOOLEAN);
+
+            if ($asDefault) {
                 self::updateDefaultDisks();
             }
 
-            $data['set_as_default'] = $request->set_as_default;
+            $data['set_as_default'] = $asDefault;
         }
 
         $this->update($data);
