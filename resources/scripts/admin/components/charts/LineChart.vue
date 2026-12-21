@@ -6,10 +6,19 @@
 
 <script setup>
 import Chart from 'chart.js'
-import { ref, reactive, computed, onMounted, watchEffect, inject } from 'vue'
+import { ref, reactive, computed, onMounted, watch, watchEffect, inject } from 'vue'
+import { useTheme } from '@/scripts/helpers/theme'
 import { useCompanyStore } from '@/scripts/admin/stores/company'
 
 const utils = inject('utils')
+const { isDark } = useTheme()
+
+// Chart.js draws on a canvas, so it can't use CSS tokens: pick colours per theme
+const inkColor = () => (isDark.value ? '#e2e8f0' : '#040405')
+const axisColor = () => (isDark.value ? '#94a3b8' : '#666666')
+const gridColor = () =>
+  isDark.value ? 'rgba(148, 163, 184, 0.16)' : 'rgba(0, 0, 0, 0.1)'
+const pointFill = () => (isDark.value ? '#111827' : '#ffffff')
 
 const props = defineProps({
   labels: {
@@ -79,6 +88,14 @@ onMounted(() => {
     legend: {
       display: false,
     },
+    scales: {
+      xAxes: [
+        { ticks: { fontColor: axisColor() }, gridLines: { color: gridColor() } },
+      ],
+      yAxes: [
+        { ticks: { fontColor: axisColor() }, gridLines: { color: gridColor() } },
+      ],
+    },
   })
 
   let data = reactive({
@@ -89,16 +106,16 @@ onMounted(() => {
         fill: false,
         lineTension: 0.3,
         backgroundColor: 'rgba(230, 254, 249)',
-        borderColor: '#040405',
+        borderColor: inkColor(),
         borderCapStyle: 'butt',
         borderDash: [],
         borderDashOffset: 0.0,
         borderJoinStyle: 'miter',
-        pointBorderColor: '#040405',
-        pointBackgroundColor: '#fff',
+        pointBorderColor: inkColor(),
+        pointBackgroundColor: pointFill(),
         pointBorderWidth: 1,
         pointHoverRadius: 5,
-        pointHoverBackgroundColor: '#040405',
+        pointHoverBackgroundColor: inkColor(),
         pointHoverBorderColor: 'rgba(220,220,220,1)',
         pointHoverBorderWidth: 2,
         pointRadius: 4,
@@ -116,7 +133,7 @@ onMounted(() => {
         borderDashOffset: 0.0,
         borderJoinStyle: 'miter',
         pointBorderColor: 'rgb(2, 201, 156)',
-        pointBackgroundColor: '#fff',
+        pointBackgroundColor: pointFill(),
         pointBorderWidth: 1,
         pointHoverRadius: 5,
         pointHoverBackgroundColor: 'rgb(2, 201, 156)',
@@ -137,7 +154,7 @@ onMounted(() => {
         borderDashOffset: 0.0,
         borderJoinStyle: 'miter',
         pointBorderColor: 'rgb(255,0,0)',
-        pointBackgroundColor: '#fff',
+        pointBackgroundColor: pointFill(),
         pointBorderWidth: 1,
         pointHoverRadius: 5,
         pointHoverBackgroundColor: 'rgb(255,0,0)',
@@ -158,7 +175,7 @@ onMounted(() => {
         borderDashOffset: 0.0,
         borderJoinStyle: 'miter',
         pointBorderColor: 'rgba(88, 81, 216, 1)',
-        pointBackgroundColor: '#fff',
+        pointBackgroundColor: pointFill(),
         pointBorderWidth: 1,
         pointHoverRadius: 5,
         pointHoverBackgroundColor: 'rgba(88, 81, 216, 1)',
@@ -176,6 +193,22 @@ onMounted(() => {
     data: data,
     options: options,
   })
+})
+
+// repaint with the new palette when the theme changes
+watch(isDark, () => {
+  if (!myLineChart) return
+  const [sales, ...others] = myLineChart.data.datasets
+  sales.borderColor = inkColor()
+  sales.pointBorderColor = inkColor()
+  sales.pointHoverBackgroundColor = inkColor()
+  myLineChart.data.datasets.forEach((d) => (d.pointBackgroundColor = pointFill()))
+  const scales = myLineChart.options.scales
+  scales.xAxes[0].ticks.fontColor = axisColor()
+  scales.yAxes[0].ticks.fontColor = axisColor()
+  scales.xAxes[0].gridLines.color = gridColor()
+  scales.yAxes[0].gridLines.color = gridColor()
+  myLineChart.update()
 })
 
 function update() {

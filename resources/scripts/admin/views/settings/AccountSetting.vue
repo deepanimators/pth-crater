@@ -79,6 +79,13 @@
             open-direction="top"
           />
         </BaseInputGroup>
+
+        <BaseInputGroup
+          :label="$t('general.appearance')"
+          :help-text="$t('settings.account_settings.appearance_description')"
+        >
+          <ThemeSwitcher />
+        </BaseInputGroup>
       </BaseInputGrid>
 
       <BaseButton :loading="isSaving" :disabled="isSaving" class="mt-6">
@@ -109,6 +116,7 @@ import {
 } from '@vuelidate/validators'
 import { useVuelidate } from '@vuelidate/core'
 import { useCompanyStore } from '@/scripts/admin/stores/company'
+import ThemeSwitcher from '@/scripts/components/ThemeSwitcher.vue'
 
 const userStore = useUserStore()
 const globalStore = useGlobalStore()

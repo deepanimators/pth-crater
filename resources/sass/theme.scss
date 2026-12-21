@@ -190,17 +190,23 @@
 .dark .prose :where(blockquote) { border-left-color: rgb(var(--c-gray-300)); color: rgb(var(--c-gray-600)); }
 .dark .prose :where(code) { color: rgb(var(--c-gray-900)); }
 
+// editor inline code
+.dark .ProseMirror code { background-color: rgba(148, 163, 184, 0.18); color: rgb(var(--c-gray-800)); }
+
 // v-tooltip
 .dark .v-popper--theme-tooltip .v-popper__inner { background: rgb(var(--c-gray-800)); color: rgb(var(--c-gray-100)); }
 .dark .v-popper--theme-tooltip .v-popper__arrow-inner { border-color: rgb(var(--c-gray-800)); }
 
-// pace loader / skeleton placeholders
-.dark .animate-pulse,
-.dark .base-content-placeholders-box { --tw-bg-opacity: 1; }
-.dark [class*='placeholder-box'],
-.dark .base-content-placeholders-box,
+// skeleton placeholders (BaseContentPlaceholders*): scoped SCSS with fixed greys, override here
+.dark [class*='base-content-placeholders'] {
+    background-color: rgb(var(--c-gray-200)) !important;
+}
 .dark .base-content-placeholders-heading__title,
-.dark .base-content-placeholders-text__line { background-color: rgb(var(--c-gray-200)); }
+.dark .base-content-placeholders-text__line { background-color: rgb(var(--c-gray-300)) !important; }
+.dark .base-content-placeholders-is-animated .base-content-placeholders-box::before,
+.dark .base-content-placeholders-is-animated [class*='base-content-placeholders']::before {
+    background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.06) 15%, transparent 30%) !important;
+}
 
 // Images that are black-on-transparent (logos) get a light plate in dark mode
 .dark .theme-logo-plate { background: #fff; border-radius: 0.5rem; padding: 0.5rem 0.75rem; }

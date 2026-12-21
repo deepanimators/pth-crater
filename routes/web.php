@@ -27,6 +27,12 @@ use Illuminate\Support\Facades\Storage;
 
 // Serve uploaded media from the configured media disk (there is no public/storage symlink on Vercel).
 Route::get('/storage/{path}', function (string $path) {
+    // never expose backups or probe files, and refuse path tricks
+    abort_if(
+        preg_match('#(^|/)\.\.?(/|$)#', $path) || preg_match('#^(backups|__crater_check|__disk-check)/#', $path),
+        404
+    );
+
     $disk = Storage::disk(config('media-library.disk_name'));
 
     abort_unless($disk->exists($path), 404);

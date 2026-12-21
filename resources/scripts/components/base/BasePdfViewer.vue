@@ -156,7 +156,7 @@
 
         <div
           v-show="!isLoadingPreview"
-          class="relative mx-auto bg-white shadow"
+          class="relative mx-auto bg-white keep-white shadow"
           :style="{ width: sizerWidth + 'px', height: sizerHeight + 'px' }"
         >
           <iframe
@@ -164,7 +164,7 @@
             :title="title"
             sandbox="allow-same-origin"
             scrolling="no"
-            class="absolute top-0 left-0 block bg-white border-0"
+            class="absolute top-0 left-0 block bg-white keep-white border-0"
             :style="{
               width: PAGE_WIDTH + 'px',
               height: contentHeight + 'px',
@@ -203,7 +203,7 @@
         :key="url"
         :src="viewerSrc"
         :title="title"
-        class="block w-full h-full bg-white border-0"
+        class="block w-full h-full bg-white keep-white border-0"
       />
     </div>
   </div>

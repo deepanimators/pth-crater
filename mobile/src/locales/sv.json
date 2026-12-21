@@ -487,7 +487,14 @@
   },
   "update_app": {
     "title": "Appversion är utökad!",
-    "description": "Den här versionen av appen är inte aktuell. Installera den senaste uppdateringen för att fortsätta att använda TUC Book."
+    "description": "Den här versionen av appen är inte aktuell. Installera den senaste uppdateringen för att fortsätta att använda TUC Book.",
+    "optional_title": "Uppdatering tillgänglig",
+    "optional_description": "En ny version av TUC Book finns tillgänglig. Uppdatera nu för de senaste funktionerna och rättningarna.",
+    "current_version": "Installerad",
+    "latest_version": "Senaste",
+    "required_badge": "Obligatorisk uppdatering",
+    "whats_new": "Nyheter",
+    "later": "Senare"
   },
   "endpoint": {
     "endpoint_url": "Slutpunkt-URL",

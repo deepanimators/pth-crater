@@ -487,7 +487,14 @@
   },
   "update_app": {
     "title": "Versão Do App Expirado!",
-    "description": "Esta versão do app está desatualizada. Por favor, instale a atualização mais recente para continuar usando TUC Book."
+    "description": "Esta versão do app está desatualizada. Por favor, instale a atualização mais recente para continuar usando TUC Book.",
+    "optional_title": "Atualização disponível",
+    "optional_description": "Está disponível uma nova versão do TUC Book. Atualize agora para obter as funcionalidades e correções mais recentes.",
+    "current_version": "Instalada",
+    "latest_version": "Mais recente",
+    "required_badge": "Atualização obrigatória",
+    "whats_new": "Novidades",
+    "later": "Mais tarde"
   },
   "endpoint": {
     "endpoint_url": "URL do Terminal",

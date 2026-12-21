@@ -726,7 +726,14 @@
   },
   "update_app": {
     "title": "Verzia aplikácie je zastaraná!",
-    "description": "Táto verzia aplikácie je zastaraná. Nainštalujte najnovšiu aktualizáciu, aby ste mohli TUC Book ďalej používať."
+    "description": "Táto verzia aplikácie je zastaraná. Nainštalujte najnovšiu aktualizáciu, aby ste mohli TUC Book ďalej používať.",
+    "optional_title": "Dostupná aktualizácia",
+    "optional_description": "K dispozícii je nová verzia TUC Book. Aktualizujte teraz a získate najnovšie funkcie a opravy.",
+    "current_version": "Nainštalovaná",
+    "latest_version": "Najnovšia",
+    "required_badge": "Povinná aktualizácia",
+    "whats_new": "Čo je nové",
+    "later": "Neskôr"
   },
   "lostInternet": {
     "title": "Strata pripojenia",

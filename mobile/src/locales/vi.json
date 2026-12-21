@@ -487,7 +487,14 @@
   },
   "update_app": {
     "title": "Phiên Bản Ứng Dụng Đã Hết Hạn!",
-    "description": "Phiên bản này của ứng dụng không được ngày. Hãy cài đặt bản cập nhật mới nhất để tiếp tục sử dụng TUC Book."
+    "description": "Phiên bản này của ứng dụng không được ngày. Hãy cài đặt bản cập nhật mới nhất để tiếp tục sử dụng TUC Book.",
+    "optional_title": "Có bản cập nhật",
+    "optional_description": "Đã có phiên bản mới của TUC Book. Hãy cập nhật ngay để có các tính năng và bản sửa lỗi mới nhất.",
+    "current_version": "Đã cài đặt",
+    "latest_version": "Mới nhất",
+    "required_badge": "Cập nhật bắt buộc",
+    "whats_new": "Có gì mới",
+    "later": "Để sau"
   },
   "endpoint": {
     "endpoint_url": "URL điểm cuối",

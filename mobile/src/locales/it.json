@@ -487,7 +487,14 @@
   },
   "update_app": {
     "title": "App Versione Scadente!",
-    "description": "Questa versione dell'app è fuori data. Si prega di installare l'ultimo aggiornamento per continuare a utilizzare TUC Book."
+    "description": "Questa versione dell'app è fuori data. Si prega di installare l'ultimo aggiornamento per continuare a utilizzare TUC Book.",
+    "optional_title": "Aggiornamento disponibile",
+    "optional_description": "È disponibile una nuova versione di TUC Book. Aggiorna ora per ottenere le ultime funzionalità e correzioni.",
+    "current_version": "Installata",
+    "latest_version": "Ultima",
+    "required_badge": "Aggiornamento obbligatorio",
+    "whats_new": "Novità",
+    "later": "Più tardi"
   },
   "endpoint": {
     "endpoint_url": "URL endpoint",

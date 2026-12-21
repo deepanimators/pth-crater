@@ -487,7 +487,14 @@
   },
   "update_app": {
     "title": "App Versija Beidzies!",
-    "description": "Šī lietotnes versija ir novecovai. Lūdzu, instalējiet jaunāko atjauninājumu, lai saglabātu TUC Book lietošanu."
+    "description": "Šī lietotnes versija ir novecovai. Lūdzu, instalējiet jaunāko atjauninājumu, lai saglabātu TUC Book lietošanu.",
+    "optional_title": "Pieejams atjauninājums",
+    "optional_description": "Ir pieejama jauna TUC Book versija. Atjauniniet tagad, lai saņemtu jaunākās funkcijas un labojumus.",
+    "current_version": "Instalētā",
+    "latest_version": "Jaunākā",
+    "required_badge": "Obligāts atjauninājums",
+    "whats_new": "Kas jauns",
+    "later": "Vēlāk"
   },
   "endpoint": {
     "endpoint_url": "Parametra URL",

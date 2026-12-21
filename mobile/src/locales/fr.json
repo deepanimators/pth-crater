@@ -487,7 +487,14 @@
   },
   "update_app": {
     "title": "Version de l'application expirée !",
-    "description": "Cette version de l'application est hors de date. Veuillez installer la dernière mise à jour pour continuer à utiliser TUC Book."
+    "description": "Cette version de l'application est hors de date. Veuillez installer la dernière mise à jour pour continuer à utiliser TUC Book.",
+    "optional_title": "Mise à jour disponible",
+    "optional_description": "Une nouvelle version de TUC Book est disponible. Mettez à jour pour profiter des dernières fonctionnalités et corrections.",
+    "current_version": "Installée",
+    "latest_version": "Dernière",
+    "required_badge": "Mise à jour obligatoire",
+    "whats_new": "Nouveautés",
+    "later": "Plus tard"
   },
   "endpoint": {
     "endpoint_url": "URL du noeud final",

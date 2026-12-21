@@ -264,6 +264,10 @@ class FileDisk extends Model
             }
         }
 
+        if ($credentials->get('secret') === self::CREDENTIALS_MASK) {
+            return self::$lastCheck = self::failure('disk_invalid_access_key', 'Enter the secret access key (the masked value is not a real secret).');
+        }
+
         self::setFilesystem($credentials, $disk);
 
         $prefix = env('DYNAMIC_DISK_PREFIX', 'temp_');

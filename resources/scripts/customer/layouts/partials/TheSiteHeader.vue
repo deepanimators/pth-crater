@@ -96,6 +96,13 @@
                 </BaseDropdownItem>
               </router-link>
 
+              <div class="px-4 py-2 border-t border-gray-100">
+                <p class="mb-1.5 text-xs font-medium text-gray-500">
+                  {{ $t('general.appearance') }}
+                </p>
+                <ThemeSwitcher variant="mini" />
+              </div>
+
               <BaseDropdownItem @click="logout">
                 <LogoutIcon
                   class="w-5 h-5 mr-3 text-gray-400 group-hover:text-gray-500"
@@ -198,6 +205,7 @@
 </template>
 
 <script setup>
+import ThemeSwitcher from '@/scripts/components/ThemeSwitcher.vue'
 import { useAuthStore } from '@/scripts/customer/stores/auth'
 import { useRoute, useRouter } from 'vue-router'
 import { ref, watch, computed } from 'vue'

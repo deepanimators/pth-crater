@@ -487,7 +487,14 @@
   },
   "update_app": {
     "title": "App-Version abgelaufen!",
-    "description": "Diese Version der App ist nicht mehr aktuell. Bitte installieren Sie das neueste Update, um TUC Book zu verwenden."
+    "description": "Diese Version der App ist nicht mehr aktuell. Bitte installieren Sie das neueste Update, um TUC Book zu verwenden.",
+    "optional_title": "Update verfügbar",
+    "optional_description": "Eine neue Version von TUC Book ist verfügbar. Aktualisieren Sie jetzt für die neuesten Funktionen und Fehlerbehebungen.",
+    "current_version": "Installiert",
+    "latest_version": "Neueste",
+    "required_badge": "Update erforderlich",
+    "whats_new": "Neuigkeiten",
+    "later": "Später"
   },
   "endpoint": {
     "endpoint_url": "Endpunkt-URL",

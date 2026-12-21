@@ -487,7 +487,14 @@
   },
   "update_app": {
     "title": "애플리케이션 버전이 만료되었습니다!",
-    "description": "이 버전의 앱은 최신 버전입니다. 크래터를 계속 사용하려면 최신 업데이트를 설치하십시오."
+    "description": "이 버전의 앱은 최신 버전입니다. 크래터를 계속 사용하려면 최신 업데이트를 설치하십시오.",
+    "optional_title": "업데이트 가능",
+    "optional_description": "TUC Book의 새 버전이 있습니다. 최신 기능과 수정 사항을 받으려면 지금 업데이트하세요.",
+    "current_version": "설치됨",
+    "latest_version": "최신",
+    "required_badge": "필수 업데이트",
+    "whats_new": "새로운 기능",
+    "later": "나중에"
   },
   "endpoint": {
     "endpoint_url": "엔드포인트 URL",

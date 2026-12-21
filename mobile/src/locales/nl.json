@@ -487,7 +487,14 @@
   },
   "update_app": {
     "title": "App-versie vervallen!",
-    "description": "Deze versie van de app is verouderd. Installeer de laatste update voor het gebruik van TUC Book."
+    "description": "Deze versie van de app is verouderd. Installeer de laatste update voor het gebruik van TUC Book.",
+    "optional_title": "Update beschikbaar",
+    "optional_description": "Er is een nieuwe versie van TUC Book beschikbaar. Werk nu bij voor de nieuwste functies en oplossingen.",
+    "current_version": "Geïnstalleerd",
+    "latest_version": "Nieuwste",
+    "required_badge": "Verplichte update",
+    "whats_new": "Wat is er nieuw",
+    "later": "Later"
   },
   "endpoint": {
     "endpoint_url": "URL van eindpunt",

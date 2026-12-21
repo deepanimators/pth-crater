@@ -487,7 +487,14 @@
   },
   "update_app": {
     "title": "Versión De Aplicación Caducada!",
-    "description": "Esta versión de la aplicación está desfasada. Instale la última actualización para seguir utilizando TUC Book."
+    "description": "Esta versión de la aplicación está desfasada. Instale la última actualización para seguir utilizando TUC Book.",
+    "optional_title": "Actualización disponible",
+    "optional_description": "Hay una nueva versión de TUC Book. Actualice ahora para obtener las últimas funciones y correcciones.",
+    "current_version": "Instalada",
+    "latest_version": "Última",
+    "required_badge": "Actualización obligatoria",
+    "whats_new": "Novedades",
+    "later": "Más tarde"
   },
   "endpoint": {
     "endpoint_url": "Dirección URL",

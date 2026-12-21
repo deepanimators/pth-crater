@@ -482,7 +482,14 @@
   },
   "update_app": {
     "title": "App Version Expired!",
-    "description": "This version of the app is out of date. Please install the latest update to keep using TUC Book."
+    "description": "This version of the app is out of date. Please install the latest update to keep using TUC Book.",
+    "optional_title": "Update available",
+    "optional_description": "A new version of TUC Book is available. Update now to get the latest features and fixes.",
+    "current_version": "Installed",
+    "latest_version": "Latest",
+    "required_badge": "Required update",
+    "whats_new": "What's new",
+    "later": "Later"
   },
   "endpoint": {
     "endpoint_url": "Endpoint URL",

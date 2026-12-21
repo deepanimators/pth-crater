@@ -14,6 +14,22 @@
     <meta name="msapplication-TileColor" content="#ffffff">
     <meta name="msapplication-config" content="/favicons/browserconfig.xml">
     <meta name="theme-color" content="#ffffff">
+    <meta name="color-scheme" content="light dark">
+    <!-- Apply the saved light/dark/system theme before first paint (no white flash). See docs/theme.md -->
+    <style>html.dark{background:#0b1120;color-scheme:dark}</style>
+    <script>
+        (function () {
+            try {
+                var mode = localStorage.getItem('theme');
+                var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var root = document.documentElement;
+                if (dark) { root.classList.add('dark'); }
+                root.style.colorScheme = dark ? 'dark' : 'light';
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta && dark) { meta.setAttribute('content', '#0b1120'); }
+            } catch (e) {}
+        })();
+    </script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Module Styles -->
