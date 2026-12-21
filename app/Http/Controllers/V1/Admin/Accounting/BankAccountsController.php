@@ -103,6 +103,11 @@ class BankAccountsController extends AccountingController
 
         $data = $request->validate($this->rules());
 
+        $trace = [];
+        DB::listen(function ($q) use (&$trace) {
+            $trace[] = substr(preg_replace('/\s+/', ' ', $q->sql), 0, 70);
+        });
+
         try {
             $account = $service->create($this->companyId(), $data);
         } catch (LedgerException $e) {
@@ -110,6 +115,7 @@ class BankAccountsController extends AccountingController
         } catch (\Throwable $e) {
             // Vercel keeps only the stack tail of an exception; one short line keeps the cause readable.
             error_log('bank-account create failed: '.get_class($e).': '.substr(preg_replace('/\s+/', ' ', $e->getMessage()), 0, 400).' @ '.basename($e->getFile()).':'.$e->getLine());
+            error_log('bank-account create trace (level '.DB::transactionLevel().'): '.implode(' | ', array_slice($trace, -8)));
 
             return response()->json(['success' => false, 'error' => 'bank_account_create_failed', 'message' => 'The bank account could not be saved. Please try again; if it keeps failing contact support.'], 500);
         }
