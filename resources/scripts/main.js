@@ -11,6 +11,9 @@ window.pinia = pinia
 window.Vuelidate = Vuelidate
 
 import Crater from './Crater'
+import { initTheme } from '@/scripts/helpers/theme'
+
+initTheme()
 
 window.Vue = Vue
 window.router = router

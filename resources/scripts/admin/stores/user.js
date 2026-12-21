@@ -108,6 +108,9 @@ export const useUserStore = (useWindow = false) => {
                 this.currentUserSettings.language = data.settings.language
                 global.locale = data.settings.language
               }
+              if (data.settings.theme) {
+                this.currentUserSettings.theme = data.settings.theme
+              }
               if (data.settings.default_estimate_template) {
                 this.currentUserSettings.default_estimate_template =
                   data.settings.default_estimate_template

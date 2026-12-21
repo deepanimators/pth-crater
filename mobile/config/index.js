@@ -15,7 +15,11 @@ const extra =
   {};
 
 export const APP_NAME = 'TUC Book';
-export const APP_VERSION = '6.0.2';
+export const APP_VERSION = Constants?.manifest?.version || Constants?.expoConfig?.version || '6.0.2';
+
+/** TUC Now marketplace: app updates (releases) are published there. */
+export const MARKETPLACE_URL = String(extra.marketplaceUrl || 'https://tucnow.in').trim().replace(/\/+$/, '');
+export const MOBILE_PRODUCT_SLUG = 'tuc-book-mobile';
 
 const DEFAULT_API_BASE_URL = 'https://crmapp.pthapp.co.in';
 
@@ -31,8 +35,8 @@ export const API_BASE_URL = normalizeBaseUrl(
 export const LOCK_API_BASE_URL = extra.lockApiBaseUrl !== false;
 
 /**
- * The backend `version` setting is the web app version, not this app's. It is
- * only compared (and the store "update" screen only shown) when enabled.
+ * The marketplace publishes mobile releases (product `tuc-book-mobile`). The update
+ * screen is only shown when enabled; a missing/unpublished release never blocks the app.
  */
 export const ENFORCE_APP_VERSION = extra.enforceAppVersion === true;
 

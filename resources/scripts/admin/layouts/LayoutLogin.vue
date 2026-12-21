@@ -4,6 +4,7 @@
 
     <div
       class="
+        relative
         flex
         items-center
         justify-center
@@ -19,6 +20,9 @@
         md:pb-48 md:pt-40
       "
     >
+      <div class="absolute top-4 right-4 z-10">
+        <ThemeSwitcher variant="icon" />
+      </div>
       <div class="w-full">
         <MainLogo
           v-if="!loginPageLogo"
@@ -28,7 +32,7 @@
         <img
           v-else
           :src="loginPageLogo"
-          class="block w-48 h-auto max-w-full mb-32 text-primary-500"
+          class="block w-48 h-auto max-w-full mb-32 text-primary-500 theme-logo-plate"
         />
 
         <router-view />
@@ -130,6 +134,7 @@
 <script setup>
 import NotificationRoot from '@/scripts/components/notifications/NotificationRoot.vue'
 import MainLogo from '@/scripts/components/icons/MainLogo.vue'
+import ThemeSwitcher from '@/scripts/components/ThemeSwitcher.vue'
 import LoginBackground from '@/scripts/components/svg/LoginBackground.vue'
 import LoginPlanetCrater from '@/scripts/components/svg/LoginPlanetCrater.vue'
 import LoginBottomVector from '@/scripts/components/svg/LoginBottomVector.vue'

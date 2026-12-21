@@ -1,6 +1,6 @@
 <template>
   <img
-    :src="isWhite ? whiteLogo : colorLogo"
+    :src="isWhite || isDark ? whiteLogo : colorLogo"
     alt="TUC Now Solutions"
     class="object-contain"
   />
@@ -8,6 +8,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useTheme } from '@/scripts/helpers/theme'
 
 const props = defineProps({
   darkColor: {
@@ -22,6 +23,8 @@ const props = defineProps({
 
 const colorLogo = '/build/img/tns-logo-color.png'
 const whiteLogo = '/build/img/tns-logo-white.png'
+
+const { isDark } = useTheme()
 
 const isWhite = computed(
   () => props.lightColor === 'white' && props.darkColor === 'white'

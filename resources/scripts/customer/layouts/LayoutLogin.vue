@@ -1,6 +1,7 @@
 <template>
   <div
     class="
+      relative
       min-h-screen
       bg-gray-200
       flex flex-col
@@ -12,6 +13,10 @@
   >
     <NotificationRoot />
 
+    <div class="absolute top-4 right-4 z-10">
+      <ThemeSwitcher variant="icon" />
+    </div>
+
     <div class="sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
       <MainLogo
         v-if="!customerLogo"
@@ -20,7 +25,7 @@
       <img
         v-else
         :src="customerLogo"
-        class="block w-48 h-auto max-w-full text-primary-400 mx-auto"
+        class="block w-48 h-auto max-w-full text-primary-400 mx-auto theme-logo-plate"
       />
     </div>
 
@@ -36,6 +41,7 @@
 import { computed } from 'vue'
 import NotificationRoot from '@/scripts/components/notifications/NotificationRoot.vue'
 import MainLogo from '@/scripts/components/icons/MainLogo.vue'
+import ThemeSwitcher from '@/scripts/components/ThemeSwitcher.vue'
 
 const customerLogo = computed(() => {
   if (window.customer_logo) {

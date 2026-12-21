@@ -5,6 +5,7 @@ import { useUserStore } from './user'
 import { useModuleStore } from './module'
 import { useNotificationStore } from '@/scripts/stores/notification'
 import { handleError } from '@/scripts/helpers/error-handling'
+import { adoptUserTheme } from '@/scripts/helpers/theme'
 import _ from 'lodash'
 
 export const useGlobalStore = (useWindow = false) => {
@@ -64,6 +65,10 @@ export const useGlobalStore = (useWindow = false) => {
               userStore.currentUser = response.data.current_user
               userStore.currentUserSettings =
                 response.data.current_user_settings
+              adoptUserTheme(
+                response.data.current_user_settings &&
+                  response.data.current_user_settings.theme
+              )
               userStore.currentAbilities = response.data.current_user_abilities
 
               // Module store

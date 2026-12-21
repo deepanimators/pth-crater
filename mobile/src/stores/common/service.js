@@ -1,3 +1,5 @@
+import axios from 'axios';
+import {MARKETPLACE_URL, MOBILE_PRODUCT_SLUG} from '../../../config';
 import Request from '@/utils/request';
 
 /**
@@ -43,6 +45,23 @@ export const pingUrl = url => {
  */
 export const checkAppVersion = () => {
   return Request.get('/app/version');
+};
+
+/**
+ * Latest published mobile release from the TUC Now marketplace (tucnow.in).
+ * Public metadata only (no installation token needed); never throws.
+ * Resolves to the release object or null.
+ */
+export const checkMobileRelease = async ({platform, current}) => {
+  try {
+    const query = `platform=${encodeURIComponent(platform)}&current=${encodeURIComponent(current)}&channel=stable`;
+    const url = `${MARKETPLACE_URL}/api/v1/products/${MOBILE_PRODUCT_SLUG}/releases/latest?${query}`;
+    const res = await axios.get(url, {timeout: 8000, maxRedirects: 0, validateStatus: s => s === 200});
+    const body = res?.data?.data || res?.data || null;
+    return body && body.version ? body : null;
+  } catch (e) {
+    return null;
+  }
 };
 
 /**

@@ -68,6 +68,21 @@ return [
             'visibility' => 'public',
         ],
 
+        // Cloudflare R2 (S3-compatible). Private by default: files are served through the app's
+        // /storage/{path} route unless a public bucket URL / custom domain is set in R2_URL.
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID', env('AWS_KEY')),
+            'secret' => env('R2_SECRET_ACCESS_KEY', env('AWS_SECRET')),
+            'region' => env('R2_REGION', 'auto'),
+            'bucket' => env('R2_BUCKET', env('AWS_BUCKET')),
+            'root' => env('R2_ROOT'),
+            'url' => env('R2_URL'),
+            'endpoint' => env('R2_ENDPOINT', env('AWS_ENDPOINT')),
+            'use_path_style_endpoint' => (bool) env('R2_USE_PATH_STYLE_ENDPOINT', true),
+            'visibility' => 'private',
+        ],
+
         'media' => [
             'driver' => 'local',
             'root' => public_path('media'),
