@@ -18,5 +18,4 @@ Homestead.yaml
 !storage/fonts/.gitkeep
 .DS_Store
 .vercel
-/# public/build is committed on purpose: Vercel deploys from Git and the build output is not generated there
-public/build
+# NOTE: public/build is intentionally tracked (Vercel deploys from Git; the Vite build is committed)
