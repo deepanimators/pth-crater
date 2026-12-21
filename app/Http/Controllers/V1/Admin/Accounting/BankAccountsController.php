@@ -139,6 +139,24 @@ class BankAccountsController extends AccountingController
                     });
                 },
             ];
+            $variants = [
+                'v-star-limit-binds' => ['select * from accounts where company_id = ? and code = ? limit 1', [$cid, '1000']],
+                'v-star-limit-strbinds' => ['select * from accounts where company_id = ? and code = ? limit 1', [(string) $cid, '1000']],
+                'v-id-limit-binds' => ['select id from accounts where company_id = ? and code = ? limit 1', [$cid, '1000']],
+                'v-id-nolimit-binds' => ['select id from accounts where company_id = ? and code = ?', [$cid, '1000']],
+                'v-id-limit-company-only' => ['select id from accounts where company_id = ? limit 1', [$cid]],
+                'v-id-limit-nobinds' => ['select id from accounts limit 1', []],
+                'v-count-binds' => ['select count(*) from accounts where company_id = ? and code = ?', [$cid, '1000']],
+            ];
+            foreach ($variants as $name => [$sql, $binds]) {
+                $steps['tx-'.$name] = function () use ($sql, $binds) {
+                    return DB::transaction(function () use ($sql, $binds) {
+                        DB::select($sql, $binds);
+
+                        return DB::selectOne('select 1 as one')->one;
+                    });
+                };
+            }
             foreach ($steps as $name => $fn) {
                 try {
                     error_log('bank-account diag '.$name.': ok '.$fn());
