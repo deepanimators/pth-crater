@@ -199,6 +199,10 @@ const modalData = computed(() => {
   return modalStore.data
 })
 
+const recipientOptions = computed(() =>
+  recipientChoices(modalData.value && modalData.value.customer)
+)
+
 const rules = {
   from: {
     required: helpers.withMessage(t('validation.required'), required),

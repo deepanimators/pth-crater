@@ -1,12 +1,25 @@
 {
   "resources/scripts/main.js": {
-    "file": "assets/main.88c80248.js",
+    "file": "assets/main.7236e82e.js",
     "src": "resources/scripts/main.js",
     "isEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ],
     "dynamicImports": [
+      "resources/scripts/admin/views/accounting/ChartOfAccounts.vue",
+      "resources/scripts/admin/views/accounting/JournalEntries.vue",
+      "resources/scripts/admin/views/accounting/JournalEntryCreate.vue",
+      "resources/scripts/admin/views/accounting/BankAccounts.vue",
+      "resources/scripts/admin/views/accounting/BankTransactions.vue",
+      "resources/scripts/admin/views/accounting/TransactionCategories.vue",
+      "resources/scripts/admin/views/accounting/reports/ReportsIndex.vue",
+      "resources/scripts/admin/views/accounting/reports/TrialBalance.vue",
+      "resources/scripts/admin/views/accounting/reports/BalanceSheet.vue",
+      "resources/scripts/admin/views/accounting/reports/IncomeStatement.vue",
+      "resources/scripts/admin/views/accounting/reports/CashFlow.vue",
+      "resources/scripts/admin/views/accounting/reports/GeneralLedger.vue",
+      "resources/scripts/admin/views/accounting/reports/ArAging.vue",
       "resources/scripts/admin/layouts/LayoutInstallation.vue",
       "resources/scripts/admin/views/auth/Login.vue",
       "resources/scripts/admin/layouts/LayoutBasic.vue",
@@ -34,6 +47,18 @@
       "resources/scripts/admin/views/settings/BackupSetting.vue",
       "resources/scripts/admin/views/settings/UpdateAppSetting.vue",
       "resources/scripts/admin/views/settings/RolesSettings.vue",
+      "resources/scripts/admin/views/purchases/VendorIndex.vue",
+      "resources/scripts/admin/views/purchases/VendorCreate.vue",
+      "resources/scripts/admin/views/purchases/VendorView.vue",
+      "resources/scripts/admin/views/purchases/BillIndex.vue",
+      "resources/scripts/admin/views/purchases/BillCreate.vue",
+      "resources/scripts/admin/views/purchases/BillView.vue",
+      "resources/scripts/admin/views/purchases/BillPaymentIndex.vue",
+      "resources/scripts/admin/views/purchases/BillPaymentCreate.vue",
+      "resources/scripts/admin/views/purchases/VendorEstimateIndex.vue",
+      "resources/scripts/admin/views/purchases/VendorEstimateCreate.vue",
+      "resources/scripts/admin/views/purchases/ApAging.vue",
+      "resources/scripts/admin/views/audit/AuditLog.vue",
       "resources/scripts/admin/views/items/Index.vue",
       "resources/scripts/admin/views/items/Create.vue",
       "resources/scripts/admin/views/expenses/Index.vue",
@@ -78,186 +103,196 @@
       "resources/scripts/components/base/base-editor/BaseEditor.vue"
     ],
     "css": [
-      "assets/main.caa2610c.css"
+      "assets/main.7fc2fc81.css"
     ]
   },
-  "_vendor.21eebce5.js": {
-    "file": "assets/vendor.21eebce5.js"
+  "_vendor.395f5728.js": {
+    "file": "assets/vendor.395f5728.js"
   },
   "resources/scripts/admin/layouts/LayoutInstallation.vue": {
-    "file": "assets/LayoutInstallation.ea1f6a7f.js",
+    "file": "assets/LayoutInstallation.d6494138.js",
     "src": "resources/scripts/admin/layouts/LayoutInstallation.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_NotificationRoot.5351d725.js",
-      "_vendor.21eebce5.js",
+      "_NotificationRoot.b949eafd.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
-  "_NotificationRoot.5351d725.js": {
-    "file": "assets/NotificationRoot.5351d725.js",
+  "_NotificationRoot.b949eafd.js": {
+    "file": "assets/NotificationRoot.b949eafd.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/auth/Login.vue": {
-    "file": "assets/Login.d7731c20.js",
+    "file": "assets/Login.1bd21253.js",
     "src": "resources/scripts/admin/views/auth/Login.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/layouts/LayoutBasic.vue": {
-    "file": "assets/LayoutBasic.154b6bc0.js",
+    "file": "assets/LayoutBasic.4c4edf80.js",
     "src": "resources/scripts/admin/layouts/LayoutBasic.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_exchange-rate.071ac6d8.js",
-      "_users.ea8ac3cd.js",
-      "_MainLogo.67c278c3.js",
-      "_NotificationRoot.5351d725.js",
-      "_index.esm.8585e1c6.js"
+      "_exchange-rate.23103ce8.js",
+      "_users.676e5dc2.js",
+      "_ThemeSwitcher.ecb575a5.js",
+      "_MainLogo.213787a8.js",
+      "_NotificationRoot.b949eafd.js",
+      "_index.esm.38d441d0.js"
     ]
   },
-  "_exchange-rate.071ac6d8.js": {
-    "file": "assets/exchange-rate.071ac6d8.js",
+  "_exchange-rate.23103ce8.js": {
+    "file": "assets/exchange-rate.23103ce8.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
-  "_MainLogo.67c278c3.js": {
-    "file": "assets/MainLogo.67c278c3.js",
+  "_ThemeSwitcher.ecb575a5.js": {
+    "file": "assets/ThemeSwitcher.ecb575a5.js",
     "imports": [
-      "_vendor.21eebce5.js"
-    ]
-  },
-  "_users.ea8ac3cd.js": {
-    "file": "assets/users.ea8ac3cd.js",
-    "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
-  "_index.esm.8585e1c6.js": {
-    "file": "assets/index.esm.8585e1c6.js",
+  "_MainLogo.213787a8.js": {
+    "file": "assets/MainLogo.213787a8.js",
     "imports": [
-      "_vendor.21eebce5.js"
+      "resources/scripts/main.js",
+      "_vendor.395f5728.js"
+    ]
+  },
+  "_users.676e5dc2.js": {
+    "file": "assets/users.676e5dc2.js",
+    "imports": [
+      "_vendor.395f5728.js",
+      "resources/scripts/main.js"
+    ]
+  },
+  "_index.esm.38d441d0.js": {
+    "file": "assets/index.esm.38d441d0.js",
+    "imports": [
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/layouts/LayoutLogin.vue": {
-    "file": "assets/LayoutLogin.193695af.js",
+    "file": "assets/LayoutLogin.3015a89e.js",
     "src": "resources/scripts/admin/layouts/LayoutLogin.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_NotificationRoot.5351d725.js",
-      "_MainLogo.67c278c3.js",
+      "_NotificationRoot.b949eafd.js",
+      "_MainLogo.213787a8.js",
+      "_ThemeSwitcher.ecb575a5.js",
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/views/auth/ResetPassword.vue": {
-    "file": "assets/ResetPassword.fb0bde91.js",
+    "file": "assets/ResetPassword.aa3fe30a.js",
     "src": "resources/scripts/admin/views/auth/ResetPassword.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/auth/ForgotPassword.vue": {
-    "file": "assets/ForgotPassword.49dcb7e3.js",
+    "file": "assets/ForgotPassword.781a5ff9.js",
     "src": "resources/scripts/admin/views/auth/ForgotPassword.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/dashboard/Dashboard.vue": {
-    "file": "assets/Dashboard.1cde93e8.js",
+    "file": "assets/Dashboard.53eec272.js",
     "src": "resources/scripts/admin/views/dashboard/Dashboard.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_EstimateIcon.cc55d56f.js",
-      "_vendor.21eebce5.js",
+      "_EstimateIcon.8d06e3cc.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_LineChart.b02517ac.js",
-      "_InvoiceIndexDropdown.59c933f2.js",
-      "_EstimateIndexDropdown.ed878edc.js"
+      "_LineChart.27c9898a.js",
+      "_InvoiceIndexDropdown.67f0d006.js",
+      "_EstimateIndexDropdown.107eecdf.js"
     ]
   },
-  "_EstimateIcon.cc55d56f.js": {
-    "file": "assets/EstimateIcon.cc55d56f.js",
+  "_EstimateIcon.8d06e3cc.js": {
+    "file": "assets/EstimateIcon.8d06e3cc.js",
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
-  "_LineChart.b02517ac.js": {
-    "file": "assets/LineChart.b02517ac.js",
+  "_LineChart.27c9898a.js": {
+    "file": "assets/LineChart.27c9898a.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
-  "_InvoiceIndexDropdown.59c933f2.js": {
-    "file": "assets/InvoiceIndexDropdown.59c933f2.js",
+  "_InvoiceIndexDropdown.67f0d006.js": {
+    "file": "assets/InvoiceIndexDropdown.67f0d006.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
-  "_EstimateIndexDropdown.ed878edc.js": {
-    "file": "assets/EstimateIndexDropdown.ed878edc.js",
+  "_EstimateIndexDropdown.107eecdf.js": {
+    "file": "assets/EstimateIndexDropdown.107eecdf.js",
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/views/customers/Index.vue": {
-    "file": "assets/Index.a7463274.js",
+    "file": "assets/Index.761f6036.js",
     "src": "resources/scripts/admin/views/customers/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_CustomerIndexDropdown.cf37b84c.js",
-      "_AstronautIcon.89ff6aa6.js"
+      "_CustomerIndexDropdown.405145f0.js",
+      "_AstronautIcon.5ec40641.js"
     ]
   },
-  "_CustomerIndexDropdown.cf37b84c.js": {
-    "file": "assets/CustomerIndexDropdown.cf37b84c.js",
+  "_CustomerIndexDropdown.405145f0.js": {
+    "file": "assets/CustomerIndexDropdown.405145f0.js",
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
-  "_AstronautIcon.89ff6aa6.js": {
-    "file": "assets/AstronautIcon.89ff6aa6.js",
+  "_AstronautIcon.5ec40641.js": {
+    "file": "assets/AstronautIcon.5ec40641.js",
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/views/customers/Create.vue": {
-    "file": "assets/Create.fd75aa27.js",
+    "file": "assets/Create.ea61b1f4.js",
     "src": "resources/scripts/admin/views/customers/Create.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_CreateCustomFields.a5ed18b5.js"
+      "_CreateCustomFields.1e54bfbc.js"
     ]
   },
-  "_CreateCustomFields.a5ed18b5.js": {
-    "file": "assets/CreateCustomFields.a5ed18b5.js",
+  "_CreateCustomFields.1e54bfbc.js": {
+    "file": "assets/CreateCustomFields.1e54bfbc.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ],
     "dynamicImports": [
@@ -274,152 +309,153 @@
     ]
   },
   "resources/scripts/admin/views/customers/View.vue": {
-    "file": "assets/View.2958db2b.js",
+    "file": "assets/View.b31e6549.js",
     "src": "resources/scripts/admin/views/customers/View.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_LoadingIcon.f7de49d1.js",
-      "_LineChart.b02517ac.js",
-      "_CustomerIndexDropdown.cf37b84c.js"
+      "_LoadingIcon.0d0e42bb.js",
+      "_LineChart.27c9898a.js",
+      "_CustomerIndexDropdown.405145f0.js"
     ]
   },
-  "_LoadingIcon.f7de49d1.js": {
-    "file": "assets/LoadingIcon.f7de49d1.js",
+  "_LoadingIcon.0d0e42bb.js": {
+    "file": "assets/LoadingIcon.0d0e42bb.js",
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/views/settings/SettingsIndex.vue": {
-    "file": "assets/SettingsIndex.0f2ec84e.js",
+    "file": "assets/SettingsIndex.27fe67e0.js",
     "src": "resources/scripts/admin/views/settings/SettingsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_BaseListItem.7b53fced.js"
+      "_BaseListItem.8837802f.js"
     ]
   },
-  "_BaseListItem.7b53fced.js": {
-    "file": "assets/BaseListItem.7b53fced.js",
+  "_BaseListItem.8837802f.js": {
+    "file": "assets/BaseListItem.8837802f.js",
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/views/settings/AccountSetting.vue": {
-    "file": "assets/AccountSetting.8f110a37.js",
+    "file": "assets/AccountSetting.11e90e68.js",
     "src": "resources/scripts/admin/views/settings/AccountSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "resources/scripts/main.js"
+      "_vendor.395f5728.js",
+      "resources/scripts/main.js",
+      "_ThemeSwitcher.ecb575a5.js"
     ]
   },
   "resources/scripts/admin/views/settings/CompanyInfoSettings.vue": {
-    "file": "assets/CompanyInfoSettings.9d4aa944.js",
+    "file": "assets/CompanyInfoSettings.577f018c.js",
     "src": "resources/scripts/admin/views/settings/CompanyInfoSettings.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/settings/PreferencesSetting.vue": {
-    "file": "assets/PreferencesSetting.7d559f19.js",
+    "file": "assets/PreferencesSetting.cd8fb6ef.js",
     "src": "resources/scripts/admin/views/settings/PreferencesSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/settings/customization/CustomizationSetting.vue": {
-    "file": "assets/CustomizationSetting.35c75476.js",
+    "file": "assets/CustomizationSetting.862bfa04.js",
     "src": "resources/scripts/admin/views/settings/customization/CustomizationSetting.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js",
-      "_DragIcon.f1da30fc.js",
-      "_payment.fb4b943c.js",
-      "_ItemUnitModal.c65236bc.js"
+      "_vendor.395f5728.js",
+      "_DragIcon.5a0c23bb.js",
+      "_payment.9e615f62.js",
+      "_ItemUnitModal.00e36bb5.js"
     ]
   },
-  "_ItemUnitModal.c65236bc.js": {
-    "file": "assets/ItemUnitModal.c65236bc.js",
+  "_ItemUnitModal.00e36bb5.js": {
+    "file": "assets/ItemUnitModal.00e36bb5.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
-  "_payment.fb4b943c.js": {
-    "file": "assets/payment.fb4b943c.js",
+  "_payment.9e615f62.js": {
+    "file": "assets/payment.9e615f62.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
-  "_DragIcon.f1da30fc.js": {
-    "file": "assets/DragIcon.f1da30fc.js",
+  "_DragIcon.5a0c23bb.js": {
+    "file": "assets/DragIcon.5a0c23bb.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/settings/NotificationsSetting.vue": {
-    "file": "assets/NotificationsSetting.777e7db1.js",
+    "file": "assets/NotificationsSetting.b93d8496.js",
     "src": "resources/scripts/admin/views/settings/NotificationsSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/settings/TaxTypesSetting.vue": {
-    "file": "assets/TaxTypesSetting.673854b4.js",
+    "file": "assets/TaxTypesSetting.e8c2ffce.js",
     "src": "resources/scripts/admin/views/settings/TaxTypesSetting.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js",
-      "_TaxTypeModal.b9d1e461.js"
+      "_vendor.395f5728.js",
+      "_TaxTypeModal.261cbc73.js"
     ]
   },
-  "_TaxTypeModal.b9d1e461.js": {
-    "file": "assets/TaxTypeModal.b9d1e461.js",
+  "_TaxTypeModal.261cbc73.js": {
+    "file": "assets/TaxTypeModal.261cbc73.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/settings/PaymentsModeSetting.vue": {
-    "file": "assets/PaymentsModeSetting.e80577f3.js",
+    "file": "assets/PaymentsModeSetting.8d1a486a.js",
     "src": "resources/scripts/admin/views/settings/PaymentsModeSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_payment.fb4b943c.js",
+      "_vendor.395f5728.js",
+      "_payment.9e615f62.js",
       "resources/scripts/main.js",
-      "_PaymentModeModal.12f0108b.js"
+      "_PaymentModeModal.f7a30add.js"
     ]
   },
-  "_PaymentModeModal.12f0108b.js": {
-    "file": "assets/PaymentModeModal.12f0108b.js",
+  "_PaymentModeModal.f7a30add.js": {
+    "file": "assets/PaymentModeModal.f7a30add.js",
     "imports": [
-      "_vendor.21eebce5.js",
-      "_payment.fb4b943c.js",
+      "_vendor.395f5728.js",
+      "_payment.9e615f62.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/settings/CustomFieldsSetting.vue": {
-    "file": "assets/CustomFieldsSetting.c0332109.js",
+    "file": "assets/CustomFieldsSetting.894888e8.js",
     "src": "resources/scripts/admin/views/settings/CustomFieldsSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ],
     "dynamicImports": [
@@ -436,848 +472,1243 @@
     ]
   },
   "resources/scripts/admin/views/settings/NotesSetting.vue": {
-    "file": "assets/NotesSetting.c2db0e7b.js",
+    "file": "assets/NotesSetting.3de5e5dc.js",
     "src": "resources/scripts/admin/views/settings/NotesSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_NoteModal.dbcbfb33.js",
-      "_payment.fb4b943c.js"
+      "_NoteModal.90ad66a6.js",
+      "_payment.9e615f62.js"
     ]
   },
-  "_NoteModal.dbcbfb33.js": {
-    "file": "assets/NoteModal.dbcbfb33.js",
+  "_NoteModal.90ad66a6.js": {
+    "file": "assets/NoteModal.90ad66a6.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_payment.fb4b943c.js"
+      "_payment.9e615f62.js"
     ],
     "css": [
       "assets/NoteModal.3245b7d3.css"
     ]
   },
   "resources/scripts/admin/views/settings/ExpenseCategorySetting.vue": {
-    "file": "assets/ExpenseCategorySetting.0ac2c7d0.js",
+    "file": "assets/ExpenseCategorySetting.ad482786.js",
     "src": "resources/scripts/admin/views/settings/ExpenseCategorySetting.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/scripts/main.js",
-      "_category.452fee9e.js",
-      "_vendor.21eebce5.js",
-      "_CategoryModal.f04d0b5e.js"
+      "_category.968ef0e2.js",
+      "_vendor.395f5728.js",
+      "_CategoryModal.7f0c8ae5.js"
     ]
   },
-  "_category.452fee9e.js": {
-    "file": "assets/category.452fee9e.js",
+  "_category.968ef0e2.js": {
+    "file": "assets/category.968ef0e2.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
-  "_CategoryModal.f04d0b5e.js": {
-    "file": "assets/CategoryModal.f04d0b5e.js",
+  "_CategoryModal.7f0c8ae5.js": {
+    "file": "assets/CategoryModal.7f0c8ae5.js",
     "imports": [
-      "_vendor.21eebce5.js",
-      "_category.452fee9e.js",
+      "_vendor.395f5728.js",
+      "_category.968ef0e2.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/settings/ExchangeRateProviderSetting.vue": {
-    "file": "assets/ExchangeRateProviderSetting.d252afdb.js",
+    "file": "assets/ExchangeRateProviderSetting.574fb8d1.js",
     "src": "resources/scripts/admin/views/settings/ExchangeRateProviderSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_exchange-rate.071ac6d8.js",
+      "_exchange-rate.23103ce8.js",
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/components/base/base-table/BaseTable.vue"
     ]
   },
   "resources/scripts/components/base/base-table/BaseTable.vue": {
-    "file": "assets/BaseTable.0d619692.js",
+    "file": "assets/BaseTable.bcfee1df.js",
     "src": "resources/scripts/components/base/base-table/BaseTable.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/settings/MailConfigSetting.vue": {
-    "file": "assets/MailConfigSetting.8ceed272.js",
+    "file": "assets/MailConfigSetting.3767d2e3.js",
     "src": "resources/scripts/admin/views/settings/MailConfigSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_mail-driver.f929ac17.js",
+      "_vendor.395f5728.js",
+      "_mail-driver.fbc90755.js",
       "resources/scripts/main.js"
     ]
   },
-  "_mail-driver.f929ac17.js": {
-    "file": "assets/mail-driver.f929ac17.js",
+  "_mail-driver.fbc90755.js": {
+    "file": "assets/mail-driver.fbc90755.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/settings/FileDiskSetting.vue": {
-    "file": "assets/FileDiskSetting.68c0f303.js",
+    "file": "assets/FileDiskSetting.a38a4bc0.js",
     "src": "resources/scripts/admin/views/settings/FileDiskSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_disk.0f82ed53.js",
+      "_disk.de57cc82.js",
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
-  "_disk.0f82ed53.js": {
-    "file": "assets/disk.0f82ed53.js",
+  "_disk.de57cc82.js": {
+    "file": "assets/disk.de57cc82.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/settings/BackupSetting.vue": {
-    "file": "assets/BackupSetting.0abdcbb3.js",
+    "file": "assets/BackupSetting.7dd711db.js",
     "src": "resources/scripts/admin/views/settings/BackupSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_disk.0f82ed53.js"
+      "_disk.de57cc82.js"
     ]
   },
   "resources/scripts/admin/views/settings/UpdateAppSetting.vue": {
-    "file": "assets/UpdateAppSetting.a0f8a0c5.js",
+    "file": "assets/UpdateAppSetting.2829b204.js",
     "src": "resources/scripts/admin/views/settings/UpdateAppSetting.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_LoadingIcon.f7de49d1.js",
-      "_exchange-rate.071ac6d8.js"
+      "_LoadingIcon.0d0e42bb.js",
+      "_exchange-rate.23103ce8.js"
     ],
     "css": [
       "assets/UpdateAppSetting.7d8b987a.css"
     ]
   },
   "resources/scripts/admin/views/settings/RolesSettings.vue": {
-    "file": "assets/RolesSettings.0549d823.js",
+    "file": "assets/RolesSettings.43df0992.js",
     "src": "resources/scripts/admin/views/settings/RolesSettings.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/VendorIndex.vue": {
+    "file": "assets/VendorIndex.5f56fd78.js",
+    "src": "resources/scripts/admin/views/purchases/VendorIndex.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "resources/scripts/main.js",
+      "_ModuleLockedState.08a722b9.js"
+    ]
+  },
+  "_purchases.a0ea529d.js": {
+    "file": "assets/purchases.a0ea529d.js",
+    "imports": [
+      "_vendor.395f5728.js",
+      "resources/scripts/main.js"
+    ]
+  },
+  "_ModuleLockedState.08a722b9.js": {
+    "file": "assets/ModuleLockedState.08a722b9.js",
+    "imports": [
+      "_vendor.395f5728.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/VendorCreate.vue": {
+    "file": "assets/VendorCreate.9e656b7d.js",
+    "src": "resources/scripts/admin/views/purchases/VendorCreate.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "resources/scripts/main.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/VendorView.vue": {
+    "file": "assets/VendorView.4d287bec.js",
+    "src": "resources/scripts/admin/views/purchases/VendorView.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "_PurchaseStatusBadge.eca1b0a7.js",
+      "resources/scripts/main.js"
+    ]
+  },
+  "_PurchaseStatusBadge.eca1b0a7.js": {
+    "file": "assets/PurchaseStatusBadge.eca1b0a7.js",
+    "imports": [
+      "_vendor.395f5728.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/BillIndex.vue": {
+    "file": "assets/BillIndex.e0967501.js",
+    "src": "resources/scripts/admin/views/purchases/BillIndex.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "resources/scripts/main.js",
+      "_ModuleLockedState.08a722b9.js",
+      "_PurchaseStatusBadge.eca1b0a7.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/BillCreate.vue": {
+    "file": "assets/BillCreate.3a880fbe.js",
+    "src": "resources/scripts/admin/views/purchases/BillCreate.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "resources/scripts/main.js",
+      "_BillItemsEditor.1024f8bd.js"
+    ]
+  },
+  "_BillItemsEditor.1024f8bd.js": {
+    "file": "assets/BillItemsEditor.1024f8bd.js",
+    "imports": [
+      "_vendor.395f5728.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/BillView.vue": {
+    "file": "assets/BillView.deef0924.js",
+    "src": "resources/scripts/admin/views/purchases/BillView.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "resources/scripts/main.js",
+      "_PurchaseStatusBadge.eca1b0a7.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/BillPaymentIndex.vue": {
+    "file": "assets/BillPaymentIndex.cab91d91.js",
+    "src": "resources/scripts/admin/views/purchases/BillPaymentIndex.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "resources/scripts/main.js",
+      "_ModuleLockedState.08a722b9.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/BillPaymentCreate.vue": {
+    "file": "assets/BillPaymentCreate.0b653502.js",
+    "src": "resources/scripts/admin/views/purchases/BillPaymentCreate.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "resources/scripts/main.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/VendorEstimateIndex.vue": {
+    "file": "assets/VendorEstimateIndex.c07ea903.js",
+    "src": "resources/scripts/admin/views/purchases/VendorEstimateIndex.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "resources/scripts/main.js",
+      "_ModuleLockedState.08a722b9.js",
+      "_PurchaseStatusBadge.eca1b0a7.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/VendorEstimateCreate.vue": {
+    "file": "assets/VendorEstimateCreate.5a2618f0.js",
+    "src": "resources/scripts/admin/views/purchases/VendorEstimateCreate.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "resources/scripts/main.js",
+      "_BillItemsEditor.1024f8bd.js"
+    ]
+  },
+  "resources/scripts/admin/views/purchases/ApAging.vue": {
+    "file": "assets/ApAging.96f6748b.js",
+    "src": "resources/scripts/admin/views/purchases/ApAging.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_purchases.a0ea529d.js",
+      "resources/scripts/main.js",
+      "_ModuleLockedState.08a722b9.js"
+    ]
+  },
+  "resources/scripts/admin/views/audit/AuditLog.vue": {
+    "file": "assets/AuditLog.aca60f82.js",
+    "src": "resources/scripts/admin/views/audit/AuditLog.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "resources/scripts/main.js",
+      "_ModuleLockedState.08a722b9.js"
     ]
   },
   "resources/scripts/admin/views/items/Index.vue": {
-    "file": "assets/Index.ae83e9a1.js",
+    "file": "assets/Index.8f7c0c69.js",
     "src": "resources/scripts/admin/views/items/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/items/Create.vue": {
-    "file": "assets/Create.8e181c7c.js",
+    "file": "assets/Create.9e50a83a.js",
     "src": "resources/scripts/admin/views/items/Create.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_ItemUnitModal.c65236bc.js"
+      "_ItemUnitModal.00e36bb5.js"
     ]
   },
   "resources/scripts/admin/views/expenses/Index.vue": {
-    "file": "assets/Index.869ac24f.js",
+    "file": "assets/Index.5b9a9f0c.js",
     "src": "resources/scripts/admin/views/expenses/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_expense.50ad0f2e.js",
-      "_category.452fee9e.js",
+      "_vendor.395f5728.js",
+      "_expense.b243d22a.js",
+      "_category.968ef0e2.js",
       "resources/scripts/main.js"
     ]
   },
-  "_expense.50ad0f2e.js": {
-    "file": "assets/expense.50ad0f2e.js",
+  "_expense.b243d22a.js": {
+    "file": "assets/expense.b243d22a.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/expenses/Create.vue": {
-    "file": "assets/Create.2f82cc58.js",
+    "file": "assets/Create.3a259fc4.js",
     "src": "resources/scripts/admin/views/expenses/Create.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_expense.50ad0f2e.js",
-      "_category.452fee9e.js",
+      "_vendor.395f5728.js",
+      "_expense.b243d22a.js",
+      "_category.968ef0e2.js",
       "resources/scripts/main.js",
-      "_CreateCustomFields.a5ed18b5.js",
-      "_CategoryModal.f04d0b5e.js",
-      "_ExchangeRateConverter.01943d8c.js",
-      "_exchange-rate.071ac6d8.js"
+      "_CreateCustomFields.1e54bfbc.js",
+      "_CategoryModal.7f0c8ae5.js",
+      "_ExchangeRateConverter.9579c579.js",
+      "_exchange-rate.23103ce8.js"
     ]
   },
-  "_ExchangeRateConverter.01943d8c.js": {
-    "file": "assets/ExchangeRateConverter.01943d8c.js",
+  "_ExchangeRateConverter.9579c579.js": {
+    "file": "assets/ExchangeRateConverter.9579c579.js",
     "imports": [
       "resources/scripts/main.js",
-      "_exchange-rate.071ac6d8.js",
-      "_vendor.21eebce5.js"
+      "_exchange-rate.23103ce8.js",
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/views/users/Index.vue": {
-    "file": "assets/Index.04d4facf.js",
+    "file": "assets/Index.14bea974.js",
     "src": "resources/scripts/admin/views/users/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_users.ea8ac3cd.js",
+      "_vendor.395f5728.js",
+      "_users.676e5dc2.js",
       "resources/scripts/main.js",
-      "_AstronautIcon.89ff6aa6.js"
+      "_AstronautIcon.5ec40641.js"
     ]
   },
   "resources/scripts/admin/views/users/Create.vue": {
-    "file": "assets/Create.67a00e67.js",
+    "file": "assets/Create.b8a73b33.js",
     "src": "resources/scripts/admin/views/users/Create.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_index.esm.8585e1c6.js",
-      "_users.ea8ac3cd.js"
+      "_index.esm.38d441d0.js",
+      "_users.676e5dc2.js"
     ]
   },
   "resources/scripts/admin/views/estimates/Index.vue": {
-    "file": "assets/Index.51aa5b48.js",
+    "file": "assets/Index.efbaa69a.js",
     "src": "resources/scripts/admin/views/estimates/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_ObservatoryIcon.3da9ef0a.js",
-      "_EstimateIndexDropdown.ed878edc.js",
-      "_SendEstimateModal.f73e85a5.js",
-      "_mail-driver.f929ac17.js"
+      "_ObservatoryIcon.e0745205.js",
+      "_EstimateIndexDropdown.107eecdf.js",
+      "_SendEstimateModal.07206cde.js",
+      "_mail-driver.fbc90755.js",
+      "_RecipientsInput.79f8c2c7.js"
     ]
   },
-  "_ObservatoryIcon.3da9ef0a.js": {
-    "file": "assets/ObservatoryIcon.3da9ef0a.js",
+  "_ObservatoryIcon.e0745205.js": {
+    "file": "assets/ObservatoryIcon.e0745205.js",
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
-  "_SendEstimateModal.f73e85a5.js": {
-    "file": "assets/SendEstimateModal.f73e85a5.js",
+  "_SendEstimateModal.07206cde.js": {
+    "file": "assets/SendEstimateModal.07206cde.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_mail-driver.f929ac17.js"
+      "_mail-driver.fbc90755.js",
+      "_RecipientsInput.79f8c2c7.js"
+    ]
+  },
+  "_RecipientsInput.79f8c2c7.js": {
+    "file": "assets/RecipientsInput.79f8c2c7.js",
+    "imports": [
+      "resources/scripts/main.js",
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/views/estimates/create/EstimateCreate.vue": {
-    "file": "assets/EstimateCreate.cee87f5f.js",
+    "file": "assets/EstimateCreate.99dfdd8f.js",
     "src": "resources/scripts/admin/views/estimates/create/EstimateCreate.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_SalesTax.9c0b2050.js",
-      "_CreateCustomFields.a5ed18b5.js",
-      "_ExchangeRateConverter.01943d8c.js",
-      "_TaxTypeModal.b9d1e461.js",
-      "_DragIcon.f1da30fc.js",
-      "_SelectNotePopup.1d2d9050.js",
-      "_NoteModal.dbcbfb33.js",
-      "_payment.fb4b943c.js",
-      "_exchange-rate.071ac6d8.js"
+      "_SalesTax.6e46814e.js",
+      "_CreateCustomFields.1e54bfbc.js",
+      "_ExchangeRateConverter.9579c579.js",
+      "_TaxTypeModal.261cbc73.js",
+      "_DragIcon.5a0c23bb.js",
+      "_SelectNotePopup.70e06743.js",
+      "_NoteModal.90ad66a6.js",
+      "_payment.9e615f62.js",
+      "_exchange-rate.23103ce8.js"
     ]
   },
-  "_SalesTax.9c0b2050.js": {
-    "file": "assets/SalesTax.9c0b2050.js",
+  "_SalesTax.6e46814e.js": {
+    "file": "assets/SalesTax.6e46814e.js",
     "imports": [
       "resources/scripts/main.js",
-      "_DragIcon.f1da30fc.js",
-      "_vendor.21eebce5.js",
-      "_SelectNotePopup.1d2d9050.js"
+      "_DragIcon.5a0c23bb.js",
+      "_vendor.395f5728.js",
+      "_SelectNotePopup.70e06743.js"
     ]
   },
-  "_SelectNotePopup.1d2d9050.js": {
-    "file": "assets/SelectNotePopup.1d2d9050.js",
+  "_SelectNotePopup.70e06743.js": {
+    "file": "assets/SelectNotePopup.70e06743.js",
     "imports": [
-      "_vendor.21eebce5.js",
-      "_NoteModal.dbcbfb33.js",
+      "_vendor.395f5728.js",
+      "_NoteModal.90ad66a6.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/estimates/View.vue": {
-    "file": "assets/View.be62da84.js",
+    "file": "assets/View.9b40dd05.js",
     "src": "resources/scripts/admin/views/estimates/View.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_EstimateIndexDropdown.ed878edc.js",
-      "_SendEstimateModal.f73e85a5.js",
-      "_LoadingIcon.f7de49d1.js",
-      "_mail-driver.f929ac17.js"
+      "_EstimateIndexDropdown.107eecdf.js",
+      "_SendEstimateModal.07206cde.js",
+      "_LoadingIcon.0d0e42bb.js",
+      "_mail-driver.fbc90755.js",
+      "_RecipientsInput.79f8c2c7.js"
     ]
   },
   "resources/scripts/admin/views/payments/Index.vue": {
-    "file": "assets/Index.69c48dc1.js",
+    "file": "assets/Index.cac0b865.js",
     "src": "resources/scripts/admin/views/payments/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_payment.fb4b943c.js",
-      "_CapsuleIcon.e980af16.js",
-      "_SendPaymentModal.fb99189f.js",
-      "_RecipientsInput.a78579fd.js",
-      "_mail-driver.f929ac17.js"
+      "_payment.9e615f62.js",
+      "_CapsuleIcon.4575b923.js",
+      "_SendPaymentModal.b7982271.js",
+      "_RecipientsInput.79f8c2c7.js",
+      "_mail-driver.fbc90755.js"
     ]
   },
-  "_CapsuleIcon.e980af16.js": {
-    "file": "assets/CapsuleIcon.e980af16.js",
+  "_CapsuleIcon.4575b923.js": {
+    "file": "assets/CapsuleIcon.4575b923.js",
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
-  "_SendPaymentModal.fb99189f.js": {
-    "file": "assets/SendPaymentModal.fb99189f.js",
+  "_SendPaymentModal.b7982271.js": {
+    "file": "assets/SendPaymentModal.b7982271.js",
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js",
-      "_payment.fb4b943c.js",
-      "_RecipientsInput.a78579fd.js",
-      "_mail-driver.f929ac17.js"
-    ]
-  },
-  "_RecipientsInput.a78579fd.js": {
-    "file": "assets/RecipientsInput.a78579fd.js",
-    "imports": [
-      "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js",
+      "_payment.9e615f62.js",
+      "_RecipientsInput.79f8c2c7.js",
+      "_mail-driver.fbc90755.js"
     ]
   },
   "resources/scripts/admin/views/payments/Create.vue": {
-    "file": "assets/Create.5210ece4.js",
+    "file": "assets/Create.ed852303.js",
     "src": "resources/scripts/admin/views/payments/Create.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_ExchangeRateConverter.01943d8c.js",
+      "_vendor.395f5728.js",
+      "_ExchangeRateConverter.9579c579.js",
       "resources/scripts/main.js",
-      "_payment.fb4b943c.js",
-      "_SelectNotePopup.1d2d9050.js",
-      "_CreateCustomFields.a5ed18b5.js",
-      "_PaymentModeModal.12f0108b.js",
-      "_exchange-rate.071ac6d8.js",
-      "_NoteModal.dbcbfb33.js"
+      "_payment.9e615f62.js",
+      "_SelectNotePopup.70e06743.js",
+      "_CreateCustomFields.1e54bfbc.js",
+      "_PaymentModeModal.f7a30add.js",
+      "_exchange-rate.23103ce8.js",
+      "_NoteModal.90ad66a6.js"
     ]
   },
   "resources/scripts/admin/views/payments/View.vue": {
-    "file": "assets/View.3c5e1335.js",
+    "file": "assets/View.730809a6.js",
     "src": "resources/scripts/admin/views/payments/View.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_payment.fb4b943c.js",
-      "_SendPaymentModal.fb99189f.js",
-      "_LoadingIcon.f7de49d1.js",
-      "_RecipientsInput.a78579fd.js",
-      "_mail-driver.f929ac17.js"
+      "_payment.9e615f62.js",
+      "_SendPaymentModal.b7982271.js",
+      "_LoadingIcon.0d0e42bb.js",
+      "_RecipientsInput.79f8c2c7.js",
+      "_mail-driver.fbc90755.js"
     ]
   },
   "resources/scripts/admin/views/errors/404.vue": {
-    "file": "assets/404.22e89ed8.js",
+    "file": "assets/404.cb999dc9.js",
     "src": "resources/scripts/admin/views/errors/404.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/views/invoices/Index.vue": {
-    "file": "assets/Index.691fc071.js",
+    "file": "assets/Index.68d2d5ac.js",
     "src": "resources/scripts/admin/views/invoices/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_MoonwalkerIcon.75405dc0.js",
-      "_InvoiceIndexDropdown.59c933f2.js",
-      "_SendInvoiceModal.f001a7b5.js",
-      "_RecipientsInput.a78579fd.js",
-      "_mail-driver.f929ac17.js"
+      "_MoonwalkerIcon.f6d72b38.js",
+      "_InvoiceIndexDropdown.67f0d006.js",
+      "_SendInvoiceModal.cc494fff.js",
+      "_RecipientsInput.79f8c2c7.js",
+      "_mail-driver.fbc90755.js"
     ]
   },
-  "_MoonwalkerIcon.75405dc0.js": {
-    "file": "assets/MoonwalkerIcon.75405dc0.js",
+  "_MoonwalkerIcon.f6d72b38.js": {
+    "file": "assets/MoonwalkerIcon.f6d72b38.js",
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
-  "_SendInvoiceModal.f001a7b5.js": {
-    "file": "assets/SendInvoiceModal.f001a7b5.js",
+  "_SendInvoiceModal.cc494fff.js": {
+    "file": "assets/SendInvoiceModal.cc494fff.js",
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js",
-      "_RecipientsInput.a78579fd.js",
-      "_mail-driver.f929ac17.js"
+      "_vendor.395f5728.js",
+      "_RecipientsInput.79f8c2c7.js",
+      "_mail-driver.fbc90755.js"
     ]
   },
   "resources/scripts/admin/views/invoices/create/InvoiceCreate.vue": {
-    "file": "assets/InvoiceCreate.b3d1e92d.js",
+    "file": "assets/InvoiceCreate.86283e88.js",
     "src": "resources/scripts/admin/views/invoices/create/InvoiceCreate.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_SalesTax.9c0b2050.js",
-      "_ExchangeRateConverter.01943d8c.js",
-      "_CreateCustomFields.a5ed18b5.js",
-      "_TaxTypeModal.b9d1e461.js",
-      "_DragIcon.f1da30fc.js",
-      "_SelectNotePopup.1d2d9050.js",
-      "_NoteModal.dbcbfb33.js",
-      "_payment.fb4b943c.js",
-      "_exchange-rate.071ac6d8.js"
+      "_SalesTax.6e46814e.js",
+      "_ExchangeRateConverter.9579c579.js",
+      "_CreateCustomFields.1e54bfbc.js",
+      "_TaxTypeModal.261cbc73.js",
+      "_DragIcon.5a0c23bb.js",
+      "_SelectNotePopup.70e06743.js",
+      "_NoteModal.90ad66a6.js",
+      "_payment.9e615f62.js",
+      "_exchange-rate.23103ce8.js"
     ]
   },
   "resources/scripts/admin/views/invoices/View.vue": {
-    "file": "assets/View.737ab495.js",
+    "file": "assets/View.353c63b5.js",
     "src": "resources/scripts/admin/views/invoices/View.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_SendInvoiceModal.f001a7b5.js",
-      "_InvoiceIndexDropdown.59c933f2.js",
-      "_LoadingIcon.f7de49d1.js",
-      "_RecipientsInput.a78579fd.js",
-      "_mail-driver.f929ac17.js"
+      "_SendInvoiceModal.cc494fff.js",
+      "_InvoiceIndexDropdown.67f0d006.js",
+      "_LoadingIcon.0d0e42bb.js",
+      "_RecipientsInput.79f8c2c7.js",
+      "_mail-driver.fbc90755.js"
     ]
   },
   "resources/scripts/admin/views/recurring-invoices/Index.vue": {
-    "file": "assets/Index.faabfbed.js",
+    "file": "assets/Index.85cce6bc.js",
     "src": "resources/scripts/admin/views/recurring-invoices/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_SendInvoiceModal.f001a7b5.js",
-      "_RecurringInvoiceIndexDropdown.aa2e0ff3.js",
-      "_MoonwalkerIcon.75405dc0.js",
-      "_RecipientsInput.a78579fd.js",
-      "_mail-driver.f929ac17.js"
+      "_SendInvoiceModal.cc494fff.js",
+      "_RecurringInvoiceIndexDropdown.9c199ca3.js",
+      "_MoonwalkerIcon.f6d72b38.js",
+      "_RecipientsInput.79f8c2c7.js",
+      "_mail-driver.fbc90755.js"
     ]
   },
-  "_RecurringInvoiceIndexDropdown.aa2e0ff3.js": {
-    "file": "assets/RecurringInvoiceIndexDropdown.aa2e0ff3.js",
+  "_RecurringInvoiceIndexDropdown.9c199ca3.js": {
+    "file": "assets/RecurringInvoiceIndexDropdown.9c199ca3.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/recurring-invoices/create/RecurringInvoiceCreate.vue": {
-    "file": "assets/RecurringInvoiceCreate.7e9b5add.js",
+    "file": "assets/RecurringInvoiceCreate.808cf195.js",
     "src": "resources/scripts/admin/views/recurring-invoices/create/RecurringInvoiceCreate.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_SalesTax.9c0b2050.js",
-      "_ExchangeRateConverter.01943d8c.js",
-      "_CreateCustomFields.a5ed18b5.js",
-      "_TaxTypeModal.b9d1e461.js",
-      "_DragIcon.f1da30fc.js",
-      "_SelectNotePopup.1d2d9050.js",
-      "_NoteModal.dbcbfb33.js",
-      "_payment.fb4b943c.js",
-      "_exchange-rate.071ac6d8.js"
+      "_SalesTax.6e46814e.js",
+      "_ExchangeRateConverter.9579c579.js",
+      "_CreateCustomFields.1e54bfbc.js",
+      "_TaxTypeModal.261cbc73.js",
+      "_DragIcon.5a0c23bb.js",
+      "_SelectNotePopup.70e06743.js",
+      "_NoteModal.90ad66a6.js",
+      "_payment.9e615f62.js",
+      "_exchange-rate.23103ce8.js"
     ]
   },
   "resources/scripts/admin/views/recurring-invoices/View.vue": {
-    "file": "assets/View.49f60b82.js",
+    "file": "assets/View.de6cc685.js",
     "src": "resources/scripts/admin/views/recurring-invoices/View.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_LoadingIcon.f7de49d1.js",
-      "_InvoiceIndexDropdown.59c933f2.js",
-      "_SendInvoiceModal.f001a7b5.js",
-      "_RecurringInvoiceIndexDropdown.aa2e0ff3.js",
-      "_RecipientsInput.a78579fd.js",
-      "_mail-driver.f929ac17.js"
+      "_LoadingIcon.0d0e42bb.js",
+      "_InvoiceIndexDropdown.67f0d006.js",
+      "_SendInvoiceModal.cc494fff.js",
+      "_RecurringInvoiceIndexDropdown.9c199ca3.js",
+      "_RecipientsInput.79f8c2c7.js",
+      "_mail-driver.fbc90755.js"
     ]
   },
   "resources/scripts/admin/views/reports/layout/Index.vue": {
-    "file": "assets/Index.c4947a93.js",
+    "file": "assets/Index.43812d71.js",
     "src": "resources/scripts/admin/views/reports/layout/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/admin/views/installation/Installation.vue": {
-    "file": "assets/Installation.4db59ea0.js",
+    "file": "assets/Installation.b65f7cd8.js",
     "src": "resources/scripts/admin/views/installation/Installation.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_mail-driver.f929ac17.js"
+      "_mail-driver.fbc90755.js"
     ]
   },
   "resources/scripts/admin/views/modules/Index.vue": {
-    "file": "assets/Index.d571e915.js",
+    "file": "assets/Index.20992bee.js",
     "src": "resources/scripts/admin/views/modules/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "resources/scripts/main.js"
+      "_vendor.395f5728.js",
+      "resources/scripts/main.js",
+      "_ModuleStatusBadge.adced017.js"
+    ]
+  },
+  "_ModuleStatusBadge.adced017.js": {
+    "file": "assets/ModuleStatusBadge.adced017.js",
+    "imports": [
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/views/modules/View.vue": {
-    "file": "assets/View.aaadeadd.js",
+    "file": "assets/View.9cc6885f.js",
     "src": "resources/scripts/admin/views/modules/View.vue",
     "isDynamicEntry": true,
     "imports": [
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_ModuleStatusBadge.adced017.js"
     ]
   },
   "resources/scripts/components/InvoicePublicPage.vue": {
-    "file": "assets/InvoicePublicPage.d08b4d99.js",
+    "file": "assets/InvoicePublicPage.468145a5.js",
     "src": "resources/scripts/components/InvoicePublicPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/customer/layouts/LayoutBasic.vue": {
-    "file": "assets/LayoutBasic.e49f2362.js",
+    "file": "assets/LayoutBasic.6d641f4d.js",
     "src": "resources/scripts/customer/layouts/LayoutBasic.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_auth.1b9dfd51.js",
-      "_vendor.21eebce5.js",
-      "_global.0242aa73.js",
-      "_MainLogo.67c278c3.js",
-      "_NotificationRoot.5351d725.js",
+      "_ThemeSwitcher.ecb575a5.js",
+      "_auth.715dea9f.js",
+      "_vendor.395f5728.js",
+      "_global.96e975f8.js",
+      "_MainLogo.213787a8.js",
+      "_NotificationRoot.b949eafd.js",
       "resources/scripts/main.js"
     ]
   },
-  "_global.0242aa73.js": {
-    "file": "assets/global.0242aa73.js",
+  "_global.96e975f8.js": {
+    "file": "assets/global.96e975f8.js",
     "imports": [
-      "_auth.1b9dfd51.js",
+      "_auth.715dea9f.js",
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
-  "_auth.1b9dfd51.js": {
-    "file": "assets/auth.1b9dfd51.js",
+  "_auth.715dea9f.js": {
+    "file": "assets/auth.715dea9f.js",
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/customer/layouts/LayoutLogin.vue": {
-    "file": "assets/LayoutLogin.31ad5790.js",
+    "file": "assets/LayoutLogin.2e903346.js",
     "src": "resources/scripts/customer/layouts/LayoutLogin.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_NotificationRoot.5351d725.js",
-      "_MainLogo.67c278c3.js",
-      "_vendor.21eebce5.js",
+      "_NotificationRoot.b949eafd.js",
+      "_MainLogo.213787a8.js",
+      "_ThemeSwitcher.ecb575a5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/customer/views/auth/Login.vue": {
-    "file": "assets/Login.c60589ad.js",
+    "file": "assets/Login.0013bc32.js",
     "src": "resources/scripts/customer/views/auth/Login.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_auth.1b9dfd51.js",
+      "_vendor.395f5728.js",
+      "_auth.715dea9f.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/customer/views/auth/ForgotPassword.vue": {
-    "file": "assets/ForgotPassword.818e3c92.js",
+    "file": "assets/ForgotPassword.29faae7d.js",
     "src": "resources/scripts/customer/views/auth/ForgotPassword.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_auth.1b9dfd51.js",
+      "_vendor.395f5728.js",
+      "_auth.715dea9f.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/customer/views/auth/ResetPassword.vue": {
-    "file": "assets/ResetPassword.68982bdd.js",
+    "file": "assets/ResetPassword.5e1b01fc.js",
     "src": "resources/scripts/customer/views/auth/ResetPassword.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_global.0242aa73.js",
-      "_auth.1b9dfd51.js",
+      "_vendor.395f5728.js",
+      "_global.96e975f8.js",
+      "_auth.715dea9f.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/customer/views/dashboard/Dashboard.vue": {
-    "file": "assets/Dashboard.8a721e65.js",
+    "file": "assets/Dashboard.e9e3eb1d.js",
     "src": "resources/scripts/customer/views/dashboard/Dashboard.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_EstimateIcon.cc55d56f.js",
-      "_vendor.21eebce5.js",
-      "_global.0242aa73.js",
-      "_auth.1b9dfd51.js",
+      "_EstimateIcon.8d06e3cc.js",
+      "_vendor.395f5728.js",
+      "_global.96e975f8.js",
+      "_auth.715dea9f.js",
       "resources/scripts/main.js",
       "resources/scripts/components/base/base-table/BaseTable.vue"
     ]
   },
   "resources/scripts/customer/views/invoices/Index.vue": {
-    "file": "assets/Index.49bc9c24.js",
+    "file": "assets/Index.1114f2a4.js",
     "src": "resources/scripts/customer/views/invoices/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_invoice.2e8dba90.js",
+      "_vendor.395f5728.js",
+      "_invoice.a8b221c2.js",
       "resources/scripts/components/base/base-table/BaseTable.vue",
-      "_global.0242aa73.js",
-      "_MoonwalkerIcon.75405dc0.js",
-      "_auth.1b9dfd51.js",
+      "_global.96e975f8.js",
+      "_MoonwalkerIcon.f6d72b38.js",
+      "_auth.715dea9f.js",
       "resources/scripts/main.js"
     ]
   },
-  "_invoice.2e8dba90.js": {
-    "file": "assets/invoice.2e8dba90.js",
+  "_invoice.a8b221c2.js": {
+    "file": "assets/invoice.a8b221c2.js",
     "imports": [
-      "_auth.1b9dfd51.js",
-      "_vendor.21eebce5.js"
+      "_auth.715dea9f.js",
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/customer/views/invoices/View.vue": {
-    "file": "assets/View.59ec18d5.js",
+    "file": "assets/View.3fe79af8.js",
     "src": "resources/scripts/customer/views/invoices/View.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_invoice.2e8dba90.js",
-      "_global.0242aa73.js",
-      "_auth.1b9dfd51.js"
+      "_invoice.a8b221c2.js",
+      "_global.96e975f8.js",
+      "_auth.715dea9f.js"
     ]
   },
   "resources/scripts/customer/views/estimates/Index.vue": {
-    "file": "assets/Index.76e1342a.js",
+    "file": "assets/Index.58744ddf.js",
     "src": "resources/scripts/customer/views/estimates/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/components/base/base-table/BaseTable.vue",
-      "_global.0242aa73.js",
-      "_estimate.27935d54.js",
-      "_ObservatoryIcon.3da9ef0a.js",
+      "_global.96e975f8.js",
+      "_estimate.32fc7901.js",
+      "_ObservatoryIcon.e0745205.js",
       "resources/scripts/main.js",
-      "_auth.1b9dfd51.js"
+      "_auth.715dea9f.js"
     ]
   },
-  "_estimate.27935d54.js": {
-    "file": "assets/estimate.27935d54.js",
+  "_estimate.32fc7901.js": {
+    "file": "assets/estimate.32fc7901.js",
     "imports": [
       "resources/scripts/main.js",
-      "_vendor.21eebce5.js",
-      "_auth.1b9dfd51.js"
+      "_vendor.395f5728.js",
+      "_auth.715dea9f.js"
     ]
   },
   "resources/scripts/customer/views/estimates/View.vue": {
-    "file": "assets/View.caaa47c7.js",
+    "file": "assets/View.56f923e9.js",
     "src": "resources/scripts/customer/views/estimates/View.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_estimate.27935d54.js",
-      "_global.0242aa73.js",
-      "_auth.1b9dfd51.js"
+      "_estimate.32fc7901.js",
+      "_global.96e975f8.js",
+      "_auth.715dea9f.js"
     ]
   },
   "resources/scripts/customer/views/payments/Index.vue": {
-    "file": "assets/Index.615ff72a.js",
+    "file": "assets/Index.e2844068.js",
     "src": "resources/scripts/customer/views/payments/Index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/components/base/base-table/BaseTable.vue",
-      "_CapsuleIcon.e980af16.js",
+      "_CapsuleIcon.4575b923.js",
       "resources/scripts/main.js",
-      "_payment.51781849.js",
-      "_global.0242aa73.js",
-      "_auth.1b9dfd51.js"
+      "_payment.a4475b18.js",
+      "_global.96e975f8.js",
+      "_auth.715dea9f.js"
     ]
   },
-  "_payment.51781849.js": {
-    "file": "assets/payment.51781849.js",
+  "_payment.a4475b18.js": {
+    "file": "assets/payment.a4475b18.js",
     "imports": [
-      "_auth.1b9dfd51.js",
-      "_vendor.21eebce5.js"
+      "_auth.715dea9f.js",
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/customer/views/payments/View.vue": {
-    "file": "assets/View.4b48feef.js",
+    "file": "assets/View.d9b5fc7e.js",
     "src": "resources/scripts/customer/views/payments/View.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js",
-      "_payment.51781849.js",
-      "_global.0242aa73.js",
-      "_auth.1b9dfd51.js"
+      "_payment.a4475b18.js",
+      "_global.96e975f8.js",
+      "_auth.715dea9f.js"
     ]
   },
   "resources/scripts/customer/views/settings/SettingsIndex.vue": {
-    "file": "assets/SettingsIndex.1451ad72.js",
+    "file": "assets/SettingsIndex.9949b07a.js",
     "src": "resources/scripts/customer/views/settings/SettingsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_BaseListItem.7b53fced.js",
-      "_vendor.21eebce5.js",
-      "_global.0242aa73.js",
+      "_BaseListItem.8837802f.js",
+      "_vendor.395f5728.js",
+      "_global.96e975f8.js",
       "resources/scripts/main.js",
-      "_auth.1b9dfd51.js"
+      "_auth.715dea9f.js"
     ]
   },
   "resources/scripts/customer/views/settings/CustomerSettings.vue": {
-    "file": "assets/CustomerSettings.ab755a00.js",
+    "file": "assets/CustomerSettings.05a7c3a6.js",
     "src": "resources/scripts/customer/views/settings/CustomerSettings.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_global.0242aa73.js",
-      "_auth.1b9dfd51.js",
+      "_vendor.395f5728.js",
+      "_global.96e975f8.js",
+      "_auth.715dea9f.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/customer/views/settings/AddressInformation.vue": {
-    "file": "assets/AddressInformation.51d3cfea.js",
+    "file": "assets/AddressInformation.07b02f4f.js",
     "src": "resources/scripts/customer/views/settings/AddressInformation.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
-      "_global.0242aa73.js",
-      "_auth.1b9dfd51.js",
+      "_vendor.395f5728.js",
+      "_global.96e975f8.js",
+      "_auth.715dea9f.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/components/base-select/BaseMultiselect.vue": {
-    "file": "assets/BaseMultiselect.b91a2f94.js",
+    "file": "assets/BaseMultiselect.f2179c4d.js",
     "src": "resources/scripts/components/base-select/BaseMultiselect.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ]
   },
   "resources/scripts/components/base/base-editor/BaseEditor.vue": {
-    "file": "assets/BaseEditor.ac07726c.js",
+    "file": "assets/BaseEditor.38b7429d.js",
     "src": "resources/scripts/components/base/base-editor/BaseEditor.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js",
+      "_vendor.395f5728.js",
       "resources/scripts/main.js"
     ],
     "css": [
       "assets/BaseEditor.bacb9608.css"
     ]
   },
+  "resources/scripts/admin/views/accounting/ChartOfAccounts.vue": {
+    "file": "assets/ChartOfAccounts.04aeb6fd.js",
+    "src": "resources/scripts/admin/views/accounting/ChartOfAccounts.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_accounting.6e9ba0fa.js",
+      "resources/scripts/main.js",
+      "_AccountingGate.d060343c.js",
+      "_AccTable.e5bfe9de.js",
+      "_AccountSelect.a91c217d.js"
+    ]
+  },
+  "_accounting.6e9ba0fa.js": {
+    "file": "assets/accounting.6e9ba0fa.js",
+    "imports": [
+      "_vendor.395f5728.js",
+      "_AccountingGate.d060343c.js"
+    ]
+  },
+  "_AccountingGate.d060343c.js": {
+    "file": "assets/AccountingGate.d060343c.js",
+    "imports": [
+      "_vendor.395f5728.js",
+      "resources/scripts/main.js"
+    ]
+  },
+  "_AccTable.e5bfe9de.js": {
+    "file": "assets/AccTable.e5bfe9de.js",
+    "imports": [
+      "_vendor.395f5728.js"
+    ]
+  },
+  "_AccountSelect.a91c217d.js": {
+    "file": "assets/AccountSelect.a91c217d.js",
+    "imports": [
+      "_accounting.6e9ba0fa.js",
+      "_vendor.395f5728.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/JournalEntries.vue": {
+    "file": "assets/JournalEntries.43ef741a.js",
+    "src": "resources/scripts/admin/views/accounting/JournalEntries.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_accounting.6e9ba0fa.js",
+      "_AccountingGate.d060343c.js",
+      "_AccTable.e5bfe9de.js",
+      "_AccountSelect.a91c217d.js",
+      "resources/scripts/main.js",
+      "_SourceCell.1539db9e.js",
+      "_Pager.52fc0488.js"
+    ]
+  },
+  "_Pager.52fc0488.js": {
+    "file": "assets/Pager.52fc0488.js",
+    "imports": [
+      "_vendor.395f5728.js"
+    ]
+  },
+  "_SourceCell.1539db9e.js": {
+    "file": "assets/SourceCell.1539db9e.js",
+    "imports": [
+      "_vendor.395f5728.js",
+      "_AccountingGate.d060343c.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/JournalEntryCreate.vue": {
+    "file": "assets/JournalEntryCreate.a61313cd.js",
+    "src": "resources/scripts/admin/views/accounting/JournalEntryCreate.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_accounting.6e9ba0fa.js",
+      "_AccountingGate.d060343c.js",
+      "_AccountSelect.a91c217d.js",
+      "resources/scripts/main.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/BankAccounts.vue": {
+    "file": "assets/BankAccounts.0ac5938e.js",
+    "src": "resources/scripts/admin/views/accounting/BankAccounts.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_banking.c0f36bc2.js",
+      "resources/scripts/main.js",
+      "_AccountingGate.d060343c.js"
+    ]
+  },
+  "_banking.c0f36bc2.js": {
+    "file": "assets/banking.c0f36bc2.js",
+    "imports": [
+      "_vendor.395f5728.js",
+      "_AccountingGate.d060343c.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/BankTransactions.vue": {
+    "file": "assets/BankTransactions.004a3ca2.js",
+    "src": "resources/scripts/admin/views/accounting/BankTransactions.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_banking.c0f36bc2.js",
+      "_AccountingGate.d060343c.js",
+      "_AccTable.e5bfe9de.js",
+      "_Pager.52fc0488.js",
+      "resources/scripts/main.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/TransactionCategories.vue": {
+    "file": "assets/TransactionCategories.4cd66d1b.js",
+    "src": "resources/scripts/admin/views/accounting/TransactionCategories.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_banking.c0f36bc2.js",
+      "resources/scripts/main.js",
+      "_AccountingGate.d060343c.js",
+      "_AccTable.e5bfe9de.js",
+      "_AccountSelect.a91c217d.js",
+      "_accounting.6e9ba0fa.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/reports/ReportsIndex.vue": {
+    "file": "assets/ReportsIndex.d03dd588.js",
+    "src": "resources/scripts/admin/views/accounting/reports/ReportsIndex.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/reports/TrialBalance.vue": {
+    "file": "assets/TrialBalance.7b066c24.js",
+    "src": "resources/scripts/admin/views/accounting/reports/TrialBalance.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_AccountingGate.d060343c.js",
+      "_useReport.d5b50b05.js",
+      "_StatusChip.fa21d557.js",
+      "_vendor.395f5728.js",
+      "resources/scripts/main.js",
+      "_accounting.6e9ba0fa.js"
+    ]
+  },
+  "_useReport.d5b50b05.js": {
+    "file": "assets/useReport.d5b50b05.js",
+    "imports": [
+      "_AccountingGate.d060343c.js",
+      "_vendor.395f5728.js",
+      "_accounting.6e9ba0fa.js"
+    ]
+  },
+  "_StatusChip.fa21d557.js": {
+    "file": "assets/StatusChip.fa21d557.js",
+    "imports": [
+      "_vendor.395f5728.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/reports/BalanceSheet.vue": {
+    "file": "assets/BalanceSheet.d736e333.js",
+    "src": "resources/scripts/admin/views/accounting/reports/BalanceSheet.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_AccountingGate.d060343c.js",
+      "_useReport.d5b50b05.js",
+      "_StatusChip.fa21d557.js",
+      "resources/scripts/main.js",
+      "_accounting.6e9ba0fa.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/reports/IncomeStatement.vue": {
+    "file": "assets/IncomeStatement.fbaa0c57.js",
+    "src": "resources/scripts/admin/views/accounting/reports/IncomeStatement.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor.395f5728.js",
+      "_AccountingGate.d060343c.js",
+      "_useReport.d5b50b05.js",
+      "resources/scripts/main.js",
+      "_accounting.6e9ba0fa.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/reports/CashFlow.vue": {
+    "file": "assets/CashFlow.cde7f8d1.js",
+    "src": "resources/scripts/admin/views/accounting/reports/CashFlow.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_AccountingGate.d060343c.js",
+      "_useReport.d5b50b05.js",
+      "_StatusChip.fa21d557.js",
+      "_vendor.395f5728.js",
+      "resources/scripts/main.js",
+      "_accounting.6e9ba0fa.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/reports/GeneralLedger.vue": {
+    "file": "assets/GeneralLedger.115cf324.js",
+    "src": "resources/scripts/admin/views/accounting/reports/GeneralLedger.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_AccountingGate.d060343c.js",
+      "_AccountSelect.a91c217d.js",
+      "_Pager.52fc0488.js",
+      "_useReport.d5b50b05.js",
+      "_SourceCell.1539db9e.js",
+      "_vendor.395f5728.js",
+      "resources/scripts/main.js",
+      "_accounting.6e9ba0fa.js"
+    ]
+  },
+  "resources/scripts/admin/views/accounting/reports/ArAging.vue": {
+    "file": "assets/ArAging.2b8a8ba8.js",
+    "src": "resources/scripts/admin/views/accounting/reports/ArAging.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_AccountingGate.d060343c.js",
+      "_useReport.d5b50b05.js",
+      "_StatusChip.fa21d557.js",
+      "_vendor.395f5728.js",
+      "resources/scripts/main.js",
+      "_accounting.6e9ba0fa.js"
+    ]
+  },
   "resources/scripts/admin/components/custom-fields/types/DateTimeType.vue": {
-    "file": "assets/DateTimeType.94441fdd.js",
+    "file": "assets/DateTimeType.9172f174.js",
     "src": "resources/scripts/admin/components/custom-fields/types/DateTimeType.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/components/custom-fields/types/DateType.vue": {
-    "file": "assets/DateType.91901d78.js",
+    "file": "assets/DateType.5f5a02ec.js",
     "src": "resources/scripts/admin/components/custom-fields/types/DateType.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/components/custom-fields/types/DropdownType.vue": {
-    "file": "assets/DropdownType.75d2e8e3.js",
+    "file": "assets/DropdownType.46ca09e4.js",
     "src": "resources/scripts/admin/components/custom-fields/types/DropdownType.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/components/custom-fields/types/InputType.vue": {
-    "file": "assets/InputType.920e91bd.js",
+    "file": "assets/InputType.c88f6e53.js",
     "src": "resources/scripts/admin/components/custom-fields/types/InputType.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/components/custom-fields/types/NumberType.vue": {
-    "file": "assets/NumberType.327ec1de.js",
+    "file": "assets/NumberType.12d16c4e.js",
     "src": "resources/scripts/admin/components/custom-fields/types/NumberType.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/components/custom-fields/types/PhoneType.vue": {
-    "file": "assets/PhoneType.8e22ac6f.js",
+    "file": "assets/PhoneType.9c047bc1.js",
     "src": "resources/scripts/admin/components/custom-fields/types/PhoneType.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/components/custom-fields/types/SwitchType.vue": {
-    "file": "assets/SwitchType.2885cbea.js",
+    "file": "assets/SwitchType.666224be.js",
     "src": "resources/scripts/admin/components/custom-fields/types/SwitchType.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/components/custom-fields/types/TextAreaType.vue": {
-    "file": "assets/TextAreaType.ce093259.js",
+    "file": "assets/TextAreaType.55458f5a.js",
     "src": "resources/scripts/admin/components/custom-fields/types/TextAreaType.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/components/custom-fields/types/TimeType.vue": {
-    "file": "assets/TimeType.f5f485ab.js",
+    "file": "assets/TimeType.dc604915.js",
     "src": "resources/scripts/admin/components/custom-fields/types/TimeType.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   },
   "resources/scripts/admin/components/custom-fields/types/UrlType.vue": {
-    "file": "assets/UrlType.0a8cc3d2.js",
+    "file": "assets/UrlType.dd723143.js",
     "src": "resources/scripts/admin/components/custom-fields/types/UrlType.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_vendor.21eebce5.js"
+      "_vendor.395f5728.js"
     ]
   }
 }

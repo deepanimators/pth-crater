@@ -100,7 +100,7 @@
               </h3>
               <ul class="mt-2 space-y-1 text-sm text-gray-700">
                 <li v-for="item in menuItems" :key="item.name">
-                  {{ $t(item.title) }}
+                  {{ menuLabel(item) }}
                 </li>
               </ul>
             </div>
@@ -227,7 +227,7 @@ import { useNotificationStore } from '@/scripts/stores/notification'
 import ModuleStatusBadge from './partials/ModuleStatusBadge.vue'
 
 const route = useRoute()
-const { t } = useI18n()
+const { t, te } = useI18n()
 const moduleStore = useModuleStore()
 const globalStore = useGlobalStore()
 const notificationStore = useNotificationStore()
@@ -282,6 +282,14 @@ const priceText = computed(() => {
   if (m.yearly_price) return `${fmt(m.yearly_price)} ${t('modules.per_year')}`
   return m.entitled ? '' : t('modules.price_on_marketplace')
 })
+
+// Manifest menu titles are translation keys; fall back to a readable label if a locale lacks one.
+function menuLabel(item) {
+  if (te(item.title)) return t(item.title)
+
+  const last = String(item.title).split('.').pop().replace(/_/g, ' ')
+  return last.charAt(0).toUpperCase() + last.slice(1)
+}
 
 function planPrice(plan) {
   const inr = plan.price && plan.price.INR
@@ -341,6 +349,12 @@ onMounted(async () => {
   if (!moduleStore.loaded) {
     await moduleStore.fetchModules()
   }
+
+  // Back from the marketplace checkout: pull the new licence before showing the module.
+  if (route.query.checkout === 'success') {
+    await moduleStore.refresh()
+  }
+
   load()
 })
 

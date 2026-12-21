@@ -1,0 +1,1 @@
+import{N as t}from"./NotificationRoot.b949eafd.js";import{f as s,o as a,g as r,h as o,j as c}from"./vendor.395f5728.js";import"./main.7236e82e.js";const n={class:"h-screen overflow-y-auto text-base"},i={class:"container mx-auto px-4"},u={setup(_){return(m,p)=>{const e=s("router-view");return a(),r("div",n,[o(t),c("div",i,[o(e)])])}}};export{u as default};
