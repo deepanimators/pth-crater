@@ -116,6 +116,21 @@ class BankAccountsController extends AccountingController
             // Vercel keeps only the stack tail of an exception; one short line keeps the cause readable.
             error_log('bank-account create failed: '.get_class($e).': '.substr(preg_replace('/\s+/', ' ', $e->getMessage()), 0, 400).' @ '.basename($e->getFile()).':'.$e->getLine());
             error_log('bank-account create trace (level '.DB::transactionLevel().'): '.implode(' | ', array_slice($trace, -8)));
+            $cid = (int) $request->header('company');
+            $steps = [
+                'plain-eq' => function () use ($cid) { return Account::where('company_id', $cid)->where('code', '1000')->count(); },
+                'plain-between-str' => function () use ($cid) { return Account::where('company_id', $cid)->whereBetween('code', ['1130', '1199'])->count(); },
+                'plain-between-int' => function () use ($cid) { return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); },
+                'tx-between-int' => function () use ($cid) { return DB::transaction(function () use ($cid) { return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); }); },
+                'tx-eq-then-between-int' => function () use ($cid) { return DB::transaction(function () use ($cid) { Account::where('company_id', $cid)->where('code', '1000')->first(); return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); }); },
+            ];
+            foreach ($steps as $name => $fn) {
+                try {
+                    error_log('bank-account diag '.$name.': ok '.$fn());
+                } catch (\Throwable $d) {
+                    error_log('bank-account diag '.$name.': FAIL '.substr(preg_replace('/\s+/', ' ', $d->getMessage()), 0, 300));
+                }
+            }
 
             return response()->json(['success' => false, 'error' => 'bank_account_create_failed', 'message' => 'The bank account could not be saved. Please try again; if it keeps failing contact support.'], 500);
         }
