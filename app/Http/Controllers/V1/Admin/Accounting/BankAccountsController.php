@@ -148,6 +148,41 @@ class BankAccountsController extends AccountingController
                 'v-id-limit-nobinds' => ['select id from accounts limit 1', []],
                 'v-count-binds' => ['select count(*) from accounts where company_id = ? and code = ?', [$cid, '1000']],
             ];
+            $two = function () {
+                return DB::transaction(function () {
+                    DB::select('select 1 as a');
+
+                    return DB::selectOne('select 2 as b')->b;
+                });
+            };
+            $steps['w-two-selects-as-is'] = $two;
+            $steps['w-two-selects-emulated'] = function () use ($two) {
+                $pdo = DB::getPdo();
+                $pdo->setAttribute(\PDO::ATTR_EMULATE_PREPARES, true);
+                try {
+                    return $two();
+                } finally {
+                    $pdo->setAttribute(\PDO::ATTR_EMULATE_PREPARES, false);
+                }
+            };
+            $steps['w-two-selects-after-reconnect'] = function () use ($two) {
+                DB::reconnect();
+
+                return $two();
+            };
+            $steps['w-two-raw-prepared'] = function () {
+                return DB::transaction(function () {
+                    $pdo = DB::getPdo();
+                    $a = $pdo->prepare('select 1 as a');
+                    $a->execute();
+                    $a->fetchAll();
+                    $b = $pdo->prepare('select 2 as b');
+                    $b->execute();
+
+                    return json_encode($b->fetchAll());
+                });
+            };
+            $steps['w-two-selects-again'] = $two;
             foreach ($variants as $name => [$sql, $binds]) {
                 $steps['tx-'.$name] = function () use ($sql, $binds) {
                     return DB::transaction(function () use ($sql, $binds) {
