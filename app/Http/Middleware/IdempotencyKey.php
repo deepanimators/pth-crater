@@ -21,7 +21,11 @@ use Illuminate\Support\Facades\DB;
  */
 class IdempotencyKey
 {
-    public const PATHS = ['api/v1/invoices', 'api/v1/payments', 'api/v1/customers', 'api/v1/expenses'];
+    public const PATHS = [
+        'api/v1/invoices', 'api/v1/payments', 'api/v1/customers', 'api/v1/expenses',
+        // Hub <-> Book service API (contract: every POST is idempotent)
+        'api/v1/service/invoices', 'api/v1/service/invoices/*/payments', 'api/v1/service/credit-notes',
+    ];
 
     protected const STALE_AFTER = 60;     // seconds a 'processing' row blocks others
     protected const TTL = 86400;          // seconds a completed answer is replayed
