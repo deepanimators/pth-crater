@@ -219,6 +219,40 @@ class BankAccountsController extends AccountingController
                     return $r ? 'raw ok' : json_encode(DB::getPdo()->errorInfo());
                 });
             };
+            $steps['h-two-selects-disable-prepares'] = function () use ($two) {
+                $pdo = DB::getPdo();
+                $pdo->setAttribute(\PDO::PGSQL_ATTR_DISABLE_PREPARES, true);
+                try {
+                    return $two();
+                } finally {
+                    $pdo->setAttribute(\PDO::PGSQL_ATTR_DISABLE_PREPARES, false);
+                }
+            };
+            $steps['h-raw-unset-then-query'] = function () {
+                return DB::transaction(function () {
+                    $pdo = DB::getPdo();
+                    $st = $pdo->prepare('select 1 as a');
+                    $st->execute();
+                    $st->fetchAll();
+                    unset($st);
+                    $r = $pdo->query('select 2');
+
+                    return $r ? 'ok' : json_encode($pdo->errorInfo());
+                });
+            };
+            $steps['h-deallocate-probe'] = function () {
+                $pdo = DB::getPdo();
+                $out = ['ver' => $pdo->query('show server_version')->fetchColumn()];
+                $out['before'] = $pdo->query('select count(*) from pg_prepared_statements')->fetchColumn();
+                try {
+                    $pdo->exec('DEALLOCATE pdo_stmt_00000001');
+                    $out['dealloc'] = 'ok';
+                } catch (\Throwable $e) {
+                    $out['dealloc'] = substr(preg_replace('/\s+/', ' ', $e->getMessage()), 0, 160);
+                }
+
+                return json_encode($out);
+            };
             $steps['w-pdo-attrs'] = function () {
                 $pdo = DB::getPdo();
 
