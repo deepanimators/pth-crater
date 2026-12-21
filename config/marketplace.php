@@ -56,7 +56,7 @@ $parseKeys = function () {
 return [
 
     // Base URL of the marketplace API host (config only — never taken from user input).
-    'url' => rtrim(env('MARKETPLACE_URL', 'https://subscription.tucnow.in'), '/'),
+    'url' => rtrim((string) env('MARKETPLACE_URL'), '/'),
 
     // Path prefix of the versioned API.
     'api_prefix' => env('MARKETPLACE_API_PREFIX', '/api/v1'),
@@ -65,7 +65,7 @@ return [
     'allow_insecure' => (bool) env('MARKETPLACE_ALLOW_INSECURE', false),
 
     // Expected JWT claims.
-    'issuer' => env('MARKETPLACE_ISSUER', 'https://subscription.tucnow.in'),
+    'issuer' => env('MARKETPLACE_ISSUER'),
     'audience' => env('MARKETPLACE_AUDIENCE', 'tucbook-installation'),
 
     // Signing public keys by `kid`. The verifier pins the algorithm per kid.
