@@ -208,13 +208,25 @@ class BackupService
 
         $constraints = [];
         foreach ($this->conn->select("select conrelid::regclass::text as rel, conname, pg_get_constraintdef(oid) as def from pg_constraint
-                             where connamespace='public'::regnamespace and contype<>'n' order by (contype='f'), conname") as $c) {
+                             where connamespace='public'::regnamespace and contype not in ('n','t') order by (contype='f'), conname") as $c) {
             $constraints[] = 'ALTER TABLE '.$c->rel.' ADD CONSTRAINT "'.$c->conname.'" '.$c->def.';';
         }
 
         foreach ($this->conn->select("select indexdef from pg_indexes where schemaname='public'
                              and indexname not in (select conname from pg_constraint where connamespace='public'::regnamespace) order by 1") as $i) {
             $constraints[] = $i->indexdef.';';
+        }
+
+        // Functions and triggers (audit_logs append-only guard, ledger balance guard) are loaded AFTER the data.
+        $triggerSql = [];
+        foreach ($this->conn->select("select distinct p.proname, pg_get_functiondef(p.oid) as def from pg_trigger t
+                             join pg_proc p on p.oid=t.tgfoid join pg_class c on c.oid=t.tgrelid
+                             where not t.tgisinternal and c.relnamespace='public'::regnamespace and p.pronamespace='public'::regnamespace order by 1") as $f) {
+            $triggerSql[] = rtrim($f->def).';';
+        }
+        foreach ($this->conn->select("select pg_get_triggerdef(t.oid) as def from pg_trigger t join pg_class c on c.oid=t.tgrelid
+                             where not t.tgisinternal and c.relnamespace='public'::regnamespace order by c.relname, t.tgname") as $tr) {
+            $triggerSql[] = $tr->def.';';
         }
 
         $files = [];
@@ -236,6 +248,7 @@ class BackupService
         $files['schema.sql'] = implode("\n", $ddl)."\n";
         $files['constraints_indexes.sql'] = implode("\n", $constraints)."\n";
         $files['sequences.sql'] = implode("\n", $setvals)."\n";
+        $files['triggers.sql'] = implode("\n\n", $triggerSql)."\n";
         $files['manifest.json'] = json_encode(['created' => $stamp, 'format' => 'crater-backup-v1', 'tables' => $counts], JSON_PRETTY_PRINT);
         $files['README.txt'] = <<<TXT
 Crater database export {$stamp}
@@ -244,6 +257,7 @@ Restore into an EMPTY Postgres database (from this folder):
   for f in data/*.tsv; do t=\$(basename \$f .tsv); psql DB -c "\\copy public.\\"\$t\\" FROM '\$f'"; done
   psql DB -f constraints_indexes.sql
   psql DB -f sequences.sql
+  psql DB -f triggers.sql          (functions + triggers, e.g. append-only audit log and ledger balance guard)
 manifest.json lists the row count of every table at backup time.
 TXT;
 
