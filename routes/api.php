@@ -382,6 +382,19 @@ Route::prefix('/v1')->group(function () {
 
                 Route::get('/reports/ap-aging', ApAgingController::class)->middleware('module:purchases');
 
+                // Sales credit/debit notes (GSTR-1 CDNR ready), advances/refunds, expense GST split
+                Route::get('/sales-notes/next-number', [\Crater\Http\Controllers\V1\Admin\Accounting\SalesNotesController::class, 'nextNumber']);
+                Route::get('/sales-notes/cdnr', [\Crater\Http\Controllers\V1\Admin\Accounting\SalesNotesController::class, 'cdnr']);
+                Route::get('/sales-notes/{sales_note}/pdf', [\Crater\Http\Controllers\V1\Admin\Accounting\SalesNotesController::class, 'pdf']);
+                Route::apiResource('sales-notes', \Crater\Http\Controllers\V1\Admin\Accounting\SalesNotesController::class);
+
+                Route::get('/credit-settlements/open', [\Crater\Http\Controllers\V1\Admin\Accounting\CreditSettlementsController::class, 'open']);
+                Route::get('/credit-settlements/reconciliation', [\Crater\Http\Controllers\V1\Admin\Accounting\CreditSettlementsController::class, 'reconciliation']);
+                Route::apiResource('credit-settlements', \Crater\Http\Controllers\V1\Admin\Accounting\CreditSettlementsController::class)->only(['index', 'store', 'destroy']);
+
+                Route::get('/expenses/{expense}/gst', [\Crater\Http\Controllers\V1\Admin\Accounting\ExpenseGstController::class, 'show']);
+                Route::put('/expenses/{expense}/gst', [\Crater\Http\Controllers\V1\Admin\Accounting\ExpenseGstController::class, 'update']);
+
                 Route::get('/reports/{report}', [AccountingReportsController::class, 'show'])
                     ->where('report', 'trial-balance|balance-sheet|income-statement|cash-flow|general-ledger|ar-aging');
 

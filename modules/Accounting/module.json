@@ -3,7 +3,7 @@
   "alias": "accounting",
   "slug": "accounting",
   "version": "1.0.0",
-  "description": "General ledger, chart of accounts, journals and financial reports.",
+  "description": "General ledger, chart of accounts, journals, financial reports, sales credit/debit notes, customer advances and expense GST.",
   "keywords": [
     "accounting",
     "ledger"
@@ -47,6 +47,42 @@
         "icon": "ClipboardListIcon",
         "ability": "manage accounting",
         "name": "accounting.journals"
+      },
+      {
+        "group": "Accounting",
+        "order": 30,
+        "title": "accounting.credit_notes",
+        "route": "/admin/accounting/credit-notes",
+        "icon": "DocumentTextIcon",
+        "ability": "manage accounting",
+        "name": "accounting.credit-notes"
+      },
+      {
+        "group": "Accounting",
+        "order": 40,
+        "title": "accounting.debit_notes",
+        "route": "/admin/accounting/debit-notes",
+        "icon": "DocumentTextIcon",
+        "ability": "manage accounting",
+        "name": "accounting.debit-notes"
+      },
+      {
+        "group": "Accounting",
+        "order": 50,
+        "title": "accounting.customer_credits",
+        "route": "/admin/accounting/customer-credits",
+        "icon": "CreditCardIcon",
+        "ability": "manage accounting",
+        "name": "accounting.customer-credits"
+      },
+      {
+        "group": "Accounting",
+        "order": 60,
+        "title": "accounting.expense_gst",
+        "route": "/admin/accounting/expense-gst",
+        "icon": "CashIcon",
+        "ability": "manage accounting",
+        "name": "accounting.expense-gst"
       }
     ],
     "settings_tabs": [],
@@ -60,7 +96,13 @@
       "tables": [
         "accounts",
         "journal_entries",
-        "journal_lines"
+        "journal_lines",
+        "sales_notes",
+        "sales_note_items",
+        "sales_note_taxes",
+        "credit_settlements",
+        "payment_advances",
+        "expense_taxes"
       ]
     },
     "feature_flags": [],

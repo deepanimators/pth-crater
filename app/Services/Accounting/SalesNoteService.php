@@ -336,6 +336,71 @@ class SalesNoteService
         return preg_match('/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/', $value) ? $value : null;
     }
 
+    /**
+     * GSTR-1 CDNR (registered recipient) / CDNUR (unregistered) rows: one row per note and GST rate.
+     * Amounts are minor units in the company base currency.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function cdnrRows(int $companyId, string $from, string $to): array
+    {
+        $notes = SalesNote::with('customer:id,name', 'items.taxes', 'taxes')
+            ->where('company_id', $companyId)->whereBetween('note_date', [$from, $to])
+            ->orderBy('note_date')->orderBy('id')->get();
+
+        $rows = [];
+        foreach ($notes as $note) {
+            $rate = (float) ($note->exchange_rate ?: 1);
+            $conv = function ($v) use ($rate) {
+                return (int) round($v * $rate);
+            };
+
+            // rate (sum of CGST/SGST/IGST percents) => [taxable, cess]
+            $groups = [];
+            $add = function (float $gstRate, int $taxable, int $cess) use (&$groups) {
+                $key = rtrim(rtrim(number_format($gstRate, 2, '.', ''), '0'), '.') ?: '0';
+                $groups[$key] = ['taxable' => ($groups[$key]['taxable'] ?? 0) + $taxable, 'cess' => ($groups[$key]['cess'] ?? 0) + $cess];
+            };
+
+            if ($note->tax_per_item === 'YES') {
+                foreach ($note->items as $item) {
+                    $gstRate = (float) $item->taxes->filter(function ($t) {
+                        return in_array($t->gst_component, ['CGST', 'SGST', 'IGST'], true);
+                    })->sum('percent');
+                    $add($gstRate, (int) $item->total, (int) $item->taxes->where('gst_component', 'CESS')->sum('amount'));
+                }
+            } else {
+                $gstRate = (float) $note->taxes->whereNull('sales_note_item_id')->filter(function ($t) {
+                    return in_array($t->gst_component, ['CGST', 'SGST', 'IGST'], true);
+                })->sum('percent');
+                $add($gstRate, (int) $note->taxable_value, (int) $note->taxes->where('gst_component', 'CESS')->sum('amount'));
+            }
+
+            foreach ($groups as $gstRate => $g) {
+                $rows[] = [
+                    'recipient_gstin' => $note->recipient_gstin,
+                    'registered' => (bool) $note->recipient_gstin,
+                    'receiver_name' => optional($note->customer)->name,
+                    'note_number' => $note->note_number,
+                    'note_date' => (string) $note->note_date,
+                    'note_type' => $note->note_type === SalesNote::TYPE_DEBIT ? 'D' : 'C',
+                    'place_of_supply' => $note->place_of_supply,
+                    'document_type' => $note->document_type,
+                    'note_value' => $conv($note->total),
+                    'rate' => (float) $gstRate,
+                    'taxable_value' => $conv($g['taxable']),
+                    'cess_amount' => $conv($g['cess']),
+                    'original_invoice_number' => $note->original_invoice_number,
+                    'original_invoice_date' => $note->original_invoice_date ? substr((string) $note->original_invoice_date, 0, 10) : null,
+                    'reason' => $note->reason_code,
+                    'pre_gst' => (bool) $note->pre_gst,
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
     public function fresh(SalesNote $note): SalesNote
     {
         return SalesNote::with('customer', 'invoice:id,invoice_number,invoice_date,total,due_amount', 'items.taxes', 'taxes', 'currency')->find($note->id);

@@ -1774,7 +1774,9 @@
       "bank_transaction": "Bankarska transakcija",
       "opening_balance": "Početno stanje",
       "bill": "Ulazna faktura",
-      "bill_payment": "Plaćanje fakture dobavljača"
+      "bill_payment": "Plaćanje fakture dobavljača",
+      "sales_note": "Credit / debit note",
+      "credit_settlement": "Note settlement"
     },
     "statuses": {
       "posted": "Proknjiženo",
@@ -1889,7 +1891,71 @@
     "deleted": "Izbrisano",
     "done": "Gotovo",
     "net_cash": "Neto gotovina",
-    "confirm_delete": "Izbrisati „{name}“? Ovo se ne može poništiti."
+    "confirm_delete": "Izbrisati „{name}“? Ovo se ne može poništiti.",
+    "credit_notes": "Credit Notes",
+    "debit_notes": "Debit Notes",
+    "customer_credits": "Customer Credits",
+    "expense_gst": "Expense GST",
+    "notes": {
+      "credit_notes": "Credit Notes",
+      "debit_notes": "Debit Notes",
+      "credits": "Credit Notes",
+      "new_credit": "New Credit Note",
+      "new_debit": "New Debit Note",
+      "edit_note": "Edit Note",
+      "no_credits": "No credit notes yet!",
+      "no_debits": "No debit notes yet!",
+      "list_description": "Credit notes reduce and debit notes increase what a customer owes. They post to the ledger and feed the GST CDNR return.",
+      "number": "Note number",
+      "date": "Date",
+      "invoice": "Invoice",
+      "select_invoice": "Select an invoice",
+      "balance": "Balance",
+      "reason": "Reason (GST)",
+      "reason_note": "Remarks",
+      "recipient_gstin": "Customer GSTIN",
+      "place_of_supply": "Place of supply (state code)",
+      "hsn_sac": "HSN/SAC",
+      "apply_to_invoice": "Apply to the invoice straight away",
+      "bos_no_tax": "Bill of Supply: this note carries no tax.",
+      "invalid_gstin": "Enter a valid 15-character GSTIN.",
+      "saved": "Note saved successfully",
+      "confirm_delete": "You will not be able to recover this note.",
+      "confirm_undo": "This will reverse the application, refund or receipt.",
+      "undo": "Undo",
+      "pdf": "PDF",
+      "settlements": "Applications, refunds and receipts",
+      "settle_apply": "Apply to invoice",
+      "settle_refund": "Refund",
+      "settle_receipt": "Receive payment",
+      "customer_credits": "Customer credits",
+      "credits_help": "Credit notes and advance payments that are not yet applied to an invoice. Apply them to an open invoice or refund them.",
+      "document": "Document",
+      "type_credit_note": "Credit note",
+      "type_advance": "Advance",
+      "ledger_ar": "Accounts Receivable (ledger)",
+      "subledger_ar": "Open invoices - credits",
+      "unapplied_total": "Unapplied credits",
+      "expense_gst_help": "Split the GST contained in an expense so Input GST is posted to the ledger. The expense amount is treated as tax-inclusive.",
+      "set_gst": "GST",
+      "net": "Net",
+      "reasons": {
+        "sales_return": "Sales return",
+        "post_sale_discount": "Post sale discount",
+        "deficiency_in_services": "Deficiency in services",
+        "correction_in_invoice": "Correction in invoice",
+        "change_in_pos": "Change in place of supply",
+        "finalization_of_provisional_assessment": "Finalization of provisional assessment",
+        "others": "Others"
+      },
+      "status": {
+        "ISSUED": "Issued",
+        "PARTIALLY_SETTLED": "Partially settled",
+        "SETTLED": "Settled"
+      },
+      "debits": "Debit Notes",
+      "status_label": "Status"
+    }
   },
   "banking": {
     "tab_categories": "Kategorije",
@@ -2010,5 +2076,19 @@
     "enrolment_required_title": "Two-factor authentication is required",
     "enrolment_required_hint": "Your role requires two-factor authentication. Set it up to continue.",
     "invalid_code": "The code is not valid. Try again."
+  },
+  "gst": {
+    "gstin": "GSTIN",
+    "hsn_sac": "HSN / SAC",
+    "state_code": "Šifra države",
+    "gst_treatment": "GST tretman",
+    "place_of_supply": "Mesto isporuke",
+    "reverse_charge": "Obrnuta naplata",
+    "treatment_registered": "Registrovan",
+    "treatment_unregistered": "Neregistrovan",
+    "treatment_composition": "Paušalni sistem",
+    "treatment_overseas": "Inostranstvo (izvoz)",
+    "treatment_consumer": "Potrošač",
+    "invalid_gstin": "Unesite važeći GSTIN"
   }
 }

@@ -30,6 +30,11 @@ class AccountingServiceProvider extends ServiceProvider
         Invoice::saved($invoice);
         Invoice::deleted($invoice);
 
+        // credit that was applied to a deleted invoice goes back to the customer's account
+        Invoice::deleted(function ($model) {
+            \Crater\Services\Accounting\CreditSettlementService::releaseForInvoice((int) $model->id, (int) $model->company_id);
+        });
+
         $invoiceChild = function ($model) {
             if ($model->invoice_id) {
                 PostingQueue::touch('invoice', $model->invoice_id, $model->company_id ?? Invoice::withoutGlobalScopes()->whereKey($model->invoice_id)->value('company_id'));

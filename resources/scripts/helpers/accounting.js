@@ -211,6 +211,7 @@ export const SOURCE_ROUTES = {
   invoice: (id) => `/admin/invoices/${id}/view`,
   payment: (id) => `/admin/payments/${id}/view`,
   expense: (id) => `/admin/expenses/${id}/edit`,
+  sales_note: (id) => `/admin/accounting/sales-notes/${id}/view`,
 }
 
 export const ACCOUNT_TYPES = ['asset', 'liability', 'equity', 'income', 'expense']
