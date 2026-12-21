@@ -179,6 +179,13 @@
             </BaseDropdownItem>
           </router-link>
 
+          <div class="px-4 py-2 border-t border-gray-100">
+            <p class="mb-1.5 text-xs font-medium text-gray-500">
+              {{ $t('general.appearance') }}
+            </p>
+            <ThemeSwitcher variant="mini" />
+          </div>
+
           <BaseDropdownItem @click="logout">
             <BaseIcon
               name="LogoutIcon"
@@ -203,6 +210,7 @@ import { useCompanyStore } from '@/scripts/admin/stores/company'
 
 import CompanySwitcher from '@/scripts/components/CompanySwitcher.vue'
 import GlobalSearchBar from '@/scripts/components/GlobalSearchBar.vue'
+import ThemeSwitcher from '@/scripts/components/ThemeSwitcher.vue'
 import MainLogo from '@/scripts/components/icons/MainLogo.vue'
 
 import abilities from '@/scripts/admin/stub/abilities'

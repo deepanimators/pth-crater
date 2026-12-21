@@ -27,7 +27,7 @@
             w-4
             h-4
             transition-transform
-            bg-white
+            bg-white keep-white
             rounded-full
           "
         />

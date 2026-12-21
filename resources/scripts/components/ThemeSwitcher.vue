@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="variant === 'segmented'"
+    v-if="variant === 'segmented' || variant === 'mini'"
     class="inline-flex p-1 rounded-lg bg-gray-100 border border-gray-200"
     role="radiogroup"
     :aria-label="$t('general.appearance')"
@@ -10,6 +10,7 @@
       :key="item.value"
       type="button"
       role="radio"
+      :title="$t(item.label)"
       :aria-checked="mode === item.value"
       :class="[
         'flex items-center px-3 py-1.5 text-sm font-medium rounded-md transition focus:outline-none focus:ring-2 focus:ring-primary-400',
@@ -19,8 +20,13 @@
       ]"
       @click="choose(item.value)"
     >
-      <component :is="item.icon" class="w-4 h-4 mr-1.5" aria-hidden="true" />
-      {{ $t(item.label) }}
+      <component
+        :is="item.icon"
+        :class="variant === 'mini' ? 'w-4 h-4' : 'w-4 h-4 mr-1.5'"
+        aria-hidden="true"
+      />
+      <span v-if="variant !== 'mini'">{{ $t(item.label) }}</span>
+      <span v-else class="sr-only">{{ $t(item.label) }}</span>
     </button>
   </div>
 
@@ -57,7 +63,7 @@ import { useUserStore } from '@/scripts/admin/stores/user'
 const props = defineProps({
   variant: {
     type: String,
-    default: 'segmented', // 'segmented' | 'icon'
+    default: 'segmented', // 'segmented' | 'mini' | 'icon'
   },
 })
 

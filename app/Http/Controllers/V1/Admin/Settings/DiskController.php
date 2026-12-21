@@ -37,7 +37,7 @@ class DiskController extends Controller
         $this->authorize('manage file disk');
 
         if (! FileDisk::validateCredentials($request->credentials, $request->driver)) {
-            return respondJson('invalid_credentials', 'Invalid Credentials.');
+            return $this->invalidCredentials();
         }
 
         $disk = FileDisk::createDisk($request);
@@ -59,8 +59,12 @@ class DiskController extends Controller
         $driver = $request->driver;
 
         if ($credentials && $driver && $disk->type !== 'SYSTEM') {
+            // the browser only ever sees masked secrets: keep the stored value when it is sent back untouched
+            $credentials = $disk->mergeMaskedCredentials($credentials);
+            $request->merge(['credentials' => $credentials]);
+
             if (! FileDisk::validateCredentials($credentials, $driver)) {
-                return respondJson('invalid_credentials', 'Invalid Credentials.');
+                return $this->invalidCredentials();
             }
 
             $disk->updateDisk($request);
@@ -112,6 +116,22 @@ class DiskController extends Controller
 
                 break;
 
+            case 'r2':
+                // Cloudflare R2 (S3 compatible). Nothing from the server environment is revealed here.
+                $diskData = [
+                    'account_id' => '',
+                    'endpoint' => '',
+                    'key' => '',
+                    'secret' => '',
+                    'bucket' => '',
+                    'region' => 'auto',
+                    'root' => '',
+                    'url' => '',
+                    'use_path_style_endpoint' => true,
+                ];
+
+                break;
+
             case 'dropbox':
                 $diskData = [
                     'token' => '',
@@ -151,6 +171,19 @@ class DiskController extends Controller
     }
 
     /**
+     * 422 with the reason found by the connection check (bad key, missing bucket, unreachable endpoint ...).
+     */
+    protected function invalidCredentials(): JsonResponse
+    {
+        $check = FileDisk::lastCheck();
+
+        return respondJson(
+            $check['error'] ?? 'invalid_credentials',
+            $check['message'] ?? 'Invalid Credentials.'
+        );
+    }
+
+    /**
      *
      * @return JsonResponse
      */
@@ -170,6 +203,10 @@ class DiskController extends Controller
             [
                 'name' => 'Digital Ocean Spaces',
                 'value' => 'doSpaces',
+            ],
+            [
+                'name' => 'Cloudflare R2',
+                'value' => 'r2',
             ],
             [
                 'name' => 'Dropbox',

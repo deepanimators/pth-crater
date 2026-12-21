@@ -15,6 +15,8 @@ import {
   normalizeBaseUrl
 } from '../../../config';
 import compareVersion from '@/utils/compare-version';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {isAndroidPlatform} from '@/helpers/platform';
 import {navigateTo} from '@/navigation/navigation-action';
 import {setLastOTACheckDate} from './actions';
 import {PermissionService} from '@/services';
@@ -107,22 +109,40 @@ function* checkOTAUpdate(payload) {
       return;
     }
 
-    const response = yield call(req.checkAppVersion);
-    const currentVersion = APP_VERSION;
-    const newVersion = response?.version;
+    // App updates come from the TUC Now marketplace (tucnow.in, product tuc-book-mobile).
+    if (ENFORCE_APP_VERSION && APP_VERSION) {
+      const release = yield call(req.checkMobileRelease, {
+        platform: isAndroidPlatform ? 'android' : 'ios',
+        current: APP_VERSION
+      });
+      const latest = release?.version;
 
-    // The API reports the web/server version; it is only a store-update gate
-    // when explicitly enabled. Compare full semver (parseInt('6.0.2') === 6 hid
-    // every minor/patch release).
-    if (
-      ENFORCE_APP_VERSION &&
-      currentVersion &&
-      newVersion &&
-      compareVersion(currentVersion, newVersion) === -1
-    ) {
-      yield put(setLastOTACheckDate(null));
-      yield navigateTo({route: routes.UPDATE_APP_VERSION});
-      return;
+      if (latest && compareVersion(APP_VERSION, latest) === -1) {
+        const mandatory =
+          release.mandatory === true ||
+          (release.min_supported &&
+            compareVersion(APP_VERSION, release.min_supported) === -1);
+
+        if (mandatory) {
+          yield put(setLastOTACheckDate(null));
+          yield navigateTo({
+            route: routes.UPDATE_APP_VERSION,
+            params: {release: {...release, mandatory: true}}
+          });
+          return;
+        }
+
+        // optional update: offer it once per version
+        const seen = yield call(AsyncStorage.getItem, 'tucbook:update-offered');
+        if (seen !== latest) {
+          yield call(AsyncStorage.setItem, 'tucbook:update-offered', latest);
+          yield navigateTo({
+            route: routes.UPDATE_APP_VERSION,
+            params: {release: {...release, mandatory: false}}
+          });
+          return;
+        }
+      }
     }
 
     yield put(setLastOTACheckDate(currentDate));

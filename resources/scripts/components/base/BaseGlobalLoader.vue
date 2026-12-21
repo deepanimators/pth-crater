@@ -18,7 +18,7 @@
       </div>
       <img
         :src="logoUrl"
-        class="absolute block object-contain w-auto h-auto transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
+        class="absolute block object-contain w-auto h-auto transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 theme-logo-plate"
         style="max-width: 180px; max-height: 120px"
         alt="Logo"
       />
