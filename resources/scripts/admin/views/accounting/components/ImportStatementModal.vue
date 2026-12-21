@@ -10,8 +10,6 @@
     <div class="p-6">
       <!-- step 1: choose the file -->
       <div v-if="step === 'file'">
-        <p class="text-sm text-gray-500">{{ $t('banking.import_help') }}</p>
-
         <label
           class="
             flex
@@ -66,7 +64,7 @@
             :disabled="detecting"
             @click="detectOnServer"
           >
-            {{ detecting ? $t('banking.detecting') : $t('banking.detect_on_server') }}
+            {{ $t('banking.detect_on_server') }}
           </button>
         </div>
 
@@ -76,9 +74,9 @@
           <table class="min-w-full text-sm divide-y divide-gray-200">
             <thead class="bg-gray-50">
               <tr class="text-xs text-left text-gray-500 uppercase">
-                <th class="px-3 py-2">{{ $t('banking.date') }}</th>
-                <th class="px-3 py-2">{{ $t('banking.description') }}</th>
-                <th class="px-3 py-2 text-right">{{ $t('banking.amount') }}</th>
+                <th class="px-3 py-2">{{ $t('accounting.entry_date') }}</th>
+                <th class="px-3 py-2">{{ $t('accounting.description') }}</th>
+                <th class="px-3 py-2 text-right">{{ $t('accounting.amount') }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -91,7 +89,6 @@
           </table>
         </div>
 
-        <p class="mt-3 text-xs text-gray-400">{{ $t('banking.batches_note', { count: batchCount }) }}</p>
       </div>
 
       <!-- step 3: progress / result -->
@@ -175,12 +172,12 @@ const ofxClosing = ref(null)
 const result = reactive({ inserted: 0, duplicates: 0, categorized: 0, suggested: 0, matched: 0, errors: [] })
 
 const mappingFields = computed(() => [
-  { key: 'date', label: t('banking.date'), required: true },
-  { key: 'description', label: t('banking.description'), required: true },
+  { key: 'date', label: t('accounting.entry_date'), required: true },
+  { key: 'description', label: t('accounting.description'), required: true },
   { key: 'amount', label: t('banking.amount_signed') },
   { key: 'debit', label: t('banking.debit_column') },
   { key: 'credit', label: t('banking.credit_column') },
-  { key: 'balance', label: t('banking.balance') },
+  { key: 'balance', label: t('accounting.balance') },
   { key: 'reference', label: t('banking.reference') },
 ])
 
@@ -280,7 +277,7 @@ async function onFile(e) {
   }
 
   if (format.value === 'ofx' ? !ofxRows.value.length : table.value.length < 2) {
-    readError.value = t('banking.nothing_found')
+    readError.value = t('accounting.no_results')
 
     return
   }

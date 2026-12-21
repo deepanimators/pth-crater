@@ -86,10 +86,10 @@ const { data, loading, gate, load, download } = useReport('income-statement', ()
 const comparing = computed(() => !!(data.value && data.value.compare_from_date))
 
 const blocks = computed(() => [
-  { key: 'operating_income', label: t('accounting.operating_income'), total: 'total_operating_income', totalLabel: t('accounting.total_operating_income') },
-  { key: 'other_income', label: t('accounting.other_income'), total: 'total_other_income', totalLabel: t('accounting.total_other_income') },
-  { key: 'cost_of_goods', label: t('accounting.cost_of_goods'), total: 'total_cost_of_goods', totalLabel: t('accounting.total_cost_of_goods') },
-  { key: 'operating_expenses', label: t('accounting.operating_expenses'), total: 'total_operating_expenses', totalLabel: t('accounting.total_operating_expenses') },
+  { key: 'operating_income', label: t('accounting.operating_income'), total: 'total_operating_income', totalLabel: t('accounting.total') },
+  { key: 'other_income', label: t('accounting.other_income'), total: 'total_other_income', totalLabel: t('accounting.total') },
+  { key: 'cost_of_goods', label: t('accounting.cost_of_goods'), total: 'total_cost_of_goods', totalLabel: t('accounting.total') },
+  { key: 'operating_expenses', label: t('accounting.operating_expenses'), total: 'total_operating_expenses', totalLabel: t('accounting.total') },
 ])
 
 const summary = computed(() => [

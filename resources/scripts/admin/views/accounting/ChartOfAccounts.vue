@@ -19,7 +19,7 @@
     <AccountingGate :gate="gate">
       <div class="flex flex-wrap items-center gap-3 mt-6">
         <div class="w-full sm:w-72">
-          <BaseInput v-model="search" :placeholder="$t('accounting.search_accounts')">
+          <BaseInput v-model="search" :placeholder="$t('general.search')">
             <template #left="slotProps">
               <BaseIcon name="SearchIcon" :class="slotProps.class" />
             </template>
@@ -238,7 +238,7 @@ function openEdit(row) {
 async function toggleActive(row) {
   try {
     await store.updateAccount(row.id, { is_active: !row.is_active })
-    notifySuccess(t('accounting.account_saved'))
+    notifySuccess(t('accounting.saved'))
     load()
   } catch (err) {
     notifyError(err)
@@ -249,7 +249,7 @@ function remove(row) {
   dialogStore
     .openDialog({
       title: t('general.are_you_sure'),
-      message: t('accounting.confirm_delete_account', { name: row.name }),
+      message: t('accounting.confirm_delete', { name: row.name }),
       yesLabel: t('general.ok'),
       noLabel: t('general.cancel'),
       variant: 'danger',
@@ -261,7 +261,7 @@ function remove(row) {
 
       try {
         await store.deleteAccount(row.id)
-        notifySuccess(t('accounting.account_deleted'))
+        notifySuccess(t('accounting.deleted'))
         load()
       } catch (err) {
         notifyError(err)

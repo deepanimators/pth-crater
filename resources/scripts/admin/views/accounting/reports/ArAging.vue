@@ -46,7 +46,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm bg-white border border-gray-200 rounded-lg shadow">
         <span>
           {{ $t('accounting.ledger_ar') }}: <strong>{{ formatMinor(data.ledger_ar_balance) }}</strong>
-          <StatusChip class="ml-2" :ok="data.reconciled" :ok-text="$t('accounting.reconciled_ledger')" :bad-text="$t('accounting.difference_amount', { amount: formatMinor(data.difference) })" />
+          <StatusChip class="ml-2" :ok="data.reconciled" :ok-text="$t('accounting.balanced')" :bad-text="$t('accounting.not_balanced')" />
         </span>
         <span class="text-xs text-gray-400">{{ data.note }}</span>
       </div>
@@ -81,13 +81,11 @@
 
 <script setup>
 import { computed, reactive } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { formatDate, formatMinor, todayISO } from '@/scripts/helpers/accounting'
 import ReportShell from '../components/ReportShell.vue'
 import StatusChip from '../components/StatusChip.vue'
 import { useReport } from './useReport'
 
-const { t } = useI18n()
 const filters = reactive({ as_of: todayISO(), detail: false })
 
 const { data, loading, gate, load, download } = useReport('ar-aging', () => ({
@@ -96,9 +94,9 @@ const { data, loading, gate, load, download } = useReport('ar-aging', () => ({
 }))
 
 const buckets = computed(() => [
-  { key: 'bucket_0_30', label: t('accounting.bucket_0_30') },
-  { key: 'bucket_31_60', label: t('accounting.bucket_31_60') },
-  { key: 'bucket_61_90', label: t('accounting.bucket_61_90') },
-  { key: 'bucket_90_plus', label: t('accounting.bucket_90_plus') },
+  { key: 'bucket_0_30', label: '0–30' },
+  { key: 'bucket_31_60', label: '31–60' },
+  { key: 'bucket_61_90', label: '61–90' },
+  { key: 'bucket_90_plus', label: '90+' },
 ])
 </script>

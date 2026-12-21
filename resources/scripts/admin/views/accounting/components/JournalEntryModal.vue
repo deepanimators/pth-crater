@@ -166,13 +166,13 @@ async function act(call, success) {
 
 async function voidEntry() {
   if (await confirm(t('accounting.confirm_void'))) {
-    act(() => store.voidEntry(entry.value.id), t('accounting.entry_voided'))
+    act(() => store.voidEntry(entry.value.id), t('accounting.done'))
   }
 }
 
 async function reverse() {
   if (await confirm(t('accounting.confirm_reverse', { date: formatDate(reverseDate.value) }))) {
-    act(() => store.reverseEntry(entry.value.id, reverseDate.value), t('accounting.entry_reversed'))
+    act(() => store.reverseEntry(entry.value.id, reverseDate.value), t('accounting.done'))
   }
 }
 </script>

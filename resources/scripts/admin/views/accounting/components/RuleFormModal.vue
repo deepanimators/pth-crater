@@ -11,7 +11,7 @@
       <div class="p-8 sm:p-6">
         <BaseInputGrid>
           <BaseInputGroup :label="$t('banking.rule_name')" :error="errors.name">
-            <BaseInput v-model="form.name" type="text" :placeholder="$t('banking.rule_name_placeholder')" />
+            <BaseInput v-model="form.name" type="text" />
           </BaseInputGroup>
 
           <BaseInputGroup :label="$t('banking.match_type')" :error="errors.match_type" required>
@@ -44,13 +44,13 @@
             <AccountSelect v-model="form.account_id" :invalid="!!errors.account_id" />
           </BaseInputGroup>
 
-          <BaseInputGroup :label="$t('banking.priority')" :error="errors.priority" :help-text="$t('banking.priority_help')">
+          <BaseInputGroup :label="$t('banking.priority')" :error="errors.priority">
             <BaseInput v-model="form.priority" type="number" min="1" max="100000" />
           </BaseInputGroup>
         </BaseInputGrid>
 
         <div class="mt-4">
-          <BaseSwitch v-model="form.is_active" :label-right="$t('banking.rule_active')" />
+          <BaseSwitch v-model="form.is_active" :label-right="$t('banking.active')" />
         </div>
       </div>
 
@@ -139,7 +139,7 @@ async function submit() {
       await store.createRule(payload)
     }
 
-    notifySuccess(t('banking.rule_saved'))
+    notifySuccess(t('accounting.saved'))
     emit('saved')
     emit('close')
   } catch (err) {

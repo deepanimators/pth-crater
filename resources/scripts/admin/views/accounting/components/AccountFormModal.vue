@@ -171,7 +171,7 @@ async function submit() {
       await store.createAccount(payload)
     }
 
-    notifySuccess(t('accounting.account_saved'))
+    notifySuccess(t('accounting.saved'))
     emit('saved')
     emit('close')
   } catch (err) {

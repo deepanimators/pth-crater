@@ -185,7 +185,7 @@ async function submit() {
   saving.value = false
 
   if (done) {
-    notifySuccess(t('accounting.entry_saved'))
+    notifySuccess(t('accounting.saved'))
     router.push('/admin/accounting/journal-entries')
   }
 }

@@ -37,7 +37,7 @@
             <td class="px-4 py-2 text-right whitespace-nowrap">{{ formatMinor(r.amount) }}</td>
           </tr>
           <tr class="font-semibold border-t border-gray-200">
-            <td class="px-4 py-2">{{ $t('accounting.net_operating') }}</td>
+            <td class="px-4 py-2">{{ $t('accounting.net_cash') }}</td>
             <td class="px-4 py-2 text-right whitespace-nowrap">{{ formatMinor(data.net_operating) }}</td>
           </tr>
 
@@ -49,7 +49,7 @@
             <td class="px-4 py-2 text-right whitespace-nowrap">{{ formatMinor(r.amount) }}</td>
           </tr>
           <tr class="font-semibold border-t border-gray-200">
-            <td class="px-4 py-2">{{ $t('accounting.net_investing') }}</td>
+            <td class="px-4 py-2">{{ $t('accounting.net_cash') }}</td>
             <td class="px-4 py-2 text-right whitespace-nowrap">{{ formatMinor(data.net_investing) }}</td>
           </tr>
 
@@ -61,7 +61,7 @@
             <td class="px-4 py-2 text-right whitespace-nowrap">{{ formatMinor(r.amount) }}</td>
           </tr>
           <tr class="font-semibold border-t border-gray-200">
-            <td class="px-4 py-2">{{ $t('accounting.net_financing') }}</td>
+            <td class="px-4 py-2">{{ $t('accounting.net_cash') }}</td>
             <td class="px-4 py-2 text-right whitespace-nowrap">{{ formatMinor(data.net_financing) }}</td>
           </tr>
         </tbody>
@@ -77,7 +77,7 @@
           <tr>
             <td class="px-4 py-3">
               {{ $t('accounting.closing_cash') }}
-              <StatusChip class="ml-2" :ok="data.balanced" :ok-text="$t('accounting.reconciled_ledger')" :bad-text="$t('accounting.not_balanced')" />
+              <StatusChip class="ml-2" :ok="data.balanced" :ok-text="$t('accounting.balanced')" :bad-text="$t('accounting.not_balanced')" />
             </td>
             <td class="px-4 py-3 text-right whitespace-nowrap">{{ formatMinor(data.closing_cash) }}</td>
           </tr>
@@ -86,7 +86,7 @@
     </div>
 
     <p v-if="data && !data.balanced" class="mt-3 text-sm text-red-600">
-      {{ $t('accounting.cash_difference', { amount: formatMinor(data.check_difference) }) }}
+      {{ $t('accounting.difference') }}: {{ formatMinor(data.check_difference) }}
     </p>
   </ReportShell>
 </template>

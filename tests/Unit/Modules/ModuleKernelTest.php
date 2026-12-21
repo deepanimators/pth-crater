@@ -547,6 +547,137 @@ class ModuleKernelTest extends TestCase
         $this->assertSame('network_error', $ping['error']);
     }
 
+    // -- catalogue + controllers -------------------------------------------------------------------
+
+    public function test_catalogue_never_fails_without_or_with_a_broken_marketplace()
+    {
+        $catalogue = app(\Crater\Support\Modules\ModuleCatalogue::class);
+
+        $out = $catalogue->list(3);
+        $this->assertFalse($out['meta']['connected']);
+        $this->assertCount(5, $out['data']);
+        $accounting = collect($out['data'])->firstWhere('slug', 'accounting');
+        $this->assertSame('locked', $accounting['status']);
+        $this->assertTrue($accounting['bundled']);
+        $this->assertSame('Accounting', $accounting['module_name']);
+        $this->assertFalse($accounting['purchased']);
+        $this->assertStringContainsString('tucnow.in/modules/accounting', $accounting['buy_url']);
+
+        // connected but the marketplace answers 500 → still the local list, with the error in meta
+        $this->connectWith($this->token());
+        Http::fake(['tucnow.in/*' => Http::response('boom', 500)]);
+        $out = app(\Crater\Support\Modules\ModuleCatalogue::class)->list(3);
+        $this->assertTrue($out['meta']['connected']);
+        $this->assertNotNull($out['meta']['error']);
+        $this->assertCount(5, $out['data']);
+
+        // connected and healthy → remote data merged (prices in major units, remote-only modules listed)
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(['tucnow.in/api/v1/modules*' => Http::response(['data' => [
+            ['slug' => 'accounting', 'name' => 'Accounting', 'latest_version' => '1.2.0', 'cover' => 'https://x/c.png',
+                'plans' => [['code' => 'starter', 'interval' => 'month', 'price' => ['INR' => 49900]], ['code' => 'pro', 'interval' => 'year', 'price' => ['INR' => 499000]]]],
+            ['slug' => 'whatsapp', 'name' => 'WhatsApp', 'latest_version' => '0.1.0'],
+        ], 'meta' => ['bundles' => [['slug' => 'tuc-book-pro']]]], 200)]);
+        $out = app(\Crater\Support\Modules\ModuleCatalogue::class)->list(3);
+        $accounting = collect($out['data'])->firstWhere('slug', 'accounting');
+        $this->assertEquals(499, $accounting['monthly_price']);
+        $this->assertEquals(4990, $accounting['yearly_price']);
+        $this->assertTrue($accounting['purchased']);
+        $this->assertTrue($accounting['update_available']);
+        $whatsapp = collect($out['data'])->firstWhere('slug', 'whatsapp');
+        $this->assertFalse($whatsapp['installed']);
+        $this->assertSame('not_installed', $whatsapp['status']);
+        $this->assertSame('tuc-book-pro', $out['meta']['bundles'][0]['slug']);
+    }
+
+    public function test_enable_disable_controllers_enforce_licence_dependencies_and_limits()
+    {
+        $this->app->instance(\Illuminate\Contracts\Auth\Access\Gate::class, new class {
+            public function authorize($ability, $arguments = [])
+            {
+                return true; // the owner check is ModulesPolicy's job; these tests cover the module rules
+            }
+        });
+
+        $now = time();
+        $service = $this->connectWith($this->token(['ent' => [
+            ['m' => 'accounting', 'st' => 'active', 'plan' => 'pro', 'src' => 'marketplace', 'exp' => $now + 86400 * 90, 'cmp' => ['*'], 'lim' => ['companies' => 1]],
+            ['m' => 'banking', 'st' => 'active', 'plan' => 'pro', 'src' => 'marketplace', 'exp' => $now + 86400 * 90, 'cmp' => ['*'], 'lim' => []],
+        ]]));
+
+        $call = function ($controller, string $slug, int $company) use ($service) {
+            $request = \Illuminate\Http\Request::create('/x', 'POST');
+            $request->headers->set('company', (string) $company);
+            $user = (new \Crater\Models\User())->forceFill(['id' => 9]);
+            app()->instance('request', $request); // rebinding installs the auth resolver…
+            $request->setUserResolver(function () use ($user) { // …so set ours afterwards
+                return $user;
+            });
+            $service->forgetMemo();
+            $response = (new $controller())($request, $slug, $service);
+
+            return [$response->getStatusCode(), json_decode($response->getContent(), true)];
+        };
+
+        $enable = \Crater\Http\Controllers\V1\Admin\Modules\EnableModuleController::class;
+        $disable = \Crater\Http\Controllers\V1\Admin\Modules\DisableModuleController::class;
+
+        [$code, $body] = $call($enable, 'purchases', 3);
+        $this->assertSame(402, $code);                       // not in the licence
+        $this->assertSame('module_not_licensed', $body['error']);
+
+        [$code, $body] = $call($enable, 'nope', 3);
+        $this->assertSame(404, $code);
+
+        [$code, $body] = $call($enable, 'banking', 3);
+        $this->assertSame(422, $code);                       // accounting must be on first
+        $this->assertSame('dependency_missing', $body['error']);
+        $this->assertSame(['accounting'], $body['missing']);
+
+        [$code, $body] = $call($enable, 'accounting', 3);
+        $this->assertSame(200, $code);
+        $this->assertTrue($body['state']['allowed']);
+
+        [$code, $body] = $call($enable, 'accounting', 4);
+        $this->assertSame(422, $code);                       // plan covers 1 company
+        $this->assertSame('company_limit_reached', $body['error']);
+
+        [$code] = $call($enable, 'banking', 3);
+        $this->assertSame(200, $code);
+
+        [$code, $body] = $call($disable, 'accounting', 3);
+        $this->assertSame(422, $code);                       // banking still depends on it
+        $this->assertSame('dependents_enabled', $body['error']);
+
+        [$code] = $call($disable, 'banking', 3);
+        $this->assertSame(200, $code);
+        [$code, $body] = $call($disable, 'accounting', 3);
+        $this->assertSame(200, $code);
+        $this->assertSame('disabled', $body['state']['status']);
+        $this->assertDatabaseHas('licence_events', ['type' => 'disabled', 'slug' => 'accounting']);
+    }
+
+    public function test_remote_install_endpoints_are_disabled_and_reserved_settings_are_protected()
+    {
+        $this->app->instance(\Illuminate\Contracts\Auth\Access\Gate::class, new class {
+            public function authorize($ability, $arguments = [])
+            {
+                return true; // the owner check is ModulesPolicy's job; these tests cover the module rules
+            }
+        });
+
+        try {
+            (new \Crater\Http\Controllers\V1\Admin\Modules\DownloadModuleController())(\Illuminate\Http\Request::create('/x', 'POST'));
+            $this->fail('remote install must be refused');
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            $this->assertSame(410, $e->getResponse()->getStatusCode());
+        }
+
+        $this->assertTrue(MarketplaceSettings::isReserved('api_token'));
+        $this->assertTrue(MarketplaceSettings::isReserved('marketplace_install_token'));
+        $this->assertFalse(MarketplaceSettings::isReserved('login_page_logo'));
+    }
+
     // ---------------------------------------------------------------------------------------------
 
     protected function assertReason(string $reason, callable $fn): void

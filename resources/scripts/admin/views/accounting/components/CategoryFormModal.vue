@@ -31,7 +31,7 @@
         </BaseInputGroup>
 
         <div v-if="isEdit" class="mt-4">
-          <BaseSwitch v-model="form.is_active" :label-right="$t('banking.account_active')" />
+          <BaseSwitch v-model="form.is_active" :label-right="$t('banking.active')" />
         </div>
       </div>
 
@@ -110,7 +110,7 @@ async function submit() {
       })
     }
 
-    notifySuccess(t('banking.category_saved'))
+    notifySuccess(t('accounting.saved'))
     emit('saved')
     emit('close')
   } catch (err) {

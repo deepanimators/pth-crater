@@ -57,7 +57,6 @@
       <BaseEmptyPlaceholder
         v-else-if="!summary.accounts.length"
         :title="$t('banking.no_accounts')"
-        :description="$t('banking.no_accounts_help')"
         class="mt-8"
       >
         <template #actions>
@@ -83,7 +82,7 @@
               <div class="min-w-0">
                 <h3 class="text-lg font-semibold text-gray-900 truncate">{{ acc.name }}</h3>
                 <p class="text-sm text-gray-500">
-                  {{ $t('banking.account_label') }}: {{ acc.mask || '—' }}
+                  {{ $t('accounting.account') }}: {{ acc.mask || '—' }}
                   <span v-if="acc.institution"> · {{ acc.institution }}</span>
                 </p>
               </div>
@@ -92,7 +91,7 @@
 
             <hr class="my-5 border-gray-200" />
 
-            <p class="mb-3 text-xs text-gray-500">{{ $t('banking.recent_transactions_label') }}</p>
+            <p class="mb-3 text-xs text-gray-500">{{ $t('banking.recent_transactions') }} :</p>
 
             <ul v-if="acc.recent_transactions.length" class="space-y-4">
               <li v-for="tx in acc.recent_transactions" :key="tx.id" class="flex items-start justify-between">
@@ -116,7 +115,7 @@
                 </span>
               </li>
             </ul>
-            <p v-else class="text-sm text-gray-400">{{ $t('banking.no_transactions') }}</p>
+            <p v-else class="text-sm text-gray-400">{{ $t('accounting.no_results') }}</p>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 px-6 py-3 bg-gray-50">
@@ -217,7 +216,7 @@ function openReconcile(acc) {
 async function sync(acc) {
   try {
     await store.plaidSync(acc.id)
-    notifySuccess(t('banking.synced'))
+    notifySuccess(t('accounting.done'))
     load()
   } catch (err) {
     notifyError(err)
@@ -228,7 +227,7 @@ function remove(acc) {
   dialogStore
     .openDialog({
       title: t('general.are_you_sure'),
-      message: t('banking.confirm_delete_account', { name: acc.name }),
+      message: t('accounting.confirm_delete', { name: acc.name }),
       yesLabel: t('general.ok'),
       noLabel: t('general.cancel'),
       variant: 'danger',
@@ -240,7 +239,7 @@ function remove(acc) {
 
       try {
         await store.deleteBankAccount(acc.id)
-        notifySuccess(t('banking.account_deleted'))
+        notifySuccess(t('accounting.deleted'))
         load()
       } catch (err) {
         notifyError(err)

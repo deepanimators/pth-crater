@@ -27,14 +27,13 @@
         <div>
           <dt class="text-gray-500">
             {{ $t('banking.statement_balance') }}
-            <span class="text-xs text-gray-400">({{ $t(`banking.balance_source.${report.statement_balance_source}`) }})</span>
           </dt>
           <dd class="text-lg font-semibold text-gray-900">
             {{ report.statement_balance === null ? '-' : formatMinor(report.statement_balance) }}
           </dd>
         </div>
         <div>
-          <dt class="text-gray-500">{{ $t('banking.difference') }}</dt>
+          <dt class="text-gray-500">{{ $t('accounting.difference') }}</dt>
           <dd class="text-lg font-semibold" :class="report.difference ? 'text-red-600' : 'text-green-700'">
             {{ report.difference === null ? '-' : formatMinor(report.difference) }}
           </dd>
@@ -56,7 +55,6 @@
       </p>
 
       <form class="pt-4 mt-6 border-t border-gray-200" @submit.prevent="saveClosing">
-        <p class="mb-3 text-sm text-gray-500">{{ $t('banking.closing_help') }}</p>
         <div class="grid gap-3 sm:grid-cols-3">
           <BaseInputGroup :label="$t('banking.closing_balance')">
             <BaseInput v-model="closing.balance" type="number" step="0.01" />
@@ -125,7 +123,7 @@ async function saveClosing() {
       statement_closing_balance: closing.balance,
       statement_closing_date: closing.date,
     })
-    notifySuccess(t('banking.account_saved'))
+    notifySuccess(t('accounting.saved'))
     emit('changed')
     await load()
   } catch (err) {

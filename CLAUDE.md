@@ -49,7 +49,7 @@ Domains: `https://tucbook.pthapp.co.in` (primary), `https://crmapp.pthapp.co.in`
 - PDF/email logos always come from the **company's own logo** (Settings → Company Information), never hard-coded.
 - Taxes shown in the row must equal the taxes in the total; item taxes belong to the current company's tax types.
 - GST No is a dropdown fed by the company setting `gst_numbers`; bank/offline payment text is `payment_details`.
-- New features ship as MODULES behind licence checks (see `docs/modules/`); do not paywall data customers already own.
+- New features ship as MODULES behind licence checks (see `docs/modules/`, kernel notes in `docs/modules/05-kernel-implementation.md`): declare `Modules/<Name>/module.json`, gate routes with `->middleware('module:<slug>')` and observers/jobs with `ModuleGate::allows()`; do not paywall data customers already own. Companies 1 and 2 are grandfathered (`MARKETPLACE_GRANDFATHERED_COMPANY_IDS`); never store the marketplace token in plaintext or expose it to the frontend.
 - Audit log is append-only and tamper-evident; writes must never block a request (bounded lock timeouts).
 - Translations: every new UI string needs all locales (`python3 scripts/i18n-check.py` must report 0 missing) for web and mobile.
 

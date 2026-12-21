@@ -38,7 +38,7 @@
       <!-- categorize -->
       <form v-if="active === 'categorize'" class="mt-5" @submit.prevent="categorize">
         <div v-if="txn.suggested_account && !form.account_id" class="mb-3 text-sm text-gray-600">
-          {{ $t('banking.suggestion') }}:
+          {{ $t('banking.suggested') }}:
           <button type="button" class="font-medium text-primary-500" @click="form.account_id = txn.suggested_account.id">
             {{ txn.suggested_account.code }} · {{ txn.suggested_account.name }}
           </button>
@@ -66,7 +66,7 @@
         </BaseInputGroup>
 
         <div class="mt-4">
-          <BaseCheckbox v-model="form.create_rule" :label="$t('banking.create_rule')" :description="$t('banking.create_rule_help')" />
+          <BaseCheckbox v-model="form.create_rule" :label="$t('banking.create_rule')" />
         </div>
 
         <div class="flex justify-end mt-6">
@@ -78,7 +78,7 @@
 
       <!-- match -->
       <div v-else class="mt-5">
-        <p v-if="!candidates.length" class="text-sm text-gray-500">{{ $t('banking.no_candidates') }}</p>
+        <p v-if="!candidates.length" class="text-sm text-gray-500">{{ $t('accounting.no_results') }}</p>
 
         <ul v-else class="space-y-3">
           <li v-for="c in candidates" :key="`${c.type}-${c.id}`" class="flex items-start justify-between p-3 border border-gray-200 rounded-md">
@@ -170,7 +170,7 @@ async function categorize() {
       create_rule: form.create_rule,
     })
 
-    notifySuccess(res.data.rule_created ? t('banking.categorized_rule') : t('banking.categorized'))
+    notifySuccess(res.data.rule_created ? t('accounting.done') : t('accounting.done'))
     emit('changed')
     emit('close')
   } catch (err) {
@@ -185,7 +185,7 @@ async function match(candidate) {
 
   try {
     await store.matchTransaction(txn.value.id, { type: candidate.type, id: candidate.id })
-    notifySuccess(t('banking.matched_ok'))
+    notifySuccess(t('accounting.done'))
     emit('changed')
     emit('close')
   } catch (err) {

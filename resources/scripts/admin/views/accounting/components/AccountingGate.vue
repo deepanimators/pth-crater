@@ -19,7 +19,7 @@
       </div>
 
       <h2 class="text-lg font-semibold text-gray-900">{{ title }}</h2>
-      <p class="mt-2 text-sm text-gray-500">{{ message }}</p>
+      <p v-if="message" class="mt-2 text-sm text-gray-500">{{ message }}</p>
 
       <p v-if="gate.graceUntil" class="mt-2 text-sm text-gray-500">
         {{ $t('accounting.gate.grace_until', { date: formatDate(gate.graceUntil) }) }}
@@ -99,10 +99,8 @@ const message = computed(() => {
   switch (props.gate && props.gate.kind) {
     case 'licence':
       return props.gate.message || t('accounting.gate.licence_message')
-    case 'disabled':
-      return t('accounting.gate.disabled_message')
     default:
-      return t('accounting.gate.owner_only_message')
+      return ''
   }
 })
 </script>

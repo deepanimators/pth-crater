@@ -66,7 +66,7 @@
           <BaseDatePicker v-model="filters.to_date" />
         </BaseInputGroup>
         <BaseInputGroup :label="$t('general.search')">
-          <BaseInput v-model="filters.search" :placeholder="$t('banking.search_transactions')" />
+          <BaseInput v-model="filters.search" :placeholder="$t('general.search')" />
         </BaseInputGroup>
       </div>
 
@@ -75,7 +75,7 @@
         :columns="columns"
         :rows="store.transactions"
         :loading="loading"
-        :empty-text="$t('banking.no_transactions_found')"
+        :empty-text="$t('accounting.no_results')"
       >
         <template #cell-txn_date="{ row }">{{ formatDate(row.txn_date) }}</template>
 
@@ -106,7 +106,7 @@
               :title="row.suggestion_reason || ''"
               @click="accept(row)"
             >
-              {{ $t('banking.suggested_pill') }}: {{ row.suggested_account.name }}
+              {{ $t('banking.suggested') }}: {{ row.suggested_account.name }}
               <span v-if="row.confidence" class="ml-1 font-semibold">{{ row.confidence }}%</span>
             </button>
           </template>
@@ -192,15 +192,15 @@ const meta = computed(() => store.transactionsMeta)
 const accountOptions = computed(() => store.bankAccounts)
 
 const directionOptions = computed(() => [
-  { value: '', label: t('banking.all_directions') },
-  { value: 'in', label: t('banking.money_in') },
-  { value: 'out', label: t('banking.money_out') },
+  { value: '', label: t('banking.directions.any') },
+  { value: 'in', label: t('banking.directions.in') },
+  { value: 'out', label: t('banking.directions.out') },
 ])
 
 const columns = computed(() => [
-  { key: 'txn_date', label: t('banking.date') },
-  { key: 'description', label: t('banking.description') },
-  { key: 'amount', label: t('banking.amount'), align: 'right' },
+  { key: 'txn_date', label: t('accounting.entry_date') },
+  { key: 'description', label: t('accounting.description') },
+  { key: 'amount', label: t('accounting.amount'), align: 'right' },
   { key: 'category', label: t('banking.category') },
   { key: 'status', label: t('accounting.status') },
   { key: 'actions', label: '', align: 'right' },
@@ -232,7 +232,7 @@ function openModal(row, tab) {
 async function accept(row) {
   try {
     await store.categorize(row.id, { account_id: row.suggested_account_id })
-    notifySuccess(t('banking.categorized'))
+    notifySuccess(t('accounting.done'))
     load()
   } catch (err) {
     notifyError(err)
@@ -251,7 +251,7 @@ async function ignore(row) {
 async function undo(row) {
   try {
     await store.undoTransaction(row.id)
-    notifySuccess(t('banking.undone'))
+    notifySuccess(t('accounting.done'))
     load()
   } catch (err) {
     notifyError(err)

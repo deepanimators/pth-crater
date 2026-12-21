@@ -33,7 +33,7 @@
       <!-- categories -->
       <div v-if="tab === 'categories'">
         <div class="w-full mt-5 sm:w-72">
-          <BaseInput v-model="search" :placeholder="$t('banking.search_categories')">
+          <BaseInput v-model="search" :placeholder="$t('general.search')">
             <template #left="slotProps">
               <BaseIcon name="SearchIcon" :class="slotProps.class" />
             </template>
@@ -63,9 +63,7 @@
 
       <!-- rules -->
       <div v-else>
-        <p class="mt-5 text-sm text-gray-500">{{ $t('banking.rules_help') }}</p>
-
-        <AccTable class="mt-4" :columns="ruleColumns" :rows="store.rules" :loading="loading" :empty-text="$t('banking.no_rules')">
+        <AccTable class="mt-4" :columns="ruleColumns" :rows="store.rules" :loading="loading" :empty-text="$t('accounting.no_results')">
           <template #cell-rule="{ row }">
             <span class="font-medium text-gray-900">{{ row.name }}</span>
             <span class="block text-xs text-gray-500">
@@ -132,7 +130,7 @@ const ruleColumns = computed(() => [
   { key: 'direction', label: t('banking.direction') },
   { key: 'account', label: t('banking.category') },
   { key: 'times_applied', label: t('banking.applied'), align: 'right' },
-  { key: 'is_active', label: t('banking.rule_active') },
+  { key: 'is_active', label: t('banking.active') },
   { key: 'actions', label: '', align: 'right' },
 ])
 
@@ -185,11 +183,11 @@ function confirmDelete(message) {
 }
 
 async function removeCategory(row) {
-  if (!(await confirmDelete(t('banking.confirm_delete_category', { name: row.name })))) return
+  if (!(await confirmDelete(t('accounting.confirm_delete', { name: row.name })))) return
 
   try {
     await store.deleteCategory(row.id)
-    notifySuccess(t('banking.category_deleted'))
+    notifySuccess(t('accounting.deleted'))
     load()
   } catch (err) {
     notifyError(err)
@@ -197,11 +195,11 @@ async function removeCategory(row) {
 }
 
 async function removeRule(row) {
-  if (!(await confirmDelete(t('banking.confirm_delete_rule')))) return
+  if (!(await confirmDelete(t('accounting.confirm_delete', { name: row.name || row.pattern })))) return
 
   try {
     await store.deleteRule(row.id)
-    notifySuccess(t('banking.rule_deleted'))
+    notifySuccess(t('accounting.deleted'))
     load()
   } catch (err) {
     notifyError(err)

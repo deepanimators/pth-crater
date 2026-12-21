@@ -7,8 +7,6 @@
       </BaseBreadcrumb>
     </BasePageHeader>
 
-    <p class="mt-4 text-sm text-gray-500">{{ $t('accounting.reports_intro') }}</p>
-
     <div class="grid gap-5 mt-6 sm:grid-cols-2 lg:grid-cols-3">
       <router-link
         v-for="r in reports"
@@ -21,7 +19,6 @@
         </span>
         <span>
           <span class="block font-semibold text-gray-900">{{ $t(`accounting.reports_list.${r.key}`) }}</span>
-          <span class="block mt-1 text-sm text-gray-500">{{ $t(`accounting.reports_list.${r.key}_desc`) }}</span>
         </span>
       </router-link>
     </div>

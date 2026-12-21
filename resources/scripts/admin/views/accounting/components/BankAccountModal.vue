@@ -10,7 +10,7 @@
     <form @submit.prevent="submit">
       <div class="p-8 sm:p-6">
         <BaseInputGrid>
-          <BaseInputGroup :label="$t('banking.account_name')" :error="errors.name" required>
+          <BaseInputGroup :label="$t('accounting.name')" :error="errors.name" required>
             <BaseInput v-model="form.name" :invalid="!!errors.name" type="text" />
           </BaseInputGroup>
 
@@ -26,20 +26,19 @@
           </BaseInputGroup>
 
           <BaseInputGroup :label="$t('banking.institution')" :error="errors.institution">
-            <BaseInput v-model="form.institution" type="text" :placeholder="$t('banking.institution_placeholder')" />
+            <BaseInput v-model="form.institution" type="text" />
           </BaseInputGroup>
 
-          <BaseInputGroup :label="$t('banking.last4')" :error="errors.last4" :help-text="$t('banking.last4_help')">
+          <BaseInputGroup :label="$t('banking.last4')" :error="errors.last4">
             <BaseInput v-model="form.last4" type="text" maxlength="10" />
           </BaseInputGroup>
         </BaseInputGrid>
 
         <div v-if="isEdit" class="mt-4">
-          <BaseSwitch v-model="form.is_active" :label-right="$t('banking.account_active')" />
+          <BaseSwitch v-model="form.is_active" :label-right="$t('banking.active')" />
         </div>
 
         <div v-if="canPlaid && !isEdit" class="pt-4 mt-6 border-t border-gray-200">
-          <p class="mb-2 text-sm text-gray-500">{{ $t('banking.plaid_hint') }}</p>
           <BaseButton type="button" variant="primary-outline" :loading="plaidLoading" @click="connectPlaid">
             {{ $t('banking.connect_plaid') }}
           </BaseButton>
@@ -128,7 +127,7 @@ async function submit() {
       await store.createBankAccount({ ...payload, kind: form.kind })
     }
 
-    notifySuccess(t('banking.account_saved'))
+    notifySuccess(t('accounting.saved'))
     emit('saved')
     emit('close')
   } catch (err) {
@@ -177,7 +176,7 @@ async function connectPlaid() {
             name: (account && account.name) || form.name || undefined,
           })
 
-          notifySuccess(t('banking.account_saved'))
+          notifySuccess(t('accounting.saved'))
           emit('saved')
           emit('close')
         } catch (err) {

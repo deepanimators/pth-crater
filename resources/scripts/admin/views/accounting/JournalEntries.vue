@@ -53,11 +53,11 @@
           />
         </BaseInputGroup>
         <BaseInputGroup :label="$t('general.search')">
-          <BaseInput v-model="filters.search" :placeholder="$t('accounting.search_entries')" />
+          <BaseInput v-model="filters.search" :placeholder="$t('general.search')" />
         </BaseInputGroup>
       </div>
 
-      <AccTable class="mt-4" :columns="columns" :rows="store.entries" :loading="loading" :empty-text="$t('accounting.no_entries')">
+      <AccTable class="mt-4" :columns="columns" :rows="store.entries" :loading="loading" :empty-text="$t('accounting.no_results')">
         <template #cell-entry_date="{ row }">{{ formatDate(row.entry_date) }}</template>
         <template #cell-number="{ row }">
           <button type="button" class="font-medium text-primary-500" @click="view(row)">{{ row.number }}</button>
