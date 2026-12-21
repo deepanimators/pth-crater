@@ -22,6 +22,14 @@ class AuthController extends Controller
             ]);
         }
 
+        // A2: users with TOTP enrolled must present a code (or recovery code) to obtain a token.
+        $mfa = \Crater\Models\UserMfa::confirmedFor($user);
+        if ($mfa && (! $request->filled('otp') || ! $mfa->check((string) $request->otp))) {
+            throw ValidationException::withMessages([
+                'otp' => [$request->filled('otp') ? 'Invalid verification code.' : 'mfa_required'],
+            ]);
+        }
+
         return response()->json([
             'type' => 'Bearer',
             'token' => $user->createToken($request->device_name)->plainTextToken,

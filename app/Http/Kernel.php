@@ -22,6 +22,8 @@ class Kernel extends HttpKernel
         \Crater\Http\Middleware\TrustProxies::class,
         \Crater\Http\Middleware\ConfigMiddleware::class,
         \Fruitcake\Cors\HandleCors::class,
+        \Crater\Http\Middleware\SecurityHeaders::class,
+        \Crater\Http\Middleware\SecurityThrottle::class,
     ];
 
     /**
@@ -73,6 +75,7 @@ class Kernel extends HttpKernel
         'cron-job' => \Crater\Http\Middleware\CronJobMiddleware::class,
         'customer-portal' => \Crater\Http\Middleware\CustomerPortalMiddleware::class,
         'module' => \Crater\Http\Middleware\EnsureModuleEnabled::class,
+        'mfa' => \Crater\Http\Middleware\EnforceMfa::class,
     ];
 
     /**

@@ -31,7 +31,7 @@ class ProfileRequest extends FormRequest
             ],
             'password' => [
                 'nullable',
-                'min:8',
+                new \Crater\Rules\StrongPassword(),
             ],
             'email' => [
                 'required',

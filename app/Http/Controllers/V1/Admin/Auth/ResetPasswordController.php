@@ -31,6 +31,15 @@ class ResetPasswordController extends Controller
      */
     protected $redirectTo = RouteServiceProvider::HOME;
 
+    protected function rules()
+    {
+        return [
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => ['required', 'confirmed', new \Crater\Rules\StrongPassword()],
+        ];
+    }
+
     /**
      * Get the response for a successful password reset.
      *

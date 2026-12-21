@@ -1,0 +1,124 @@
+name: CI
+
+# Test jobs never touch production data: they use a throwaway Postgres service container.
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP ${{ matrix.php }}${{ matrix.experimental && ' (experimental)' || '' }}
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.1 is what production runs (vercel-php 0.5.5). 8.3 is the upgrade target (docs/adr/0001);
+        # it is allowed to fail until the Laravel/Carbon upgrade lands.
+        include:
+          - { php: '8.1', experimental: false }
+          - { php: '8.3', experimental: true }
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tucbook
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: tucbook_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tucbook -d tucbook_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, xml, curl, zip, gd, exif, pdo_pgsql, pgsql, bcmath
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
+
+      # Install strictly from composer.lock (never `composer update`).
+      - name: Install dependencies from lock
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Composer audit
+        # Known advisories on the Laravel 8 stack are tracked in docs/adr/0001; fail only on new/high ones once triaged.
+        run: composer audit --locked --no-interaction
+        continue-on-error: true
+
+      - name: Lint every PHP file (php -l)
+        run: |
+          set -o pipefail
+          find app bootstrap config database routes tests Modules api -name '*.php' -print0 \
+            | xargs -0 -n1 -P4 php -l > lint.log 2>&1 || { grep -v '^No syntax errors' lint.log; exit 1; }
+
+      - name: Prepare Postgres test configuration
+        run: |
+          cp .env.testing .env
+          sed -i 's#<server name="DB_CONNECTION" value="sqlite"/>#<server name="DB_CONNECTION" value="pgsql"/>#; s#<server name="DB_DATABASE" value=":memory:"/>#<server name="DB_DATABASE" value="tucbook_test"/><server name="DB_HOST" value="127.0.0.1"/><server name="DB_PORT" value="5432"/><server name="DB_USERNAME" value="tucbook"/><server name="DB_PASSWORD" value="secret"/>#' phpunit.xml
+          grep -n 'pgsql\|tucbook_test' phpunit.xml
+          php artisan key:generate --ansi || true
+
+      - name: Pest (Postgres)
+        run: ./vendor/bin/pest
+
+  i18n:
+    name: i18n check (web + mobile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python3 scripts/i18n-check.py
+
+  build-artefact:
+    name: Committed build consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      # public/build is committed and deployed as-is. Every file named in manifest.json must exist,
+      # and old hashed chunks must stay (open tabs). We do NOT rebuild here: the pinned toolchain
+      # (vite 2.6.14, vue 3.2.4, pinia 2.0.4) needs the php shim described in CLAUDE.md.
+      - name: manifest.json references only existing files
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          base = 'public/build'
+          m = json.load(open(f'{base}/manifest.json'))
+          missing = []
+          for key, v in m.items():
+              for f in [v.get('file')] + v.get('css', []) + v.get('assets', []):
+                  if f and not os.path.exists(os.path.join(base, f)):
+                      missing.append((key, f))
+          if missing:
+              print('Missing build files:'); [print(' ', k, '->', f) for k, f in missing]; sys.exit(1)
+          print(f'{len(m)} manifest entries OK')
+          PY
+      - name: Bundle hygiene (nothing forbidden under api/)
+        run: |
+          # every file under api/ becomes a Vercel function; only index.php is allowed
+          test "$(find api -type f | wc -l)" -eq 1 && test -f api/index.php
+      - name: No hard-coded production domains in app code
+        run: |
+          ! grep -rnE "https?://(tucbook|crmapp)\.pthapp\.co\.in" app config routes --include=*.php

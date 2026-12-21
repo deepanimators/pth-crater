@@ -38,7 +38,7 @@ class UserRequest extends FormRequest
             ],
             'password' => [
                 'required',
-                'min:8',
+                new \Crater\Rules\StrongPassword(),
             ],
             'companies' => [
                 'required',
@@ -59,7 +59,7 @@ class UserRequest extends FormRequest
             ];
             $rules['password'] = [
                 'nullable',
-                'min:8',
+                new \Crater\Rules\StrongPassword(),
             ];
         }
 

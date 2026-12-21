@@ -1,11 +1,11 @@
 {
   "name": "crater-invoice/crater",
-  "description": "Free & Open Source Invoice App for Individuals & Small Businesses. https://craterapp.com",
+  "description": "Free & Open Source Invoice App for Individuals & Small Businesses. TUC Book by TUC Now Solutions (fork of Crater).",
   "keywords": [
     "framework",
     "laravel"
   ],
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "type": "project",
   "require": {
     "php": "^7.4 || ^8.0",
