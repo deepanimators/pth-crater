@@ -130,7 +130,11 @@
     "pay_invoice": "Betaal factuur",
     "login_successfully": "Succesvol ingelogd!",
     "logged_out_successfully": "Succesvol afgemeld",
-    "mark_as_default": "Markeren als standaard"
+    "mark_as_default": "Markeren als standaard",
+    "appearance": "Weergave",
+    "theme_light": "Licht",
+    "theme_dark": "Donker",
+    "theme_system": "Systeem"
   },
   "dashboard": {
     "select_year": "Selecteer jaar",
@@ -1103,7 +1107,8 @@
       "account_settings": "Account instellingen",
       "save": "Opslaan",
       "section_description": "U kunt uw naam, e-mailadres en wachtwoord bijwerken via onderstaand formulier.",
-      "updated_message": "Accountinstellingen succesvol bijgewerkt"
+      "updated_message": "Accountinstellingen succesvol bijgewerkt",
+      "appearance_description": "Kies hoe TUC Book eruitziet. Systeem volgt de instelling van je apparaat."
     },
     "user_profile": {
       "name": "Naam",

@@ -130,7 +130,11 @@
     "pay_invoice": "Pay Invoice",
     "login_successfully": "Logged in successfully!",
     "logged_out_successfully": "Logged out successfully",
-    "mark_as_default": "Mark as default"
+    "mark_as_default": "Mark as default",
+    "appearance": "المظهر",
+    "theme_light": "فاتح",
+    "theme_dark": "داكن",
+    "theme_system": "النظام"
   },
   "dashboard": {
     "select_year": "اختر السنة",
@@ -1103,7 +1107,8 @@
       "account_settings": "إعدادات الجساب",
       "save": "حفظ",
       "section_description": "يمكنك تحديث اسمك والبريد الإلكتروني وكلمة المرور باستخدام النموذج أدناه.",
-      "updated_message": "تم تحديث إعدادات الحساب بنجاح"
+      "updated_message": "تم تحديث إعدادات الحساب بنجاح",
+      "appearance_description": "اختر مظهر TUC Book. خيار النظام يتبع إعداد جهازك."
     },
     "user_profile": {
       "name": "الاسم",

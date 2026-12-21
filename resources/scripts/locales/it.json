@@ -130,7 +130,11 @@
     "pay_invoice": "Paga Fattura",
     "login_successfully": "Accesso effettuato con successo!",
     "logged_out_successfully": "Disconnessione riuscita",
-    "mark_as_default": "Contrassegna come predefinito"
+    "mark_as_default": "Contrassegna come predefinito",
+    "appearance": "Aspetto",
+    "theme_light": "Chiaro",
+    "theme_dark": "Scuro",
+    "theme_system": "Sistema"
   },
   "dashboard": {
     "select_year": "Seleziona anno",
@@ -1103,7 +1107,8 @@
       "account_settings": "Impostazioni Account",
       "save": "Salva",
       "section_description": "Puoi aggiornare nome email e password utilizzando il form qui sotto.",
-      "updated_message": "Impostazioni account aggiornate con successo"
+      "updated_message": "Impostazioni account aggiornate con successo",
+      "appearance_description": "Scegli l'aspetto di TUC Book. «Sistema» segue l'impostazione del dispositivo."
     },
     "user_profile": {
       "name": "Nome",

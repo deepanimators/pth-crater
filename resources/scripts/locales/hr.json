@@ -130,7 +130,11 @@
     "pay_invoice": "Pay Invoice",
     "login_successfully": "Logged in successfully!",
     "logged_out_successfully": "Logged out successfully",
-    "mark_as_default": "Postavi kao zadano"
+    "mark_as_default": "Postavi kao zadano",
+    "appearance": "Izgled",
+    "theme_light": "Svijetla",
+    "theme_dark": "Tamna",
+    "theme_system": "Sustav"
   },
   "dashboard": {
     "select_year": "Odaberi godinu",
@@ -1103,7 +1107,8 @@
       "account_settings": "Postavke računa",
       "save": "Spremi",
       "section_description": "Možete ažurirati Vaše ime i prezime, email i lozinku koristeći formu niže.",
-      "updated_message": "Postavke računa uspješno ažurirane"
+      "updated_message": "Postavke računa uspješno ažurirane",
+      "appearance_description": "Odaberite izgled aplikacije TUC Book. Sustav slijedi postavku vašeg uređaja."
     },
     "user_profile": {
       "name": "Ime i prezime",

@@ -130,7 +130,11 @@
     "pay_invoice": "Payer facture",
     "login_successfully": "Identifié avec succès!",
     "logged_out_successfully": "Déconnecté avec succès",
-    "mark_as_default": "Marquer par défaut"
+    "mark_as_default": "Marquer par défaut",
+    "appearance": "Apparence",
+    "theme_light": "Clair",
+    "theme_dark": "Sombre",
+    "theme_system": "Système"
   },
   "dashboard": {
     "select_year": "Sélectionnez l'année",
@@ -1103,7 +1107,8 @@
       "account_settings": "Profil",
       "save": "Enregistrer",
       "section_description": "Mettez à jour ici vos paramètres de compte, tels que votre nom, votre email ou votre mot de passe.",
-      "updated_message": "Profil mis à jour"
+      "updated_message": "Profil mis à jour",
+      "appearance_description": "Choisissez l'apparence de TUC Book. « Système » suit le réglage de votre appareil."
     },
     "user_profile": {
       "name": "Nom",

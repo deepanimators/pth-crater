@@ -130,7 +130,11 @@
     "pay_invoice": "Zapłać Fakturę",
     "login_successfully": "Zalogowano pomyślnie!",
     "logged_out_successfully": "Wylogowano pomyślnie",
-    "mark_as_default": "Mark as default"
+    "mark_as_default": "Mark as default",
+    "appearance": "Wygląd",
+    "theme_light": "Jasny",
+    "theme_dark": "Ciemny",
+    "theme_system": "Systemowy"
   },
   "dashboard": {
     "select_year": "Wybierz rok",
@@ -1103,7 +1107,8 @@
       "account_settings": "Ustawienia konta",
       "save": "Zapisz",
       "section_description": "Możesz zaktualizować swoje imię, e-mail i hasło używając poniższego formularza.",
-      "updated_message": "Ustawienia konta zostały pomyślnie zaktualizowane"
+      "updated_message": "Ustawienia konta zostały pomyślnie zaktualizowane",
+      "appearance_description": "Wybierz wygląd TUC Book. Opcja Systemowy podąża za ustawieniem urządzenia."
     },
     "user_profile": {
       "name": "Nazwa",

@@ -130,7 +130,11 @@
     "pay_invoice": "Maksa Lasku",
     "login_successfully": "Logged in successfully!",
     "logged_out_successfully": "Logged out successfully",
-    "mark_as_default": "Mark as default"
+    "mark_as_default": "Mark as default",
+    "appearance": "Ulkoasu",
+    "theme_light": "Vaalea",
+    "theme_dark": "Tumma",
+    "theme_system": "Järjestelmä"
   },
   "dashboard": {
     "select_year": "Valitse vuosi",
@@ -1103,7 +1107,8 @@
       "account_settings": "Tilin asetukset",
       "save": "Tallenna",
       "section_description": "Voit päivittää nimen, sähköpostin ja salasanan käyttäen allaolevaa lomaketta.",
-      "updated_message": "Tili asetukset päivitetty onnistuneesti"
+      "updated_message": "Tili asetukset päivitetty onnistuneesti",
+      "appearance_description": "Valitse TUC Bookin ulkoasu. Järjestelmä noudattaa laitteesi asetusta."
     },
     "user_profile": {
       "name": "Nimi",

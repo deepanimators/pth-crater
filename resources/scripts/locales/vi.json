@@ -130,7 +130,11 @@
     "pay_invoice": "Pay Invoice",
     "login_successfully": "Logged in successfully!",
     "logged_out_successfully": "Logged out successfully",
-    "mark_as_default": "Đánh dấu mặc định"
+    "mark_as_default": "Đánh dấu mặc định",
+    "appearance": "Giao diện",
+    "theme_light": "Sáng",
+    "theme_dark": "Tối",
+    "theme_system": "Hệ thống"
   },
   "dashboard": {
     "select_year": "Chọn năm",
@@ -1103,7 +1107,8 @@
       "account_settings": "Cài đặt tài khoản",
       "save": "Tiết kiệm",
       "section_description": "Bạn có thể cập nhật tên, email của mình",
-      "updated_message": "Đã cập nhật cài đặt tài khoản thành công"
+      "updated_message": "Đã cập nhật cài đặt tài khoản thành công",
+      "appearance_description": "Chọn giao diện cho TUC Book. Hệ thống sẽ theo cài đặt của thiết bị."
     },
     "user_profile": {
       "name": "Tên",

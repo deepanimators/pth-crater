@@ -130,7 +130,11 @@
     "pay_invoice": "ชำระใบวางบิล",
     "login_successfully": "เข้าสู่ระบบเรียบร้อยแล้ว!",
     "logged_out_successfully": "ออกจากระบบเรียบร้อยแล้ว",
-    "mark_as_default": "ตั้งเป็นค่าเริ่มต้น"
+    "mark_as_default": "ตั้งเป็นค่าเริ่มต้น",
+    "appearance": "การแสดงผล",
+    "theme_light": "สว่าง",
+    "theme_dark": "มืด",
+    "theme_system": "ตามระบบ"
   },
   "dashboard": {
     "select_year": "เลือกปี",
@@ -1103,7 +1107,8 @@
       "account_settings": "การตั้งค่าบัญชี",
       "save": "บันทึก",
       "section_description": "คุณสามารถอัปเดตชื่อ อีเมล และรหัสผ่านของคุณโดยใช้แบบฟอร์มด้านล่าง",
-      "updated_message": "อัพเดตการตั้งค่าบัญชีเรียบร้อยแล้ว"
+      "updated_message": "อัพเดตการตั้งค่าบัญชีเรียบร้อยแล้ว",
+      "appearance_description": "เลือกรูปลักษณ์ของ TUC Book โหมดตามระบบจะใช้การตั้งค่าของอุปกรณ์ของคุณ"
     },
     "user_profile": {
       "name": "ชื่อ",

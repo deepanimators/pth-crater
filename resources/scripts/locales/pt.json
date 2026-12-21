@@ -130,7 +130,11 @@
     "pay_invoice": "Geral → pagar cobrança",
     "login_successfully": "Geral → logado com sucesso!",
     "logged_out_successfully": "Geral → saiu com sucesso",
-    "mark_as_default": "Geral → Marcar como padrão"
+    "mark_as_default": "Geral → Marcar como padrão",
+    "appearance": "Aparência",
+    "theme_light": "Claro",
+    "theme_dark": "Escuro",
+    "theme_system": "Sistema"
   },
   "dashboard": {
     "select_year": "Selecione Ano",
@@ -1103,7 +1107,8 @@
       "account_settings": "Configurações da conta",
       "save": "Salvar",
       "section_description": "Você pode atualizar seu nome, email e senha usando o formulário abaixo.",
-      "updated_message": "Configurações da conta atualizadas com sucesso"
+      "updated_message": "Configurações da conta atualizadas com sucesso",
+      "appearance_description": "Escolha o aspeto do TUC Book. «Sistema» segue a definição do seu dispositivo."
     },
     "user_profile": {
       "name": "Nome",

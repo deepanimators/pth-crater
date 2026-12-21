@@ -130,7 +130,11 @@
     "pay_invoice": "Pagar factura",
     "login_successfully": "Logeado Satisfactoriamente!",
     "logged_out_successfully": "Logeado Satisfactoriamente",
-    "mark_as_default": "Marcar como predeterminado"
+    "mark_as_default": "Marcar como predeterminado",
+    "appearance": "Apariencia",
+    "theme_light": "Claro",
+    "theme_dark": "Oscuro",
+    "theme_system": "Sistema"
   },
   "dashboard": {
     "select_year": "Seleccionar año",
@@ -1103,7 +1107,8 @@
       "account_settings": "Configuraciones de la cuenta",
       "save": "Guardar",
       "section_description": "Puede actualizar su nombre, correo electrónico y contraseña utilizando el siguiente formulario.",
-      "updated_message": "Configuración de la cuenta actualizada correctamente"
+      "updated_message": "Configuración de la cuenta actualizada correctamente",
+      "appearance_description": "Elige el aspecto de TUC Book. «Sistema» sigue la configuración de tu dispositivo."
     },
     "user_profile": {
       "name": "Nombre",

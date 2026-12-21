@@ -130,7 +130,11 @@
     "pay_invoice": "Оплатить счет",
     "login_successfully": "Вход выполнен!",
     "logged_out_successfully": "Вы успешно вышли",
-    "mark_as_default": "Установить по умолчанию"
+    "mark_as_default": "Установить по умолчанию",
+    "appearance": "Оформление",
+    "theme_light": "Светлая",
+    "theme_dark": "Тёмная",
+    "theme_system": "Системная"
   },
   "dashboard": {
     "select_year": "Выберите год",
@@ -1103,7 +1107,8 @@
       "account_settings": "Account Settings",
       "save": "Сохранить",
       "section_description": "You can update your name, email & password using the form below.",
-      "updated_message": "Account Settings updated successfully"
+      "updated_message": "Account Settings updated successfully",
+      "appearance_description": "Выберите оформление TUC Book. «Системная» следует настройкам вашего устройства."
     },
     "user_profile": {
       "name": "Имя",

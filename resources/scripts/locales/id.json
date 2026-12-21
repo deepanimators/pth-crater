@@ -130,7 +130,11 @@
     "pay_invoice": "Bayar tagihan",
     "login_successfully": "Login berhasil!",
     "logged_out_successfully": "Berhasil keluar",
-    "mark_as_default": "Tandai sebagai default"
+    "mark_as_default": "Tandai sebagai default",
+    "appearance": "Tampilan",
+    "theme_light": "Terang",
+    "theme_dark": "Gelap",
+    "theme_system": "Sistem"
   },
   "dashboard": {
     "select_year": "Pilih tahun",
@@ -1103,7 +1107,8 @@
       "account_settings": "Account Settings",
       "save": "Save",
       "section_description": "You can update your name, email & password using the form below.",
-      "updated_message": "Account Settings updated successfully"
+      "updated_message": "Account Settings updated successfully",
+      "appearance_description": "Pilih tampilan TUC Book. Sistem mengikuti pengaturan perangkat Anda."
     },
     "user_profile": {
       "name": "Name",

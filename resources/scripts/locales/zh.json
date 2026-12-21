@@ -130,7 +130,11 @@
     "pay_invoice": "Pay Invoice",
     "login_successfully": "Logged in successfully!",
     "logged_out_successfully": "Logged out successfully",
-    "mark_as_default": "Mark as default"
+    "mark_as_default": "Mark as default",
+    "appearance": "外观",
+    "theme_light": "浅色",
+    "theme_dark": "深色",
+    "theme_system": "跟随系统"
   },
   "dashboard": {
     "select_year": "選擇年份",
@@ -1103,7 +1107,8 @@
       "account_settings": "帳戶設定",
       "save": "儲存",
       "section_description": "你可在以下更新你的名稱, 電郵及密碼.",
-      "updated_message": "成功更新帳戶設定"
+      "updated_message": "成功更新帳戶設定",
+      "appearance_description": "选择 TUC Book 的外观。“跟随系统”将使用您设备的设置。"
     },
     "user_profile": {
       "name": "名稱",

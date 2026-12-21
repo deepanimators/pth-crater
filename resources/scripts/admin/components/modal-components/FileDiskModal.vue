@@ -67,12 +67,14 @@ import Dropbox from '@/scripts/admin/components/modal-components/disks/DropboxDi
 import Local from '@/scripts/admin/components/modal-components/disks/LocalDisk.vue'
 import S3 from '@/scripts/admin/components/modal-components/disks/S3Disk.vue'
 import DoSpaces from '@/scripts/admin/components/modal-components/disks/DoSpacesDisk.vue'
+import R2 from '@/scripts/admin/components/modal-components/disks/R2Disk.vue'
 export default {
   components: {
     Dropbox,
     Local,
     S3,
     DoSpaces,
+    R2,
   },
   setup() {
     const diskStore = useDiskStore()

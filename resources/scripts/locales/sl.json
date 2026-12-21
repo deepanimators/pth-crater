@@ -130,7 +130,11 @@
     "pay_invoice": "Pay Invoice",
     "login_successfully": "Logged in successfully!",
     "logged_out_successfully": "Logged out successfully",
-    "mark_as_default": "Mark as default"
+    "mark_as_default": "Mark as default",
+    "appearance": "Videz",
+    "theme_light": "Svetla",
+    "theme_dark": "Temna",
+    "theme_system": "Sistem"
   },
   "dashboard": {
     "select_year": "Izberite leto",
@@ -1103,7 +1107,8 @@
       "account_settings": "Account Settings",
       "save": "Save",
       "section_description": "You can update your name, email & password using the form below.",
-      "updated_message": "Account Settings updated successfully"
+      "updated_message": "Account Settings updated successfully",
+      "appearance_description": "Izberite videz TUC Book. Sistem sledi nastavitvi vaše naprave."
     },
     "user_profile": {
       "name": "Name",

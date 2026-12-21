@@ -27,6 +27,20 @@ export const useDiskStore = (useWindow = false) => {
         root: '',
       },
 
+      r2DiskConfig: {
+        name: '',
+        selected_driver: 'r2',
+        account_id: '',
+        endpoint: '',
+        key: '',
+        secret: '',
+        bucket: '',
+        region: 'auto',
+        root: '',
+        url: '',
+        use_path_style_endpoint: true,
+      },
+
       dropBoxDiskConfig: {
         name: '',
         selected_driver: 'dropbox',

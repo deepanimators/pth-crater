@@ -130,7 +130,11 @@
     "pay_invoice": "Apmokėti",
     "login_successfully": "Prisijungta sėkmingai!",
     "logged_out_successfully": "Atsijungta sėkmingai",
-    "mark_as_default": "Pažymėti kaip numatytąjį"
+    "mark_as_default": "Pažymėti kaip numatytąjį",
+    "appearance": "Išvaizda",
+    "theme_light": "Šviesi",
+    "theme_dark": "Tamsi",
+    "theme_system": "Sistema"
   },
   "dashboard": {
     "select_year": "Pasirinkite metus",
@@ -1103,7 +1107,8 @@
       "account_settings": "Paskyros nustatymai",
       "save": "Išsaugoti",
       "section_description": "You can update your name, email & password using the form below.",
-      "updated_message": "Account Settings updated successfully"
+      "updated_message": "Account Settings updated successfully",
+      "appearance_description": "Pasirinkite TUC Book išvaizdą. Sistema seka jūsų įrenginio nustatymą."
     },
     "user_profile": {
       "name": "Vardas",

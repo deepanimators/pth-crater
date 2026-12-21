@@ -130,7 +130,11 @@
     "pay_invoice": "Fatura ödeme",
     "login_successfully": "Başarıyla giriş yapıldı!",
     "logged_out_successfully": "Başarıyla çıkış yapıldı",
-    "mark_as_default": "Varsayılan olarak işaretleyin"
+    "mark_as_default": "Varsayılan olarak işaretleyin",
+    "appearance": "Görünüm",
+    "theme_light": "Açık",
+    "theme_dark": "Koyu",
+    "theme_system": "Sistem"
   },
   "dashboard": {
     "select_year": "Yılı seçin",
@@ -1103,7 +1107,8 @@
       "account_settings": "Hesap ayarları",
       "save": "Kaydet",
       "section_description": "Aşağıdaki formdan isminizi, e-postanızı ve parolanızı güncelleyebilirsiniz.",
-      "updated_message": "Hesap ayarları başarıyla güncellendi"
+      "updated_message": "Hesap ayarları başarıyla güncellendi",
+      "appearance_description": "TUC Book görünümünü seçin. Sistem, cihazınızın ayarını izler."
     },
     "user_profile": {
       "name": "İsim",

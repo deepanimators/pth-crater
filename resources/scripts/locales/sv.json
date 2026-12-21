@@ -130,7 +130,11 @@
     "pay_invoice": "Pay Invoice",
     "login_successfully": "Logged in successfully!",
     "logged_out_successfully": "Logged out successfully",
-    "mark_as_default": "Mark as default"
+    "mark_as_default": "Mark as default",
+    "appearance": "Utseende",
+    "theme_light": "Ljust",
+    "theme_dark": "Mörkt",
+    "theme_system": "System"
   },
   "dashboard": {
     "select_year": "Välj år",
@@ -1103,7 +1107,8 @@
       "account_settings": "Kontoinställningar",
       "save": "Spara",
       "section_description": "Du kan uppdatera namn, epost och lösenord med hjälp av formuläret nedan.",
-      "updated_message": "Kontoinställningar uppdaterades"
+      "updated_message": "Kontoinställningar uppdaterades",
+      "appearance_description": "Välj hur TUC Book ser ut. System följer enhetens inställning."
     },
     "user_profile": {
       "name": "Namn",

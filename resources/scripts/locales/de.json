@@ -130,7 +130,11 @@
     "pay_invoice": "Rechnung bezahlen",
     "login_successfully": "Erfolgreich angemeldet!",
     "logged_out_successfully": "Erfolgreich abgemeldet",
-    "mark_as_default": "Als Standard festlegen"
+    "mark_as_default": "Als Standard festlegen",
+    "appearance": "Darstellung",
+    "theme_light": "Hell",
+    "theme_dark": "Dunkel",
+    "theme_system": "System"
   },
   "dashboard": {
     "select_year": "Jahr wählen",
@@ -1103,7 +1107,8 @@
       "account_settings": "Konto-Einstellungen",
       "save": "Speichern",
       "section_description": "Sie können Ihren Namen, Ihre E-Mail-Adresse und Ihr Passwort mit dem folgenden Formular aktualisieren.",
-      "updated_message": "Kontoeinstellungen erfolgreich aktualisiert"
+      "updated_message": "Kontoeinstellungen erfolgreich aktualisiert",
+      "appearance_description": "Wählen Sie das Erscheinungsbild von TUC Book. „System“ folgt der Einstellung Ihres Geräts."
     },
     "user_profile": {
       "name": "Name",

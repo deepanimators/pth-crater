@@ -130,7 +130,11 @@
     "pay_invoice": "बिल का भुगतान करो",
     "login_successfully": "सफलतापूर्वक लॉगिन किया गया",
     "logged_out_successfully": "सफलतापूर्वक लॉग आउट किया गया",
-    "mark_as_default": "डिफ़ॉल्ट के रूप में चिह्नित करें"
+    "mark_as_default": "डिफ़ॉल्ट के रूप में चिह्नित करें",
+    "appearance": "दिखावट",
+    "theme_light": "लाइट",
+    "theme_dark": "डार्क",
+    "theme_system": "सिस्टम"
   },
   "dashboard": {
     "select_year": "वर्ष चुनें",
@@ -1103,7 +1107,8 @@
       "account_settings": "Account Settings",
       "save": "Save",
       "section_description": "You can update your name, email & password using the form below.",
-      "updated_message": "Account Settings updated successfully"
+      "updated_message": "Account Settings updated successfully",
+      "appearance_description": "चुनें कि TUC Book कैसा दिखे। सिस्टम आपके डिवाइस की सेटिंग का पालन करता है।"
     },
     "user_profile": {
       "name": "Name",

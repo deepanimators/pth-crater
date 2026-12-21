@@ -130,7 +130,11 @@
     "pay_invoice": "Pay Invoice",
     "login_successfully": "Logged in successfully!",
     "logged_out_successfully": "Logged out successfully",
-    "mark_as_default": "Mark as default"
+    "mark_as_default": "Mark as default",
+    "appearance": "Vzhľad",
+    "theme_light": "Svetlý",
+    "theme_dark": "Tmavý",
+    "theme_system": "Systém"
   },
   "dashboard": {
     "select_year": "Vyberte rok",
@@ -1103,7 +1107,8 @@
       "account_settings": "Nastavenie účtu",
       "save": "Uložiť",
       "section_description": "Svoje meno, e-mail a heslo môžete aktualizovať pomocou formulára nižšie.",
-      "updated_message": "Nastavenia účtu boli úspešne aktualizované"
+      "updated_message": "Nastavenia účtu boli úspešne aktualizované",
+      "appearance_description": "Vyberte vzhľad TUC Book. Možnosť Systém sa riadi nastavením zariadenia."
     },
     "user_profile": {
       "name": "Meno",
