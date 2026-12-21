@@ -211,7 +211,7 @@ Route::prefix('/v1')->group(function () {
     Route::post('/marketplace/webhook', \Crater\Http\Controllers\V1\Admin\Modules\MarketplaceWebhookController::class)->middleware('throttle:60,1');
 
     Route::middleware(['auth:sanctum', 'mfa', 'company', 'idempotent'])->group(function () {
-        Route::middleware(['bouncer'])->group(function () {
+        Route::middleware(['bouncer', 'read-only-role'])->group(function () {
 
             // Bootstrap
             //----------------------------------
@@ -423,6 +423,26 @@ Route::prefix('/v1')->group(function () {
                 Route::get('/{id}', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'show'])->whereNumber('id');
 
                 Route::get('/', [\Crater\Http\Controllers\V1\Admin\Audit\AuditLogsController::class, 'index']);
+            });
+
+
+            // India compliance: GST data model helpers, GSTR-1 / GSTR-3B, Tally export, TDS/TCS masters
+            //----------------------------------
+
+            Route::prefix('/gst')->group(function () {
+                Route::get('/states', [\Crater\Http\Controllers\V1\Admin\Gst\GstController::class, 'states']);
+                Route::get('/validate-gstin', [\Crater\Http\Controllers\V1\Admin\Gst\GstController::class, 'validateGstin']);
+                Route::post('/tax-suggestion', [\Crater\Http\Controllers\V1\Admin\Gst\GstController::class, 'suggest']);
+                Route::get('/reports/{report}', [\Crater\Http\Controllers\V1\Admin\Gst\GstReportsController::class, 'show'])->where('report', 'gstr1|gstr3b');
+            });
+
+            Route::get('/tally/export', \Crater\Http\Controllers\V1\Admin\Gst\TallyExportController::class);
+
+            Route::prefix('/tax')->group(function () {
+                Route::post('/sections/seed', [\Crater\Http\Controllers\V1\Admin\Tax\DeductionSectionsController::class, 'seed']);
+                Route::post('/sections/{kind}/calculate', [\Crater\Http\Controllers\V1\Admin\Tax\DeductionSectionsController::class, 'calculate'])->where('kind', 'tds|tcs');
+                Route::get('/sections/{kind}', [\Crater\Http\Controllers\V1\Admin\Tax\DeductionSectionsController::class, 'index'])->where('kind', 'tds|tcs');
+                Route::put('/sections/{kind}/{id}', [\Crater\Http\Controllers\V1\Admin\Tax\DeductionSectionsController::class, 'update'])->where('kind', 'tds|tcs')->whereNumber('id');
             });
 
 

@@ -33,11 +33,13 @@ class InternalCronTest extends TestCase
             $t->string('status')->nullable();
             $t->boolean('overdue')->default(false);
             $t->date('due_date')->nullable();
+            $t->timestamps();
         });
         Schema::create('estimates', function ($t) {
             $t->id();
             $t->string('status')->nullable();
             $t->date('expiry_date')->nullable();
+            $t->timestamps();
         });
         Schema::create('recurring_invoices', function ($t) {
             $t->id();

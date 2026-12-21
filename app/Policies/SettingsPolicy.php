@@ -5,6 +5,7 @@ namespace Crater\Policies;
 use Crater\Models\Company;
 use Crater\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Silber\Bouncer\BouncerFacade;
 
 class SettingsPolicy
 {
@@ -33,6 +34,11 @@ class SettingsPolicy
         return $user->isOwner();
     }
 
+    public function viewAccounting(User $user)
+    {
+        return $user->isOwner() || BouncerFacade::can('view-accounting');
+    }
+
     public function managePurchases(User $user)
     {
         return $user->isOwner();
@@ -40,7 +46,7 @@ class SettingsPolicy
 
     public function viewAuditLog(User $user)
     {
-        return $user->isOwner();
+        return $user->isOwner() || BouncerFacade::can('view-audit-log');
     }
 
     public function manageFileDisk(User $user)

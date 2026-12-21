@@ -77,6 +77,7 @@ class Kernel extends HttpKernel
         'module' => \Crater\Http\Middleware\EnsureModuleEnabled::class,
         'idempotent' => \Crater\Http\Middleware\IdempotencyKey::class,
         'mfa' => \Crater\Http\Middleware\EnforceMfa::class,
+        'read-only-role' => \Crater\Http\Middleware\EnsureReadOnlyRole::class,
     ];
 
     /**

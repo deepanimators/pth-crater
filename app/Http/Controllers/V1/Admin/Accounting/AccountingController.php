@@ -18,7 +18,10 @@ abstract class AccountingController extends Controller
 
     protected function guard(): void
     {
-        $this->authorize('manage accounting');
+        // B12: the read-only Auditor role (ability view-accounting) may use the safe (read) endpoints; everything else is owner only
+        if (! (request()->isMethodSafe() && \Illuminate\Support\Facades\Gate::allows('view accounting'))) {
+            $this->authorize('manage accounting');
+        }
 
         if (CompanySetting::getSetting('accounting_enabled', $this->companyId()) === 'NO') {
             abort(response()->json([

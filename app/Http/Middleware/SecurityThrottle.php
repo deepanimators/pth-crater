@@ -29,7 +29,7 @@ class SecurityThrottle
             }
             $identity = $isLogin
                 ? sha1(strtolower((string) ($request->input('email', $request->input('username', '')))).'|'.$request->ip())
-                : ($request->user()->id ?? 'ip:'.$request->ip());
+                : 'ip:'.$request->ip(); // global middleware runs before StartSession, so never touch the user/session here
             $key = "sec:{$name}:{$identity}";
 
             if ($isLogin && ($retry = $this->lockedFor($identity))) {

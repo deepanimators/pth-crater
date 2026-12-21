@@ -169,48 +169,31 @@ class SchedulerRunner
 
     // -- 2/3. status sweeps -----------------------------------------------------------------------
 
+    /**
+     * Plain bulk UPDATEs (no model events): flipping the `overdue` / `EXPIRED` flag does not change any
+     * amount, so it must not re-run ledger posting observers for hundreds of documents on a 300 s function.
+     * Capped per run (500); the rest is picked up by the next trigger.
+     */
     protected function overdueInvoices(): array
     {
-        $n = 0;
-        $truncated = false;
-
-        Invoice::whereNotIn('status', [Invoice::STATUS_COMPLETED, Invoice::STATUS_DRAFT])
+        $ids = Invoice::whereNotIn('status', [Invoice::STATUS_COMPLETED, Invoice::STATUS_DRAFT])
             ->where('overdue', false)->whereDate('due_date', '<', Carbon::now())
-            ->orderBy('id')->limit(500)->get()
-            ->each(function ($invoice) use (&$n, &$truncated) {
-                if ($truncated || $this->timeLeft() <= 5) {
-                    $truncated = true;
+            ->orderBy('id')->limit(500)->pluck('id')->all();
 
-                    return;
-                }
-                $invoice->overdue = true;
-                $invoice->save(); // keeps observers/audit trail like the artisan command
-                $n++;
-            });
+        $n = $ids ? DB::table('invoices')->whereIn('id', $ids)->where('overdue', false)->update(['overdue' => true, 'updated_at' => now()]) : 0;
 
-        return ['marked' => $n, 'truncated' => $truncated];
+        return ['marked' => $n, 'truncated' => count($ids) === 500];
     }
 
     protected function expiredEstimates(): array
     {
-        $n = 0;
-        $truncated = false;
         $skip = [Estimate::STATUS_ACCEPTED, Estimate::STATUS_REJECTED, Estimate::STATUS_EXPIRED];
+        $ids = Estimate::whereNotIn('status', $skip)->whereDate('expiry_date', '<', Carbon::now())
+            ->orderBy('id')->limit(500)->pluck('id')->all();
 
-        Estimate::whereNotIn('status', $skip)->whereDate('expiry_date', '<', Carbon::now())
-            ->orderBy('id')->limit(500)->get()
-            ->each(function ($estimate) use (&$n, &$truncated) {
-                if ($truncated || $this->timeLeft() <= 5) {
-                    $truncated = true;
+        $n = $ids ? DB::table('estimates')->whereIn('id', $ids)->whereNotIn('status', $skip)->update(['status' => Estimate::STATUS_EXPIRED, 'updated_at' => now()]) : 0;
 
-                    return;
-                }
-                $estimate->status = Estimate::STATUS_EXPIRED;
-                $estimate->save();
-                $n++;
-            });
-
-        return ['marked' => $n, 'truncated' => $truncated];
+        return ['marked' => $n, 'truncated' => count($ids) === 500];
     }
 
     // -- 6. housekeeping --------------------------------------------------------------------------

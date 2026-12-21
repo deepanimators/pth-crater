@@ -362,6 +362,18 @@ return [
             "model" => null,
         ],
 
+        // Read-only access to the embedded ledger and the audit trail (Auditor role)
+        [
+            "name" => "view accounting",
+            "ability" => "view-accounting",
+            "model" => null,
+        ],
+        [
+            "name" => "view audit log",
+            "ability" => "view-audit-log",
+            "model" => null,
+        ],
+
         // Exchange Rate Provider
         [
             "name" => "view exchange rate provider",
