@@ -186,3 +186,24 @@ Owner-only through a `manage accounting` ability following the `manageBackups` p
 5. Balance sheet balances for the as-of dates today and 31 March of each financial year.
 
 Exceptions (combined GST rows, BOS invoices with tax, rounding > ₹1) are listed, never silently dropped.
+
+## 9. Sales notes, customer credits and expense GST (module `accounting`)
+
+Tables (migration `2026_12_25_000000`): `sales_notes` (+`sales_note_items`, `sales_note_taxes`), `credit_settlements`, `payment_advances`, `expense_taxes`. All rows carry `company_id`; money is minor units.
+
+| Source (`journal_entries.source_type`) | Entry |
+|---|---|
+| `sales_note`, CREDIT | Dr 4100 Sales (taxable value), Dr 2200/2210/2220/2240 tax payable (by tax name), Cr 1200 AR (customer) |
+| `sales_note`, DEBIT | Dr 1200 AR, Cr 4100, Cr tax payable |
+| `credit_settlement` REFUND (credit note or advance) | Dr 1200 AR, Cr bank/cash (chosen account, else by payment method) |
+| `credit_settlement` RECEIPT (debit note) | Dr bank/cash, Cr 1200 AR |
+| `credit_settlement` APPLY | none: reduces `invoices.due_amount` only (AR control account unchanged) |
+| `expense` with `expense_taxes` | Dr expense (net), Dr 1300 Input GST (eligible only), Cr bank/cash; amount is tax-inclusive |
+
+Advances: a payment without invoice, or above the invoice's due amount, stores the unapplied part in `payment_advances` (the payment journal still posts Dr bank, Cr AR for the whole amount). APPLY/REFUND of an advance or credit note lock the company row, never exceed the document balance or the invoice due, and refuse another customer's invoice.
+
+AR sub-ledger identity (check 1 of section 8 extended): ledger 1200 = open invoices − unapplied credit notes − unapplied advances + open debit notes; `GET /api/v1/accounting/credit-settlements/reconciliation` returns every term and the difference (must be 0).
+
+GST fields stored on each note for GSTR-1 CDNR/CDNUR: reason code (`sales_return`, `post_sale_discount`, `deficiency_in_services`, `correction_in_invoice`, `change_in_pos`, `finalization_of_provisional_assessment`, `others`), place of supply, supplier and recipient GSTIN, original invoice number/date, `pre_gst`, `taxable_value` and the CGST/SGST/IGST/Cess/other split. A note on a Bill of Supply (BOS- invoice or BILL_OF_SUPPLY customer) is forced to zero tax.
+
+API (`/api/v1/accounting`, middleware `module:accounting`): `GET|POST sales-notes`, `GET|PUT|DELETE sales-notes/{id}`, `GET sales-notes/{id}/pdf`, `GET sales-notes/next-number`, `GET sales-notes/cdnr?from_date&to_date&format=json|csv`, `GET credit-settlements/open`, `GET credit-settlements/reconciliation`, `GET|POST credit-settlements`, `DELETE credit-settlements/{id}` (undo), `GET|PUT expenses/{id}/gst`.
