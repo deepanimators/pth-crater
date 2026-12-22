@@ -68,17 +68,48 @@ class ExternalRefGuard
             try {
                 $id = (int) $create();
             } catch (\Throwable $e) {
+                if (self::isUniqueViolation($e)) {
+                    // a concurrent twin (stale-claim takeover) already created the document: complete as a replay, never 500
+                    $existing = self::findDocumentId($kind, $companyId, $ref);
+                    DB::table('service_api_documents')->where('id', $claimId)->delete();
+                    if ($existing) {
+                        self::markDone($companyId, $ref, $kind, $requestHash, $keyId, $existing);
+
+                        return ['replayed', $existing];
+                    }
+
+                    throw new ServiceApiException(409, 'external_ref_conflict', 'A unique reference of this request (document or payment external_ref) is already used.', ['external_ref' => $ref]);
+                }
+
                 DB::table('service_api_documents')->where('id', $claimId)->where('state', 'pending')->delete();
 
                 throw $e;
             }
 
-            DB::table('service_api_documents')->where('id', $claimId)->update(['state' => 'done', 'document_id' => $id, 'updated_at' => now()]);
+            // the claim row may have been taken over meanwhile: make sure the ledger ends with exactly one 'done' row
+            self::markDone($companyId, $ref, $kind, $requestHash, $keyId, $id, $claimId);
 
             return ['created', $id];
         }
 
         throw new ServiceApiException(409, 'request_in_progress', 'A request with this external_ref is still being processed.', ['external_ref' => $ref], 2);
+    }
+
+    /** ledger row -> done; inserts it (ON CONFLICT DO NOTHING, no aborted transaction) when it no longer exists */
+    protected static function markDone(int $companyId, string $ref, string $kind, string $hash, ?int $keyId, int $docId, ?int $claimId = null): void
+    {
+        $q = DB::table('service_api_documents')->where('company_id', $companyId)->where('external_ref', $ref);
+        if ($q->update(['state' => 'done', 'document_id' => $docId, 'updated_at' => now()]) === 0) {
+            DB::table('service_api_documents')->insertOrIgnore([
+                'company_id' => $companyId, 'external_ref' => $ref, 'kind' => $kind, 'request_hash' => $hash,
+                'state' => 'done', 'document_id' => $docId, 'key_id' => $keyId, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+    }
+
+    public static function isUniqueViolation(\Throwable $e): bool
+    {
+        return $e instanceof QueryException && (($e->errorInfo[0] ?? null) === '23505' || (string) $e->getCode() === '23505');
     }
 
     public static function findDocumentId(string $kind, int $companyId, string $ref): ?int

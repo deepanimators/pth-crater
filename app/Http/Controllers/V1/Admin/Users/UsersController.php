@@ -27,13 +27,14 @@ class UsersController extends Controller
 
         $users = User::with(['currency', 'companies.address', 'media'])
             ->applyFilters($request->all())
+            ->where('email', 'not like', '%@service.invalid') // per-company service API identities are not people
             ->where('id', '<>', $user->id)
             ->latest()
             ->paginate($limit);
 
         return UserResource::collection($users)
             ->additional(['meta' => [
-                'user_total_count' => User::count(),
+                'user_total_count' => User::where('email', 'not like', '%@service.invalid')->count(),
             ]]);
     }
 

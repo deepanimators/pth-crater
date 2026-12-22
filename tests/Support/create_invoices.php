@@ -7,8 +7,9 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
-if (strpos((string) config('database.connections.pgsql.host'), 'ancient-cloud') === false) {
-    fwrite(STDERR, "REFUSING: not the TEST branch\n");
+$host = (string) config('database.connections.pgsql.host');
+if (strpos($host, 'ancient-cloud') === false && ! in_array($host, ['127.0.0.1', 'localhost', '::1'], true)) {
+    fwrite(STDERR, "REFUSING: not the TEST branch nor a local database\n");
     exit(3);
 }
 

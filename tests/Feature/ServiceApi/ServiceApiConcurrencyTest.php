@@ -57,7 +57,7 @@ class ServiceApiConcurrencyTest extends ServiceApiTestCase
         // second connection = the "other writer": opens a transaction and holds the company row lock
         $other = DB::connection()->getPdo();
         $cfg = config('database.connections.pgsql');
-        $pdo = new \PDO(sprintf('pgsql:host=%s;port=%s;dbname=%s;sslmode=require', $cfg['host'], $cfg['port'], $cfg['database']), $cfg['username'], $cfg['password']);
+        $pdo = new \PDO(sprintf('pgsql:host=%s;port=%s;dbname=%s;sslmode=%s', $cfg['host'], $cfg['port'], $cfg['database'], $cfg['sslmode'] ?? 'require'), $cfg['username'], $cfg['password']);
         $pdo->beginTransaction();
         $pdo->query('select id from companies where id = '.(int) static::$companyId.' for update');
 

@@ -30,7 +30,7 @@ class CreditNoteService
     ];
 
     /** products above this many minor units would overflow the pro-rata integer arithmetic (3 crore rupees) */
-    protected const MAX_TOTAL = 3000000000;
+    protected const MAX_TOTAL = GstInvoiceCalculator::MAX_TOTAL;
 
     /** @var ServiceSalesNotes */
     protected $notes;
@@ -52,39 +52,48 @@ class CreditNoteService
         $this->payments = $payments;
     }
 
+    /**
+     * Check + issue + refund run in ONE transaction that takes `companies FOR UPDATE` first (the order LedgerService and
+     * SalesNoteService use: companies -> invoice -> settlement) and then locks the invoice row, so two parallel credit
+     * notes with different external_refs can never both pass the "still creditable / refundable" checks.
+     */
     public function create(int $companyId, int $userId, string $ref, array $d): SalesNote
     {
-        $invoice = Invoice::where('company_id', $companyId)->where('external_ref', $d['invoice_ref'])->first();
-        if (! $invoice) {
-            throw new ServiceApiException(404, 'invoice_not_found', 'No invoice with this invoice_ref.', ['invoice_ref' => $d['invoice_ref']]);
-        }
-        if ($invoice->status === Invoice::STATUS_DRAFT) {
-            throw new ServiceApiException(422, 'invoice_not_issued', 'The invoice is still a draft.');
-        }
+        return DB::transaction(function () use ($companyId, $userId, $ref, $d) {
+            NumberAllocator::lockCompany($companyId);
 
-        $customer = Customer::where('company_id', $companyId)->findOrFail($invoice->customer_id);
-
-        // retry of a half-finished attempt: the note exists, only the refund may still be missing
-        $note = SalesNote::where('company_id', $companyId)->where('external_ref', $ref)->first();
-
-        if (! $note) {
-            $calc = ! empty($d['items'])
-                ? $this->fromItems($companyId, $invoice, $d['items'])
-                : $this->proRata($companyId, $invoice, (int) $d['amount']);
-
-            $this->assertWithinInvoice($companyId, $invoice, $calc['total']);
-            if (! empty($d['refund'])) {
-                $this->assertRefundable($companyId, $invoice, $calc['total'], (int) $d['refund']['amount']);
+            $invoice = Invoice::where('company_id', $companyId)->where('external_ref', $d['invoice_ref'])->lockForUpdate()->first();
+            if (! $invoice) {
+                throw new ServiceApiException(404, 'invoice_not_found', 'No invoice with this invoice_ref.', ['invoice_ref' => $d['invoice_ref']]);
+            }
+            if ($invoice->status === Invoice::STATUS_DRAFT) {
+                throw new ServiceApiException(422, 'invoice_not_issued', 'The invoice is still a draft.');
             }
 
-            $note = $this->issue($companyId, $userId, $ref, $invoice, $customer, $d, $calc);
-        }
+            $customer = Customer::where('company_id', $companyId)->findOrFail($invoice->customer_id);
 
-        if (! empty($d['refund'])) {
-            $this->refund($companyId, $userId, $note, $invoice, $d['refund']);
-        }
+            // retry of a half-finished attempt: the note exists, only the refund may still be missing
+            $note = SalesNote::where('company_id', $companyId)->where('external_ref', $ref)->first();
 
-        return SalesNote::find($note->id);
+            if (! $note) {
+                $calc = ! empty($d['items'])
+                    ? $this->fromItems($companyId, $invoice, $d['items'], $customer)
+                    : $this->proRata($companyId, $invoice, (int) $d['amount']);
+
+                $this->assertWithinInvoice($companyId, $invoice, $calc['total']);
+                if (! empty($d['refund'])) {
+                    $this->assertRefundable($companyId, $invoice, $calc['total'], (int) $d['refund']['amount']);
+                }
+
+                $note = $this->issue($companyId, $userId, $ref, $invoice, $customer, $d, $calc);
+            }
+
+            if (! empty($d['refund'])) {
+                $this->refund($companyId, $userId, $note, $invoice, $d['refund']);
+            }
+
+            return SalesNote::find($note->id);
+        });
     }
 
     // ------------------------------------------------------------------ steps
@@ -262,7 +271,7 @@ class CreditNoteService
     }
 
     /** @param  array<int,array{name:string,quantity:float|int,unit_price:int,sac_hsn?:string,description?:string,tax_rate_bp?:int}>  $items */
-    public function fromItems(int $companyId, Invoice $invoice, array $items): array
+    public function fromItems(int $companyId, Invoice $invoice, array $items, ?Customer $customer = null): array
     {
         $names = DB::table('taxes')->where('company_id', $companyId)->where(function ($q) use ($invoice) {
             $q->where('invoice_id', $invoice->id)->orWhereIn('invoice_item_id', DB::table('invoice_items')->where('invoice_id', $invoice->id)->select('id'));
@@ -270,7 +279,8 @@ class CreditNoteService
             return strtoupper($n);
         });
 
-        $billOfSupply = strpos((string) $invoice->invoice_number, 'BOS-') === 0;
+        $customer = $customer ?: Customer::where('company_id', $companyId)->find($invoice->customer_id);
+        $billOfSupply = $customer && $customer->document_type === Customer::DOCUMENT_TYPE_BILL_OF_SUPPLY;
         $supply = $names->contains(function ($n) {
             return strpos($n, 'IGST') !== false;
         }) ? PlaceOfSupply::INTER : ($names->isNotEmpty() ? PlaceOfSupply::INTRA : PlaceOfSupply::INTER);
@@ -278,6 +288,8 @@ class CreditNoteService
         $calc = GstInvoiceCalculator::calculate(array_map(function ($i) {
             return ['quantity' => $i['quantity'], 'unit_price' => $i['unit_price'], 'tax_rate_bp' => $i['tax_rate_bp'] ?? 0];
         }, $items), $supply, $billOfSupply, 0);
+
+        $this->assertTaxWithinInvoice($companyId, $invoice, $calc);
 
         $types = $this->invoices->resolveTaxTypes($companyId, $calc);
 
@@ -299,6 +311,43 @@ class CreditNoteService
         }
 
         return $this->wrap($invoice, $rows, [], $input, $calc['total']);
+    }
+
+    /** a credit note can never carry more CGST/SGST/IGST than the invoice still has (per kind, minus earlier credit notes) */
+    protected function assertTaxWithinInvoice(int $companyId, Invoice $invoice, array $calc): void
+    {
+        $kindOf = function ($name) {
+            $n = strtoupper((string) $name);
+            foreach (['CGST', 'SGST', 'IGST'] as $k) {
+                if (strpos($n, $k) !== false) {
+                    return $k;
+                }
+            }
+
+            return 'OTHER';
+        };
+
+        $remaining = [];
+        $itemIds = DB::table('invoice_items')->where('invoice_id', $invoice->id)->pluck('id');
+        foreach (DB::table('taxes')->where('company_id', $companyId)->where(function ($q) use ($invoice, $itemIds) {
+            $q->where('invoice_id', $invoice->id)->orWhereIn('invoice_item_id', $itemIds);
+        })->get(['name', 'amount']) as $t) {
+            $remaining[$kindOf($t->name)] = ($remaining[$kindOf($t->name)] ?? 0) + (int) $t->amount;
+        }
+
+        $noteIds = DB::table('sales_notes')->where('company_id', $companyId)->where('invoice_id', $invoice->id)->where('note_type', 'CREDIT')->pluck('id');
+        foreach (DB::table('sales_note_taxes')->whereIn('sales_note_id', $noteIds)->get(['name', 'amount']) as $t) {
+            $remaining[$kindOf($t->name)] = ($remaining[$kindOf($t->name)] ?? 0) - (int) $t->amount;
+        }
+
+        foreach ($calc['taxes'] as $t) {
+            $left = max(0, $remaining[$t['kind']] ?? 0);
+            if ($t['amount'] > $left) {
+                throw new ServiceApiException(422, 'exceeds_invoice', 'The credit note would carry more '.$t['kind'].' than remains on the invoice.', [
+                    'kind' => $t['kind'], 'requested' => $t['amount'], 'creditable_tax' => $left,
+                ]);
+            }
+        }
     }
 
     protected function wrap(Invoice $invoice, array $rows, array $invoiceTaxes, array $input, int $total): array

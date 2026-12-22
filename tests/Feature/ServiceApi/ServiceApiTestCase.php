@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * Base of the service-API feature tests. They run against the Neon TEST branch ONLY (see CLAUDE.md "Database rules"):
+ * Base of the service-API feature tests. They run against the Neon TEST branch or a LOCAL loopback Postgres ONLY (see CLAUDE.md "Database rules"):
  * the class refuses to run on anything but a pgsql connection whose host is not production, and skips on sqlite so the
  * default `phpunit` run stays hermetic. One throw-away company (+ owner, tax types, chart of accounts) is created per
  * test class and removed afterwards.
@@ -46,11 +46,16 @@ abstract class ServiceApiTestCase extends TestCase
 
         $host = (string) config('database.connections.pgsql.host');
         $this->assertStringNotContainsString('patient-art', $host, 'REFUSING to run against the production database');
-        $this->assertStringContainsString('ancient-cloud', $host, 'REFUSING: not the Neon TEST branch');
+        $this->assertTrue(
+            strpos($host, 'ancient-cloud') !== false || in_array($host, ['127.0.0.1', 'localhost', '::1'], true),
+            'REFUSING: neither the Neon TEST branch nor a local throw-away Postgres'
+        );
 
         static::$hostVerified = true;
 
-        config(['service_api.enabled' => true, 'service_api.rate_limit' => 1000, 'service_api.pdf_link.secret' => 'feature-test-signing-secret']);
+        config(['service_api.enabled' => true, 'service_api.rate_limit' => 1000, 'service_api.pdf_link.secret' => 'feature-test-signing-secret',
+            // on a fresh local database the throw-away company gets id 1 or 2, which production grandfathers into every module
+            'marketplace.grandfathered_company_ids' => []]);
 
         if (! static::$companyId) {
             static::buildCompany();
@@ -62,6 +67,10 @@ abstract class ServiceApiTestCase extends TestCase
     public static function tearDownAfterClass(): void
     {
         if (static::$companyId && static::$hostVerified) {
+            // the application of the last test is gone by now: boot one so the DB facade works for the cleanup
+            $app = require __DIR__.'/../../../bootstrap/app.php';
+            $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+            \Illuminate\Support\Facades\Facade::setFacadeApplication($app);
             static::dropCompany();
         }
 
@@ -220,6 +229,28 @@ abstract class ServiceApiTestCase extends TestCase
 
     protected function postedFor(string $type, int $id): int
     {
+        // PostingQueue hooks Kernel::terminate once per PROCESS (static flag) and the test app is rebuilt per test, so
+        // run the post-response flush by hand, exactly what terminate() does in production.
+        \Crater\Services\Accounting\PostingQueue::flush();
+
         return DB::table('journal_entries')->where('company_id', static::$companyId)->where('source_type', $type)->where('source_id', $id)->count();
+    }
+
+    protected function paidInvoice(int $price = 100000): array
+    {
+        $cust = $this->customer();
+        $body = $this->invoiceBody($cust, [], $price);
+        $body['paid'] = $this->paid($body['total']);
+        $inv = $this->api('POST', '/api/v1/service/invoices', $body)->assertStatus(201);
+
+        return [$body, $inv->json()];
+    }
+
+    protected function refundBody(string $invoiceRef, int $amount, ?int $refund = null, array $over = []): array
+    {
+        return $over + [
+            'external_ref' => $this->ref('hub:refund:'), 'invoice_ref' => $invoiceRef, 'amount' => $amount, 'reason_code' => 'SERVICE_CANCELLED', 'reason' => 'Customer cancelled',
+            'refund' => ['amount' => $refund ?? $amount, 'method' => 'razorpay', 'gateway_refund_id' => 'rfnd_'.bin2hex(random_bytes(5)), 'refunded_at' => now()->toIso8601String()],
+        ];
     }
 }

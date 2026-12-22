@@ -274,24 +274,6 @@ class ServiceApiBillingTest extends ServiceApiTestCase
 
     // ------------------------------------------------------------------ credit notes
 
-    protected function paidInvoice(int $price = 100000): array
-    {
-        $cust = $this->customer();
-        $body = $this->invoiceBody($cust, [], $price);
-        $body['paid'] = $this->paid($body['total']);
-        $inv = $this->api('POST', '/api/v1/service/invoices', $body)->assertStatus(201);
-
-        return [$body, $inv->json()];
-    }
-
-    protected function refundBody(string $invoiceRef, int $amount, ?int $refund = null, array $over = []): array
-    {
-        return $over + [
-            'external_ref' => $this->ref('hub:refund:'), 'invoice_ref' => $invoiceRef, 'amount' => $amount, 'reason_code' => 'SERVICE_CANCELLED', 'reason' => 'Customer cancelled',
-            'refund' => ['amount' => $refund ?? $amount, 'method' => 'razorpay', 'gateway_refund_id' => 'rfnd_'.bin2hex(random_bytes(5)), 'refunded_at' => now()->toIso8601String()],
-        ];
-    }
-
     public function test_full_refund_creates_a_linked_credit_note_with_tax_split_refund_and_ledger_entries()
     {
         [$inv, $inv_] = $this->paidInvoice();

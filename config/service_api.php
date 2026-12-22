@@ -10,8 +10,13 @@ return [
     // requests per minute per key (HTTP 429 + Retry-After above this)
     'rate_limit' => (int) env('SERVICE_API_RATE_LIMIT', 120),
 
-    // failed key attempts per client IP per minute before 429 (guards the prefix/secret lookup)
+    // failed key attempts per minute per (key prefix + client IP) before 429, and a per-IP ceiling over all prefixes.
+    // Only invalid credentials are counted/blocked: a valid key is never locked out by failures from its own IP.
     'auth_fail_limit' => (int) env('SERVICE_API_AUTH_FAIL_LIMIT', 30),
+    'auth_fail_ip_limit' => (int) env('SERVICE_API_AUTH_FAIL_IP_LIMIT', 300),
+
+    // `php artisan book:api-audit:prune` deletes service_api_audit rows older than this many days
+    'audit_retention_days' => (int) env('SERVICE_API_AUDIT_RETENTION_DAYS', 90),
 
     'scopes' => [
         'customers:write', 'invoices:write', 'invoices:read', 'payments:write',

@@ -151,16 +151,18 @@ GOODWILL → `post_sale_discount`, OTHER → `others`; the original code is kept
 | 404 | `not_found` (feature off), `customer_not_found`, `invoice_not_found`, `document_not_found` |
 | 409 | `external_ref_conflict` (`details.existing_id`), `request_in_progress` (`Retry-After`) |
 | 410 | `link_expired` |
-| 422 | `validation_failed`, `idempotency_key_required`, `idempotency_key_reused`, `total_mismatch`, `tax_split_mismatch`, `tax_type_missing`, `place_of_supply_undetermined`, `invalid_tax_rate`, `currency_mismatch`, `unknown_currency`, `exceeds_due`, `exceeds_invoice`, `unsupported_invoice`, `accounting_rule` |
+| 422 | `amount_out_of_range`, `zero_total_invoice`, `validation_failed`, `idempotency_key_required`, `idempotency_key_reused`, `total_mismatch`, `tax_split_mismatch`, `tax_type_missing`, `place_of_supply_undetermined`, `invalid_tax_rate`, `currency_mismatch`, `unknown_currency`, `exceeds_due`, `exceeds_invoice`, `unsupported_invoice`, `accounting_rule` |
 | 429 | `rate_limited`, `too_many_attempts` |
+| 503 | `db_unsafe_prepares` (startup self-test, see §8 step 0) |
 
 The Hub retries only 408/429/5xx/network; 4xx are terminal.
 
 ## 7. Security model
 
 Hashed, scoped, company-pinned, rotatable, audited keys; constant-time compare (dummy compare for unknown prefixes); per-key
-and per-IP-failure limits; flag off => 404; `service_api_audit` stores key id, company, route, status, error code, Idempotency-Key,
-external_ref, IP, duration — **never bodies or PII** (retention: prune with a periodic delete, ≥ 6 years only if the audit policy demands it);
+rate limit and a failure limiter keyed by (key prefix + IP) with a per-IP ceiling that only ever counts/blocks INVALID credentials (a valid key is never locked out);
+**RateLimiter uses the default cache store: production needs a shared one (`CACHE_DRIVER=database`/redis); with `array` or per-lambda `file` the counters are per instance**; flag off => 404; `service_api_audit` stores key id, company, route, status, error code, Idempotency-Key,
+external_ref, IP, duration — **never bodies or PII** (failures are audited only for prefixes that match an existing key, at most one row per (code, key) per minute, never for 429s from the failure limiter; retention: `php artisan book:api-audit:prune [--days=90]`, run from an external trigger, there is no cron);
 service user cannot log in and has no abilities; signed PDF links are HMAC-SHA256 over `v1|company|kind|id|expires`
 with a separate secret, one document, ttl ≤ 24 h (also enforced at verification), uniform 403 for unknown id and bad signature,
 `Cache-Control: private, no-store`, throttled; the public path matches the existing `*/pdf/*` per-IP throttle too.
@@ -168,13 +170,22 @@ TLS is terminated by Vercel; never log the key.
 
 ## 8. Rollout (production)
 
+0. **Prerequisite: the bank-account 25P02 fix must be live first.** On Neon's pgbouncer the 2nd Laravel prepared statement
+   inside a transaction can fail in production with SQLSTATE 25P02 (hypothesis: PDO `DEALLOCATE` rejected through the pooler;
+   candidate fix `PDO::PGSQL_ATTR_DISABLE_PREPARES` in the `pgsql` options of `config/database.php`, verified for boolean
+   inserts on the test branch; NOT changed in this branch). The service endpoints run many statements per transaction, so they
+   would fail half-way. Guard: every service request first runs (once per PHP process, cached; a failure is re-tested after 30 s)
+   a 3-statement self-test in a transaction on the live connection and answers `503 db_unsafe_prepares` (+ `Retry-After`) when
+   it fails. Do not enable the flag until `GET /api/v1/service/ping` answers 200 in production.
 1. **Backup** first (scratchpad `backup_neon.py`, full logical export to `~/Backups/pth-crater/`, never to R2).
 2. Merge the branch to `master` **only when ready to deploy** (every master commit auto-deploys). The flag is off, the new
    code is inert (routes 404; `external_ref` is only written by service calls; `SerialNumberFormatter`, `SalesNoteService`
    and `IdempotencyKey` changes are behaviour-preserving for existing routes).
 3. Run DDL on the **UNPOOLED** host (`DATABASE_URL_UNPOOLED`): `php artisan migrate --force`
    (`2026_12_27_000000_create_service_api_tables` = new tables only; `2026_12_27_000100_add_external_ref_columns` ALTERs
-   customers/invoices/payments/sales_notes: nullable column + `CREATE UNIQUE INDEX IF NOT EXISTS`; both idempotent).
+   customers/invoices/payments/sales_notes: nullable column (`ADD COLUMN IF NOT EXISTS`, `lock_timeout` 5 s) + `CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS` (the migration is
+   non-transactional so writes are not blocked; invalid leftovers of an interrupted build are dropped and rebuilt; both idempotent).
+   Run it **off-peak**, on the unpooled host, after terminating idle-in-transaction sessions. `down()` drops the indexes only and keeps the columns (data).
 4. After the ALTERs, clear stale pgbouncer plans (`pg_terminate_backend` on idle pgbouncer backends if permitted), else lists
    fail with "cached plan must not change result type".
 5. Company setup: GSTIN/state, number formats, CGST/SGST/IGST tax types (see §2). Create the tax types for each Hub rate.
@@ -193,11 +204,32 @@ Rollback: set `SERVICE_API_KEYS_ENABLED=false` (instant 404; data stays). Keys c
 * **Not implemented:** e-invoicing (IRN / QR) — required above the aggregate-turnover threshold (₹5 crore at the time of writing; confirm);
   the field `irn` is reserved only conceptually, no column exists yet. Reverse charge (must be `false`). Discount fields,
   debit notes, invoice cancellation/amendment via the service API, per-line GST on foreign-currency export refunds beyond the
-  pro-rata of the original invoice, retention/pruning job for `service_api_audit`, an admin UI for keys (CLI only, so no new UI strings).
+  pro-rata of the original invoice, an admin UI for keys (CLI only, so no new UI strings).
+* Limits and decisions: a line or document above 3 000 000 000 minor units is `422 amount_out_of_range` (field-level caps answer `validation_failed`);
+  a zero-total invoice is refused (`zero_total_invoice`); `quantity` has at most 6 decimals; every `base_*` conversion is rounded half-up (bigint columns).
+* Credit notes: check + issue + refund run in ONE transaction (`companies FOR UPDATE`, then the invoice row), so parallel notes cannot over-credit or
+  over-refund; by-item notes are also capped per tax kind (CGST/SGST/IGST) to what remains on the invoice; Bill of Supply is decided by `customers.document_type`.
+* Dedupe: a unique violation on `(company_id, external_ref)` during creation (stale-claim takeover, parallel twin) completes as `200 replayed` (or 409
+  `external_ref_conflict` when the colliding reference is not this request's document); the ledger row is re-created if it was lost.
+* The per-company service user gets its `user_company` row once (key creation / first call, exists-guarded, unique-email race tolerant) and is excluded from the admin user list and counts.
 * Tax-inclusive pricing is the Hub's concern; Book always receives net item values + the Hub's tax and applies the tolerance rule.
 
 ## 10. Tests
 
-`tests/Unit/ServiceApi/*` (pure; run in the default hermetic suite) and `tests/Feature/ServiceApi/*` (Neon **TEST** branch only;
-they refuse any host that is not the test branch and skip on sqlite). Feature tests create one throw-away company per class and
-delete it afterwards. Concurrency tests spawn two PHP processes (`tests/Support/create_invoices.php`).
+`tests/Unit/ServiceApi/*` (pure; run in the default hermetic suite) and `tests/Feature/ServiceApi/*` (pgsql only: the Neon **TEST** branch or a
+LOCAL loopback Postgres; they refuse any other host and skip on sqlite). Feature tests create one throw-away company per class and delete it
+afterwards (`tearDownAfterClass` boots its own app for the cleanup). Concurrency tests spawn real PHP processes (`tests/Support/create_invoices.php`,
+`tests/Support/parallel_ops.php`).
+
+Run locally (fast; the remote test branch stalls from some networks): `initdb` a throw-away cluster, `createdb`, `php artisan migrate --force`
+(the full 142-migration chain runs on an empty database), then phpunit with the env pointing at 127.0.0.1.
+
+Verified results (local PostgreSQL 15, 2026-12-22): see the final table below, kept honest by the last full run.
+
+| Suite | Result |
+|---|---|
+| `tests/Unit/ServiceApi` | 45 tests, 5334 assertions, 0 failures, 1 skipped (Hub negative-amount clamp is Hub-side) |
+| `tests/Feature/ServiceApi` | 66 tests (46 original + 20 hardening), 0 failures (see commit message for the assertion count) |
+
+Not verified: behaviour on Neon/pgbouncer (25P02 self-test only exercised on the local direct connection; its failure path is unit-simulated),
+dompdf PDF rendering with a real company logo on Vercel (rendered locally only), shared-cache behaviour of the rate limiters in production.

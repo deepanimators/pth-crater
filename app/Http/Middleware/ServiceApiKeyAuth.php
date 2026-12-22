@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\RateLimiter;
  *  - revoked / expired / scope missing are hard errors; the key's company is authoritative:
  *    a `company` header that differs is 403 company_mismatch (never a silent fallback)
  *  - runs as the company's non-login service user; no Sanctum token is created
- *  - per-key rate limit (default 120/min) and a per-IP limit on failed attempts
+ *  - per-key rate limit (default 120/min) and a failure limiter (per prefix+ip, plus a per-IP ceiling) that only gates invalid keys
  *  - every POST must carry a valid Idempotency-Key (replay itself is handled by the `idempotent` middleware)
  *  - audits every call (key id, route, status, idempotency key, external_ref) — never bodies
  */
@@ -28,26 +28,29 @@ class ServiceApiKeyAuth
     {
         $started = microtime(true);
         $ip = (string) $request->ip();
-        $failKey = 'svc-auth-fail:'.$ip;
-
-        if (RateLimiter::tooManyAttempts($failKey, (int) config('service_api.auth_fail_limit'))) {
-            return $this->reject($request, null, null, 429, 'too_many_attempts', 'Too many failed attempts.', $started, RateLimiter::availableIn($failKey));
-        }
 
         $parsed = KeyManager::parse($request->bearerToken());
         $key = $parsed ? ServiceApiKey::where('key_prefix', $parsed['prefix'])->first() : null;
 
-        if (! $parsed || ! $key) {
-            hash_equals(hash('sha256', 'dummy'), hash('sha256', (string) ($parsed['secret'] ?? 'x'))); // constant-ish work
-            RateLimiter::hit($failKey, 60);
+        if (! $parsed || ! $key || ! KeyManager::matches($key, $parsed['secret'])) {
+            if (! $parsed || ! $key) {
+                hash_equals(hash('sha256', 'dummy'), hash('sha256', (string) ($parsed['secret'] ?? 'x'))); // constant-ish work
+            }
 
-            return $this->reject($request, null, $parsed['prefix'] ?? null, 401, 'invalid_key', 'The API key is missing or invalid.', $started);
-        }
+            // The failure limiter only ever gates INVALID credentials, so a valid caller can never be locked out by
+            // someone else's noise (even behind the same NAT IP). Per (prefix, ip) with a generous per-IP ceiling.
+            // NB: RateLimiter uses the default cache store; production needs a shared one (CACHE_DRIVER=database/redis),
+            // with `array`/per-lambda `file` the counters are per instance only (see docs/integrations/hub-billing.md).
+            $pairKey = 'svc-auth-fail:'.$ip.':'.($parsed['prefix'] ?? '-');
+            $ipKey = 'svc-auth-fail-ip:'.$ip;
+            if (RateLimiter::tooManyAttempts($pairKey, (int) config('service_api.auth_fail_limit'))
+                || RateLimiter::tooManyAttempts($ipKey, (int) config('service_api.auth_fail_ip_limit'))) {
+                return $this->reject($request, null, null, 429, 'too_many_attempts', 'Too many failed attempts.', $started, RateLimiter::availableIn($pairKey));
+            }
+            RateLimiter::hit($pairKey, 60);
+            RateLimiter::hit($ipKey, 60);
 
-        if (! KeyManager::matches($key, $parsed['secret'])) {
-            RateLimiter::hit($failKey, 60);
-
-            return $this->reject($request, null, $key->key_prefix, 401, 'invalid_key', 'The API key is missing or invalid.', $started);
+            return $this->reject($request, $key, $key ? $key->key_prefix : null, 401, 'invalid_key', 'The API key is missing or invalid.', $started);
         }
 
         if ($key->isRevoked()) {
@@ -106,7 +109,13 @@ class ServiceApiKeyAuth
             $response->header('Retry-After', (string) max(1, $retryAfter));
         }
 
-        $this->audit($request, $key, $prefix, $response, $started);
+        // Unauthenticated noise must not grow the table: failures are audited only for a prefix that matches an existing key,
+        // never for 429s from the failure limiter, and at most once a minute per (code, prefix). Retention: `book:api-audit:prune`.
+        if ($key && $code !== 'too_many_attempts'
+            && RateLimiter::attempt('svc-audit:'.$code.':'.$key->id, 1, function () {
+            }, 60)) {
+            $this->audit($request, $key, $prefix, $response, $started);
+        }
 
         return $response;
     }
@@ -138,8 +147,8 @@ class ServiceApiKeyAuth
             DB::table('service_api_audit')->insert([
                 'key_id' => $key ? $key->id : null,
                 'company_id' => $key ? $key->company_id : null,
-                'key_prefix' => $prefix,
-                'method' => $request->method(),
+                'key_prefix' => $prefix === null ? null : substr($prefix, 0, 16),
+                'method' => substr($request->method(), 0, 10),
                 'route' => substr('/'.ltrim($request->path(), '/'), 0, 191),
                 'status' => $status,
                 'error_code' => $error,

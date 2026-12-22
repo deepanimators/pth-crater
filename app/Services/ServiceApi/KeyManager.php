@@ -48,6 +48,8 @@ class KeyManager
             'rotated_from_id' => $rotatedFrom,
         ]);
 
+        ServiceUser::forCompany($companyId); // identity + pivot row are created once, here, not on every request
+
         return ['key' => $key, 'token' => self::TOKEN_PREFIX.$prefix.'_'.$secret];
     }
 

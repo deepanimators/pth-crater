@@ -63,6 +63,11 @@ class InvoiceService
 
         $calc = GstInvoiceCalculator::calculate($items, $supply['supply'], $billOfSupply, $default);
 
+        // decision: a zero-value invoice is refused (the Hub issues no invoice for free orders); a payment of 0 is impossible anyway
+        if ($calc['total'] <= 0) {
+            throw new ServiceApiException(422, 'zero_total_invoice', 'An invoice with a total of zero is not accepted.');
+        }
+
         $sent = [];
         foreach ($d['taxes'] ?? [] as $t) {
             if ($t['kind'] !== 'NONE' && (int) $t['amount'] !== 0) {
@@ -205,10 +210,10 @@ class InvoiceService
                 'template_name' => CompanySetting::getSetting('invoice_template', $companyId) ?: 'invoice1',
                 'exchange_rate' => $rate,
                 'base_discount_val' => 0,
-                'base_sub_total' => $calc['sub_total'] * $rate,
-                'base_total' => $calc['total'] * $rate,
-                'base_tax' => $calc['tax_total'] * $rate,
-                'base_due_amount' => $calc['total'] * $rate,
+                'base_sub_total' => GstInvoiceCalculator::base($calc['sub_total'], $rate),
+                'base_total' => GstInvoiceCalculator::base($calc['total'], $rate),
+                'base_tax' => GstInvoiceCalculator::base($calc['tax_total'], $rate),
+                'base_due_amount' => GstInvoiceCalculator::base($calc['total'], $rate),
                 'currency_id' => $customer->currency_id,
                 'place_of_supply' => $p['supply']['pos'],
                 'reverse_charge' => false,
@@ -250,7 +255,7 @@ class InvoiceService
                 $payment = $this->payments->record($invoice, $d['paid'], $paymentRef, $userId, $companyId);
 
                 // the payment joins the durable external_ref ledger so a later POST /invoices/{id}/payments replays instead of duplicating
-                DB::table('service_api_documents')->insert([
+                DB::table('service_api_documents')->insertOrIgnore([
                     'company_id' => $companyId, 'external_ref' => $paymentRef, 'kind' => 'payment',
                     'request_hash' => ExternalRefGuard::hash('payment', PaymentService::fingerprint((int) $invoice->id, $d['paid'])),
                     'state' => 'done', 'document_id' => $payment->id, 'created_at' => now(), 'updated_at' => now(),

@@ -3,6 +3,7 @@
 namespace Crater\Services\ServiceApi;
 
 use Crater\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -15,21 +16,35 @@ class ServiceUser
 {
     public const DOMAIN = 'service.invalid';
 
+    /**
+     * Race-safe get-or-create. The pivot row is written only when the user was just created or is genuinely missing
+     * (exists-guarded), never blindly on every request (the pivot has no unique index).
+     */
     public static function forCompany(int $companyId): User
     {
         $email = 'service+company'.$companyId.'@'.self::DOMAIN;
         $user = User::where('email', $email)->first();
 
         if (! $user) {
-            $user = new User();
-            $user->name = 'TUC Book service integration';
-            $user->email = $email;
-            $user->password = Str::random(64); // hashed by the model; unknown to everyone, so this account cannot log in
-            $user->role = 'service';
-            $user->save();
+            try {
+                $user = new User();
+                $user->name = 'TUC Book service integration';
+                $user->email = $email;
+                $user->password = Str::random(64); // hashed by the model; unknown to everyone, so this account cannot log in
+                $user->role = 'service';
+                $user->save();
+            } catch (QueryException $e) {
+                // another request created it first (unique email): read theirs, never 500
+                $user = User::where('email', $email)->first();
+                if (! $user) {
+                    throw $e;
+                }
+            }
         }
 
-        DB::table('user_company')->insertOrIgnore(['user_id' => $user->id, 'company_id' => $companyId]);
+        if (! DB::table('user_company')->where('user_id', $user->id)->where('company_id', $companyId)->exists()) {
+            DB::table('user_company')->insert(['user_id' => $user->id, 'company_id' => $companyId]);
+        }
 
         return $user;
     }

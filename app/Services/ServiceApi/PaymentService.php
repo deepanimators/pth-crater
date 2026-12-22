@@ -59,7 +59,7 @@ class PaymentService
                 'creator_id' => $userId,
                 'customer_id' => $invoice->customer_id,
                 'exchange_rate' => $rate,
-                'base_amount' => $amount * $rate,
+                'base_amount' => GstInvoiceCalculator::base($amount, $rate),
                 'currency_id' => $invoice->currency_id,
                 'external_ref' => $ref,
             ]);
@@ -117,16 +117,17 @@ class PaymentService
         return $method ?: PaymentMethod::create(['name' => $name, 'company_id' => $companyId, 'type' => PaymentMethod::TYPE_GENERAL]);
     }
 
-    /** Payment::created queues a PDF render; service payments are rendered lazily through the signed link instead */
+    /** Payment::created queues a PDF render; service payments are rendered lazily through the signed link instead.
+     *  Scoped to Payment's own created hook (other jobs dispatched meanwhile are untouched). */
     protected function withoutPdfJob(callable $fn)
     {
-        $previous = config('queue.default');
-        config(['queue.connections.null' => ['driver' => 'null'], 'queue.default' => 'null']);
+        $previous = Payment::$skipPdfJob;
+        Payment::$skipPdfJob = true;
 
         try {
             return $fn();
         } finally {
-            config(['queue.default' => $previous]);
+            Payment::$skipPdfJob = $previous;
         }
     }
 }

@@ -5,6 +5,7 @@ namespace Crater\Http\Controllers\V1\Service;
 use Crater\Models\Invoice;
 use Crater\Models\Payment;
 use Crater\Services\ServiceApi\ExternalRefGuard;
+use Crater\Services\ServiceApi\GstInvoiceCalculator;
 use Crater\Services\ServiceApi\InvoiceService;
 use Crater\Services\ServiceApi\PaymentService;
 use Crater\Services\ServiceApi\ServiceApiException;
@@ -23,26 +24,26 @@ class InvoicesController extends ServiceController
             'invoice_date' => ['required', 'date_format:Y-m-d'],
             'due_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:invoice_date'],
             'currency' => ['required', 'string', 'size:3'],
-            'exchange_rate' => ['nullable', 'numeric', 'gt:0'],
+            'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'max:1000000'],
             'place_of_supply' => ['required', 'string', 'size:2', Rule::in(array_keys(config('gst.states')))],
             'reverse_charge' => ['nullable', Rule::in([false, 0, '0', 'false'])],
             'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.name' => ['required', 'string', 'max:255'],
             'items.*.description' => ['nullable', 'string', 'max:2000'],
             'items.*.sac_hsn' => ['required', 'string', 'regex:/^[0-9A-Za-z]{2,20}$/'],
-            'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:1000000'],
-            'items.*.unit_price' => ['required', 'integer', 'min:0', 'max:1000000000000'],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:1000000', 'regex:/^\d+(\.\d{1,6})?$/'],
+            'items.*.unit_price' => ['required', 'integer', 'min:0', 'max:'.GstInvoiceCalculator::MAX_TOTAL],
             'items.*.tax_rate_bp' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'taxes' => ['nullable', 'array', 'max:10'],
             'taxes.*.kind' => ['required', Rule::in(['CGST', 'SGST', 'IGST', 'NONE'])],
             'taxes.*.rate_bp' => ['required', 'integer', 'min:0', 'max:10000'],
-            'taxes.*.amount' => ['required', 'integer', 'min:0'],
-            'sub_total' => ['required', 'integer', 'min:0'],
-            'tax_total' => ['required', 'integer', 'min:0'],
-            'total' => ['required', 'integer', 'min:0'],
+            'taxes.*.amount' => ['required', 'integer', 'min:0', 'max:'.GstInvoiceCalculator::MAX_TOTAL],
+            'sub_total' => ['required', 'integer', 'min:0', 'max:'.(2 * GstInvoiceCalculator::MAX_TOTAL)],
+            'tax_total' => ['required', 'integer', 'min:0', 'max:'.(2 * GstInvoiceCalculator::MAX_TOTAL)],
+            'total' => ['required', 'integer', 'min:0', 'max:'.(2 * GstInvoiceCalculator::MAX_TOTAL)],
             'notes' => ['nullable', 'string', 'max:2000'],
             'paid' => ['nullable', 'array'],
-            'paid.amount' => ['required_with:paid', 'integer', 'min:1'],
+            'paid.amount' => ['required_with:paid', 'integer', 'min:1', 'max:'.(2 * GstInvoiceCalculator::MAX_TOTAL)],
             'paid.method' => ['required_with:paid', Rule::in(array_keys(PaymentService::METHODS))],
             'paid.gateway_payment_id' => ['required_with:paid', 'string', 'regex:/^[A-Za-z0-9:_.\-]{1,100}$/'],
             'paid.paid_at' => ['required_with:paid', 'date'],
@@ -80,7 +81,7 @@ class InvoicesController extends ServiceController
     public function payment(Request $request, int $id, PaymentService $payments, ExternalRefGuard $guard)
     {
         $d = $this->validated($request->json()->all(), [
-            'amount' => ['required', 'integer', 'min:1'],
+            'amount' => ['required', 'integer', 'min:1', 'max:'.(2 * GstInvoiceCalculator::MAX_TOTAL)],
             'method' => ['required', Rule::in(array_keys(PaymentService::METHODS))],
             'gateway_payment_id' => ['required', 'string', 'regex:/^[A-Za-z0-9:_.\-]{1,100}$/'],
             'paid_at' => ['required', 'date'],

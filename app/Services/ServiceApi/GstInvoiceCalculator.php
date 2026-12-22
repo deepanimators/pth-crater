@@ -18,6 +18,9 @@ use Crater\Support\Gst\PlaceOfSupply;
  */
 class GstInvoiceCalculator
 {
+    /** largest invoice / line in minor units (3 crore rupees): keeps every integer product far below PHP_INT_MAX and bigint */
+    public const MAX_TOTAL = 3000000000;
+
     /**
      * @param  array<int,array{quantity:float|int,unit_price:int,tax_rate_bp?:int|null}>  $items
      * @param  string  $supply  PlaceOfSupply::INTRA | INTER | EXPORT
@@ -50,6 +53,10 @@ class GstInvoiceCalculator
 
             $lines[] = ['line_total' => $line, 'rate_bp' => $rate, 'taxes' => $taxes];
             $sub += $line;
+        }
+
+        if ($sub + $taxTotal > self::MAX_TOTAL) {
+            throw self::outOfRange();
         }
 
         $order = ['CGST' => 0, 'SGST' => 1, 'IGST' => 2];
@@ -145,7 +152,22 @@ class GstInvoiceCalculator
 
     public static function money(float $value): int
     {
+        if (! is_finite($value) || $value < 0 || $value > self::MAX_TOTAL) {
+            throw self::outOfRange();
+        }
+
         return (int) round(round($value, 6), 0, PHP_ROUND_HALF_UP);
+    }
+
+    public static function outOfRange(): ServiceApiException
+    {
+        return new ServiceApiException(422, 'amount_out_of_range', 'An amount is outside the supported range (max '.self::MAX_TOTAL.' minor units per line and per document).', ['max' => self::MAX_TOTAL]);
+    }
+
+    /** base-currency conversion of a minor-unit amount: half-up rounded integer (base_* columns are bigint) */
+    public static function base(int $minor, float $rate): int
+    {
+        return (int) round($minor * $rate, 0, PHP_ROUND_HALF_UP);
     }
 
     protected static function anyTax(array $items, int $defaultRateBp): bool
