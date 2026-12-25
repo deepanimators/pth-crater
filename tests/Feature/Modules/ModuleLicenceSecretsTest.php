@@ -135,7 +135,11 @@ class ModuleLicenceSecretsTest extends PlatformTestCase
     {
         $registry = new ModuleRegistry();
         $this->assertSame([], $registry->errors());
-        $this->assertEqualsCanonicalizing(['accounting', 'banking', 'purchases', 'audit-log', 'ai-assistant'], array_keys($registry->all()));
+        $onDisk = array_map(function ($file) {
+            return json_decode(file_get_contents($file), true)['slug'];
+        }, glob(base_path('Modules/*/module.json')));
+        $this->assertEqualsCanonicalizing($onDisk, array_keys($registry->all()), 'registry lists exactly the module.json files on disk');
+        $this->assertEmpty(array_diff(['accounting', 'banking', 'purchases', 'audit-log', 'ai-assistant'], array_keys($registry->all())), 'core modules stay registered');
         foreach (glob(base_path('Modules/*/module.json')) as $file) {
             $j = json_decode(file_get_contents($file), true);
             $this->assertIsArray($j, $file.' is not valid JSON');

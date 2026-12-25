@@ -166,21 +166,21 @@ XML;
         $this->assertSame(5, $again['counts']['voucher:unchanged']);
         $this->assertSame(1, DB::table('customers')->where('company_id', 1)->count());
         // 5 vouchers + HDFC opening + the vendor opening balance posted by the purchases service
-        $this->assertSame(7, DB::table('journal_entries')->where('company_id', 1)->count());
+        $this->assertSame(7, $this->liveJournal(1)->count());
     }
 
     public function test_changed_voucher_is_replaced_not_duplicated()
     {
         $svc = app(ImportService::class);
         $svc->run(1, $this->batch(1));
-        $count = DB::table('journal_entries')->where('company_id', 1)->count();
+        $count = $this->liveJournal(1)->count();
 
         $changed = str_replace('1180.00', '1200.00', $this->xml());
         $svc->run(1, $this->batch(1, $changed));
 
-        $this->assertSame($count, DB::table('journal_entries')->where('company_id', 1)->count());
-        $this->assertSame(1, DB::table('journal_entries')->where('company_id', 1)->where('total_debit', 120000)->count());
-        $this->assertSame(0, DB::table('journal_entries')->where('company_id', 1)->where('total_debit', 118000)->count());
+        $this->assertSame($count, $this->liveJournal(1)->count());
+        $this->assertSame(1, $this->liveJournal(1)->where('total_debit', 120000)->count());
+        $this->assertSame(0, $this->liveJournal(1)->where('total_debit', 118000)->count());
     }
 
     public function test_error_report_and_retry_after_fixing_masters()

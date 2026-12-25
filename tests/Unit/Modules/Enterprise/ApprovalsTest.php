@@ -113,7 +113,7 @@ class ApprovalsTest extends EnterpriseTestCase
 
     protected function journalCount(int $company = 1): int
     {
-        return DB::table('journal_entries')->where('company_id', $company)->count();
+        return $this->liveJournal($company)->count();
     }
 
     // ------------------------------------------------------------------------------------------

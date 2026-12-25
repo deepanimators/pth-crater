@@ -259,4 +259,17 @@ abstract class EnterpriseTestCase extends TestCase
 
         return [(int) $row->d, (int) $row->c];
     }
+
+    /**
+     * Journal entries that are still in force: posted, not themselves a reversal, and not cancelled by a posted reversal.
+     * The ledger keeps history (a repost posts a reversal instead of deleting), so raw row counts include cancelled entries.
+     */
+    protected function liveJournal(int $company = 1)
+    {
+        return DB::table('journal_entries')
+            ->where('company_id', $company)
+            ->where('status', 'posted')
+            ->whereNull('reverses_entry_id')
+            ->whereNotIn('id', DB::table('journal_entries')->where('status', 'posted')->whereNotNull('reverses_entry_id')->select('reverses_entry_id'));
+    }
 }
