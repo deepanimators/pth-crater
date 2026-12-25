@@ -192,3 +192,41 @@ const defaultCurrency = computed(() => {
   }
 })
 </script>
+
+<style>
+/* Below md: each line item becomes a stacked card (labels come from data-label on the cells),
+   so the editor no longer forces a ~640px minimum width on phones. */
+@media (max-width: 767px) {
+  .item-table > thead,
+  .item-table colgroup {
+    display: none;
+  }
+
+  .item-table,
+  .item-table > tbody,
+  .item-table tr,
+  .item-table td,
+  .item-table .item-row-table,
+  .item-table .item-row-table > tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .item-table .item-row-table td {
+    text-align: left;
+  }
+
+  .item-table .item-row-table td:empty {
+    display: none;
+  }
+
+  .item-table .item-row-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #374151;
+  }
+}
+</style>

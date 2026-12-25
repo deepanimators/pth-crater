@@ -103,6 +103,11 @@ class BankAccountsController extends AccountingController
 
         $data = $request->validate($this->rules());
 
+        // A ledger account of another company (or a non-existent one) is a client error, not a 500.
+        if (! empty($data['account_id']) && ! Account::where('company_id', $this->companyId())->whereKey($data['account_id'])->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['account_id' => ['The selected ledger account is invalid.']]);
+        }
+
         // KNOWN ISSUE (audit F7 / P1-5, root cause NOT confirmed): on the pooled Neon (pgbouncer, transaction
         // pooling) host, creating a bank account failed. Diagnostics (commits 780a622c..247de9a1, since removed)
         // pointed at server-side prepared statements across statements inside one transaction (suspected
@@ -114,6 +119,9 @@ class BankAccountsController extends AccountingController
             $account = $service->create($this->companyId(), $data);
         } catch (LedgerException $e) {
             return $this->fail($e->getMessage());
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            // unknown / foreign ledger account_id: a client error, not a server failure
+            return $this->fail('The selected ledger account does not exist.', 'ledger_account_not_found');
         } catch (\Throwable $e) {
             // Vercel keeps only the stack tail of an exception; one short line keeps the cause readable.
             error_log('bank-account create failed: '.get_class($e).': '.substr(preg_replace('/\s+/', ' ', $e->getMessage()), 0, 400).' @ '.basename($e->getFile()).':'.$e->getLine());
@@ -174,7 +182,7 @@ class BankAccountsController extends AccountingController
         }
 
         DB::transaction(function () use ($account) {
-            $ledger = Account::find($account->account_id);
+            $ledger = Account::where('company_id', $account->company_id)->find($account->account_id);
             $account->delete();
 
             // drop the ledger account we created for it when it is unused

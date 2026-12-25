@@ -21,6 +21,8 @@ class PaymentPdfController extends Controller
 
     public function getPayment(EmailLog $emailLog)
     {
+        abort_if($emailLog->isExpired(), 403, 'Link Expired.');
+
         $payment = Payment::find($emailLog->mailable_id);
 
         return new PaymentResource($payment);

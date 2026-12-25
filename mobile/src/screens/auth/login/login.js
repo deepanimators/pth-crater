@@ -15,7 +15,7 @@ import {biometricAuthentication, STATUS_BAR_CONTENT} from '@/utils';
 import {getDeviceName} from '@/utils/device-name';
 import {LOCK_API_BASE_URL} from '../../../../config';
 import {BaseInput, AssetImage, Text, AssetSvg, BaseButton} from '@/components';
-import {login, biometryAuthLogin} from 'stores/auth/actions';
+import {login, biometryAuthLogin, mfaCancel} from 'stores/auth/actions';
 import {keyboardType, keyboardReturnKeyType} from '@/helpers/keyboard';
 import {defineLargeSizeParam} from '@/helpers/size';
 import {
@@ -58,7 +58,7 @@ export default class Login extends React.Component<IProps, IStates> {
 
   render() {
     const loginRefs: any = {};
-    const {navigation, biometryAuthType, theme} = this.props;
+    const {navigation, biometryAuthType, theme, mfaRequired} = this.props;
     const BIOMETRY_TYPES_TITLES = {
       [BIOMETRY_AUTH_TYPES.FINGERPRINT]: t('touch_face_id.touch_id'),
       [BIOMETRY_AUTH_TYPES.FACE]: t('touch_face_id.face_id')
@@ -116,8 +116,16 @@ export default class Login extends React.Component<IProps, IStates> {
               <Field
                 name="password"
                 component={BaseInput}
-                returnKeyType={keyboardReturnKeyType.GO}
-                onSubmitEditing={this.props.handleSubmit(this.onSubmit)}
+                returnKeyType={
+                  mfaRequired
+                    ? keyboardReturnKeyType.NEXT
+                    : keyboardReturnKeyType.GO
+                }
+                onSubmitEditing={
+                  mfaRequired
+                    ? () => loginRefs.otp?.focus()
+                    : this.props.handleSubmit(this.onSubmit)
+                }
                 placeholder={t('login.password')}
                 inputContainerStyle={styles.inputField}
                 secureTextEntry
@@ -127,7 +135,36 @@ export default class Login extends React.Component<IProps, IStates> {
                 minCharacter={8}
               />
 
+              {mfaRequired && (
+                <Field
+                  name="otp"
+                  component={BaseInput}
+                  returnKeyType={keyboardReturnKeyType.GO}
+                  onSubmitEditing={this.props.handleSubmit(this.onSubmit)}
+                  placeholder={t('login.otp')}
+                  keyboardType={keyboardType.NUMERIC}
+                  autoFocus
+                  inputContainerStyle={styles.inputField}
+                  refLinkFn={ref => {
+                    loginRefs.otp = ref;
+                  }}
+                />
+              )}
+
               <View style={styles.forgetPasswordContainer}>
+                {mfaRequired && (
+                  <TouchableOpacity
+                    onPress={() => this.props.dispatch(mfaCancel())}
+                  >
+                    <Text
+                      light
+                      color={theme?.text?.fourthColor}
+                      style={[styles.forgetPassword, {paddingRight: 16}]}
+                    >
+                      {t('button.cancel')}
+                    </Text>
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity
                   onPress={() => navigation.navigate(routes.FORGOT_PASSWORD)}
                 >

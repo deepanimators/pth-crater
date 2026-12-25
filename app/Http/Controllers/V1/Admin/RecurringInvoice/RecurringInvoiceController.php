@@ -7,6 +7,7 @@ use Crater\Http\Controllers\Controller;
 use Crater\Http\Requests\RecurringInvoiceRequest;
 use Crater\Http\Resources\RecurringInvoiceResource;
 use Crater\Models\RecurringInvoice;
+use Crater\Http\Requests\DeleteRecurringInvoicesRequest;
 use Illuminate\Http\Request;
 
 class RecurringInvoiceController extends Controller
@@ -86,7 +87,7 @@ class RecurringInvoiceController extends Controller
      * @param  \Crater\Models\RecurringInvoice  $recurringInvoice
      * @return \Illuminate\Http\Response
      */
-    public function delete(Request $request)
+    public function delete(DeleteRecurringInvoicesRequest $request)
     {
         $this->authorize('delete multiple recurring invoices');
 

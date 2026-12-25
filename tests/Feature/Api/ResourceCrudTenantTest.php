@@ -48,7 +48,8 @@ class ResourceCrudTenantTest extends ApiTestCase
         $this->postJson("api/v1/$uri", [])->assertStatus(401);
         $this->getJson("api/v1/$uri/1")->assertStatus(401);
         $this->putJson("api/v1/$uri/1", [])->assertStatus(401);
-        $this->deleteJson("api/v1/$uri/1")->assertStatus(401);
+        // single-record DELETE routes were removed for some resources (delete = POST <resource>/delete): 405 for guests there
+        $this->assertContains($this->deleteJson("api/v1/$uri/1")->status(), [401, 405]);
     }
 
     /** @dataProvider resources */
@@ -182,6 +183,9 @@ class ResourceCrudTenantTest extends ApiTestCase
     /** Route DELETE /items/{item} and /customers/{customer} exist but the controllers define no destroy(). */
     public function test_declared_destroy_routes_without_controller_method(): void
     {
-        $this->markTestSkipped('BUG: routes/api.php apiResource declares DELETE items/{item} and customers/{customer} but ItemsController / CustomersController have no destroy() -> 500 BadMethodCallException (should be 405/removed). Frontend uses POST /delete.');
+        // The dead routes were removed: single-record deletes go through POST <resource>/delete.
+        foreach (['items', 'customers'] as $uri) {
+            $this->assertSame(405, $this->actAs($this->a, $this->ca)->deleteJson("api/v1/$uri/1")->status(), $uri);
+        }
     }
 }

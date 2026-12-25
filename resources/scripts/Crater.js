@@ -8,6 +8,7 @@ import utils from '@/scripts/helpers/utilities.js'
 import _ from 'lodash'
 import Maska from 'maska'
 import { VTooltip } from 'v-tooltip'
+import { syncDirectionWithI18n } from '@/scripts/helpers/direction'
 
 const app = createApp(App)
 
@@ -46,6 +47,8 @@ export default class Crater {
     })
 
     window.i18n = i18n
+
+    syncDirectionWithI18n(i18n)
 
     const { createPinia } = window.pinia
 

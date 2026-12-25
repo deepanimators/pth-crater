@@ -33,6 +33,9 @@
     "group_administration": "Amministrazione"
   },
   "general": {
+    "close": "Chiudi",
+    "skip_to_content": "Vai al contenuto",
+    "toggle_menu": "Mostra/nascondi menu",
     "add_company": "Aggiungi azienda",
     "view_pdf": "Vedi PDF",
     "copy_pdf_url": "Copia URL PDF",
@@ -737,7 +740,7 @@
     "no_reviews_found": "Non ci sono ancora recensioni per questo modulo!",
     "module_not_purchased": "Modulo non acquistato",
     "module_not_found": "Modulo non trovato",
-    "version_not_supported": "This module version doesn't support the current version of TUC Book",
+    "version_not_supported": "The minimum required version for this module does not match. Please upgrade your TUC Book app to version: {version} to proceed.",
     "last_updated": "Ultimo aggiornamento il",
     "connect_installation": "Collega la tua installazione",
     "api_token_description": "Accedi a {url} e collega questa installazione inserendo l'API Token. I moduli acquistati verranno visualizzati qui dopo aver stabilito la connessione.",

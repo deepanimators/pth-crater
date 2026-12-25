@@ -3,6 +3,7 @@
 namespace Crater\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class MailEnvironmentRequest extends FormRequest
 {
@@ -147,6 +148,17 @@ class MailEnvironmentRequest extends FormRequest
                 ];
 
                 break;
+
+            default:
+                // Missing/unknown driver: answer 422 instead of returning null (TypeError -> 500).
+                return [
+                    'mail_driver' => ['required', 'string', 'in:smtp,mailgun,ses,mail,sendmail'],
+                ];
         }
+
+        // missing / unknown mail_driver: a validation error, never a TypeError (HTTP 500)
+        return [
+            'mail_driver' => ['required', 'string', Rule::in(['smtp', 'mailgun', 'ses', 'mail', 'sendmail'])],
+        ];
     }
 }

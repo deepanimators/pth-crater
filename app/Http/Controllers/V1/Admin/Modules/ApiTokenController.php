@@ -7,7 +7,7 @@ use Crater\Support\Modules\EntitlementService;
 use Illuminate\Http\Request;
 
 /**
- * GET /api/v1/modules/check?api_token=… — kept for the existing Vue screen. It validates the token with
+ * POST /api/v1/modules/check (body: api_token) — kept for the existing Vue screen. It validates the token with
  * the marketplace and, when valid, stores it ENCRYPTED and registers this installation. (The old UI then
  * also tries to save `api_token` through the global settings API; that key is refused server-side.)
  */
@@ -17,7 +17,7 @@ class ApiTokenController extends Controller
     {
         $this->authorize('manage modules');
 
-        $result = $entitlements->connect((string) $request->query('api_token', $request->input('api_token', '')));
+        $result = $entitlements->connect((string) $request->post('api_token', ''));
 
         if (! $result['ok']) {
             return response()->json(['success' => false, 'error' => $result['error'], 'message' => $result['message']]);

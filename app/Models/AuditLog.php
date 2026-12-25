@@ -2,6 +2,7 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\ImmutableRecords;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,9 +11,16 @@ use Illuminate\Database\Eloquent\Model;
  */
 class AuditLog extends Model
 {
+    use ImmutableRecords;
+
     public $timestamps = false;
 
     protected $guarded = ['id'];
+
+    protected function violatesImmutability(?array $dirty, array $original): ?string
+    {
+        return 'audit rows can never be changed or deleted.';
+    }
 
     protected $casts = [
         'old_values' => 'array',
@@ -20,6 +28,17 @@ class AuditLog extends Model
         'user_id' => 'integer',
         'company_id' => 'integer',
     ];
+
+    /** Defence in depth next to the Postgres trigger: audit rows can never be updated or deleted through Eloquent. */
+    protected static function booted()
+    {
+        static::updating(function () {
+            throw new \LogicException('audit_logs is append-only');
+        });
+        static::deleting(function () {
+            throw new \LogicException('audit_logs is append-only');
+        });
+    }
 
     public function getChangedFieldsAttribute($value)
     {

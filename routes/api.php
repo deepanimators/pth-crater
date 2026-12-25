@@ -270,7 +270,7 @@ Route::prefix('/v1')->group(function () {
 
             Route::get('customers/{customer}/stats', CustomerStatsController::class);
 
-            Route::resource('customers', CustomersController::class);
+            Route::resource('customers', CustomersController::class)->except(['create', 'edit', 'destroy']); // delete = POST customers/delete
 
 
             // Items
@@ -278,9 +278,9 @@ Route::prefix('/v1')->group(function () {
 
             Route::post('/items/delete', [ItemsController::class, 'delete']);
 
-            Route::resource('items', ItemsController::class);
+            Route::resource('items', ItemsController::class)->except(['create', 'edit', 'destroy']); // delete = POST items/delete
 
-            Route::resource('units', UnitsController::class);
+            Route::resource('units', UnitsController::class)->except(['create', 'edit']);
 
 
             // Invoices
@@ -298,7 +298,7 @@ Route::prefix('/v1')->group(function () {
 
             Route::get('/invoices/templates', InvoiceTemplatesController::class);
 
-            Route::apiResource('invoices', InvoicesController::class);
+            Route::apiResource('invoices', InvoicesController::class)->except(['destroy']); // delete = POST invoices/delete
 
 
             // Recurring Invoice
@@ -308,7 +308,7 @@ Route::prefix('/v1')->group(function () {
 
             Route::post('/recurring-invoices/delete', [RecurringInvoiceController::class, 'delete']);
 
-            Route::apiResource('recurring-invoices', RecurringInvoiceController::class);
+            Route::apiResource('recurring-invoices', RecurringInvoiceController::class)->except(['destroy']); // delete = POST recurring-invoices/delete
 
 
             // Estimates
@@ -326,7 +326,7 @@ Route::prefix('/v1')->group(function () {
 
             Route::post('/estimates/delete', [EstimatesController::class, 'delete']);
 
-            Route::apiResource('estimates', EstimatesController::class);
+            Route::apiResource('estimates', EstimatesController::class)->except(['destroy']); // delete = POST estimates/delete
 
 
             // Expenses
@@ -338,7 +338,7 @@ Route::prefix('/v1')->group(function () {
 
             Route::post('/expenses/delete', [ExpensesController::class, 'delete']);
 
-            Route::apiResource('expenses', ExpensesController::class);
+            Route::apiResource('expenses', ExpensesController::class)->except(['destroy']); // delete = POST expenses/delete
 
             Route::apiResource('categories', ExpenseCategoriesController::class);
 
@@ -352,7 +352,7 @@ Route::prefix('/v1')->group(function () {
 
             Route::post('/payments/delete', [PaymentsController::class, 'delete']);
 
-            Route::apiResource('payments', PaymentsController::class);
+            Route::apiResource('payments', PaymentsController::class)->except(['destroy']); // delete = POST payments/delete
 
             Route::apiResource('payment-methods', PaymentMethodsController::class);
 
@@ -360,7 +360,7 @@ Route::prefix('/v1')->group(function () {
             // Custom fields
             //----------------------------------
 
-            Route::resource('custom-fields', CustomFieldsController::class);
+            Route::resource('custom-fields', CustomFieldsController::class)->except(['create', 'edit']);
 
 
             // Accounting (embedded general ledger)
@@ -487,7 +487,7 @@ Route::prefix('/v1')->group(function () {
             // Backup & Disk
             //----------------------------------
 
-            Route::apiResource('backups', BackupsController::class);
+            Route::apiResource('backups', BackupsController::class)->except(['show', 'update']);
 
             Route::apiResource('/disks', DiskController::class);
 
@@ -609,7 +609,7 @@ Route::prefix('/v1')->group(function () {
 
         Route::post('/users/delete', [UsersController::class, 'delete']);
 
-        Route::apiResource('/users', UsersController::class);
+        Route::apiResource('/users', UsersController::class)->except(['destroy']); // delete = POST users/delete
 
 
         // Modules
@@ -618,7 +618,8 @@ Route::prefix('/v1')->group(function () {
         Route::prefix('/modules')->group(function () {
             Route::get('/', ModulesController::class);
 
-            Route::get('/check', ApiTokenController::class);
+            // POST only: the install token must never travel in the URL (access logs, history, Referer)
+            Route::post('/check', ApiTokenController::class);
 
             Route::post('/connect', ConnectModuleController::class);
 

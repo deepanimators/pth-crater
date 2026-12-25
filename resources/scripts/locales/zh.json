@@ -33,6 +33,9 @@
     "group_administration": "管理"
   },
   "general": {
+    "close": "关闭",
+    "skip_to_content": "跳到内容",
+    "toggle_menu": "切换菜单",
     "add_company": "新增公司",
     "view_pdf": "查閱PDF",
     "copy_pdf_url": "複製PDF位址",
@@ -737,7 +740,7 @@
     "no_reviews_found": "There are no reviews for this module yet!",
     "module_not_purchased": "Module Not Purchased",
     "module_not_found": "Module Not Found",
-    "version_not_supported": "This module version doesn't support the current version of TUC Book",
+    "version_not_supported": "The minimum required version for this module does not match. Please upgrade your TUC Book app to version: {version} to proceed.",
     "last_updated": "Last Updated On",
     "connect_installation": "Connect your installation",
     "api_token_description": "Login to {url} and connect this installation by entering the API Token. Your purchased modules will show up here after the connection is established.",

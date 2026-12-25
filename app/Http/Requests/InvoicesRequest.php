@@ -38,6 +38,7 @@ class InvoicesRequest extends FormRequest
             ],
             'customer_id' => [
                 'required',
+                Rule::exists('customers', 'id')->where('company_id', $this->header('company')),
             ],
             'invoice_number' => [
                 'required',
@@ -93,7 +94,7 @@ class InvoicesRequest extends FormRequest
 
         $companyCurrency = CompanySetting::getSetting('currency', $this->header('company'));
 
-        $customer = Customer::find($this->customer_id);
+        $customer = Customer::where('company_id', $this->header('company'))->find($this->customer_id);
 
         if ($customer && $companyCurrency) {
             if ((string)$customer->currency_id !== $companyCurrency) {
@@ -128,7 +129,7 @@ class InvoicesRequest extends FormRequest
         $company_currency = CompanySetting::getSetting('currency', $this->header('company'));
         $current_currency = $this->currency_id;
         $exchange_rate = $company_currency != $current_currency ? $this->exchange_rate : 1;
-        $currency = Customer::find($this->customer_id)->currency_id;
+        $currency = Customer::where('company_id', $this->header('company'))->findOrFail($this->customer_id)->currency_id;
 
         $gst = [];
         if (GstSchema::has('invoices', 'place_of_supply') && $this->isMethod('POST') && ! $this->filled('place_of_supply')) {

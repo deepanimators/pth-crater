@@ -33,6 +33,9 @@
     "group_administration": "การดูแลระบบ"
   },
   "general": {
+    "close": "ปิด",
+    "skip_to_content": "ข้ามไปยังเนื้อหา",
+    "toggle_menu": "สลับเมนู",
     "add_company": "เพิ่มบริษัท",
     "view_pdf": "ดูไฟล์ PDF",
     "copy_pdf_url": "คัดลอก URL PDF",

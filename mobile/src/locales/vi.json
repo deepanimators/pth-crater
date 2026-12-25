@@ -466,6 +466,8 @@
     "notes": "Ghi chú"
   },
   "login": {
+    "otp": "Nhập mã từ ứng dụng xác thực của bạn",
+    "otp_invalid": "Mã xác minh không hợp lệ.",
     "email": "Nhập email của bạn",
     "password": "Nhập mật khẩu của bạn",
     "invalid": "Chứng danh này không khớp với bản ghi của chúng tôi.",

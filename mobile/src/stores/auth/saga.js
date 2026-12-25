@@ -3,7 +3,12 @@ import t from 'locales/use-translation';
 import * as types from './types';
 import * as req from './service';
 import {showNotification} from '@/utils';
-import {loginSuccess, logoutSuccess, saveIdToken} from './actions';
+import {
+  loginSuccess,
+  logoutSuccess,
+  mfaRequired,
+  saveIdToken
+} from './actions';
 import {checkOTAUpdate} from '../common/actions';
 import {fetchBootstrap} from '../common/saga';
 
@@ -22,7 +27,16 @@ function* login({payload}) {
     yield put(checkOTAUpdate());
     onResult?.();
   } catch (e) {
-    showNotification({message: t('login.invalid'), type: 'error'});
+    // MFA accounts: the API answers 422 {errors: {otp: ['mfa_required']}} until a valid
+    // TOTP/recovery code is sent with the credentials (AuthController::login).
+    const otpError = e?.data?.errors?.otp?.[0];
+    if (otpError === 'mfa_required') {
+      yield put(mfaRequired());
+    } else if (otpError) {
+      showNotification({message: t('login.otp_invalid'), type: 'error'});
+    } else {
+      showNotification({message: t('login.invalid'), type: 'error'});
+    }
     onResult?.();
   }
 }

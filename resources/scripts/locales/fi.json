@@ -33,6 +33,9 @@
     "group_administration": "Hallinta"
   },
   "general": {
+    "close": "Sulje",
+    "skip_to_content": "Siirry sisältöön",
+    "toggle_menu": "Vaihda valikko",
     "add_company": "Lisää Yritys",
     "view_pdf": "Esikatsele PDF tiedostoa",
     "copy_pdf_url": "Kopioi PDF tiedoston linkki",
@@ -737,7 +740,7 @@
     "no_reviews_found": "Tällä modulilla ei ole vielä arvosteluita!",
     "module_not_purchased": "Moduulia ei ostettu",
     "module_not_found": "Moduulia ei löydy",
-    "version_not_supported": "This module version doesn't support the current version of TUC Book",
+    "version_not_supported": "The minimum required version for this module does not match. Please upgrade your TUC Book app to version: {version} to proceed.",
     "last_updated": "Viimeksi päivitetty",
     "connect_installation": "Yhdistä asennuksesi",
     "api_token_description": "Kirjaudu sisään {url} ja yhdistä tämä asennus syöttämällä API tunnus. Ostetut moduulit näkyvät täällä kun yhteys on luotu.",

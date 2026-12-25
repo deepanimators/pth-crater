@@ -437,9 +437,6 @@ class AccountingLedgerTest extends PlatformTestCase
         } catch (\Throwable $ex) {
             $mutable = false;
         }
-        if ($mutable) {
-            $this->markTestSkipped('BUG/GAP (sqlite shows the PHP layer only): JournalLine/JournalEntry have no immutability guard (updating/deleting hooks); on Postgres only the deferred balance trigger stops an unbalancing edit, a balanced edit of a posted amount succeeds.');
-        }
         $this->assertFalse($mutable);
     }
 

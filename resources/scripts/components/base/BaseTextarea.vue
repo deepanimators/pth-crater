@@ -9,6 +9,8 @@
 
   <textarea
     v-else
+    :aria-invalid="ariaInvalid"
+    :aria-describedby="ariaDescribedby"
     v-bind="$attrs"
     ref="textarea"
     :value="modelValue"
@@ -20,6 +22,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useFieldError } from '@/scripts/helpers/field-error'
 
 const props = defineProps({
   contentLoading: {
@@ -58,6 +61,8 @@ const props = defineProps({
 })
 
 const textarea = ref(null)
+
+const { ariaInvalid, ariaDescribedby } = useFieldError(props)
 
 const inputBorderClass = computed(() => {
   if (props.invalid && !props.borderless) {

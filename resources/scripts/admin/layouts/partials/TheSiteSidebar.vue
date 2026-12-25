@@ -126,6 +126,7 @@
   <!-- DESKTOP MENU -->
   <div
     class="
+      print-hide
       hidden
       w-56
       h-screen

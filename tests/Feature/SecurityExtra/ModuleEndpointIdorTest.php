@@ -129,11 +129,7 @@ class ModuleEndpointIdorTest extends PlatformTestCase
 
         fwrite(STDERR, "\n[module idor matrix] requests: $checked, 5xx: ".count($serverErrors).($serverErrors ? "\n".implode("\n", array_slice($serverErrors, 0, 15)) : '')."\n");
         $this->assertGreaterThan(80, $checked);
-        // known low-severity bug (BankingTest::test_BUG_bank_account_store_with_foreign_ledger_account_id...): foreign account_id -> 500 instead of 422
-        $unexpected = array_values(array_filter($serverErrors, function ($e) {
-            return ! preg_match('#^POST /api/v1/accounting/bank-accounts \(header#', $e);
-        }));
-        $this->assertSame([], $unexpected, "unexpected 5xx:\n".implode("\n", $unexpected));
+        $this->assertSame([], $serverErrors, "unexpected 5xx:\n".implode("\n", $serverErrors));
         fwrite(STDERR, "\n[rows created by B] ".json_encode($created)."\n");
         $this->assertSame([], $leaks, "Cross-tenant leaks:\n".implode("\n", $leaks));
 

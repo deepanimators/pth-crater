@@ -31,8 +31,18 @@
         >
           <PopoverPanel
             v-slot="{ close }"
-            style="min-width: 350px; margin-left: 62px; top: -28px"
-            class="absolute z-10 px-4 py-2 -translate-x-full sm:px-0"
+            style="top: -28px"
+            class="
+              absolute
+              z-10
+              px-4
+              py-2
+              w-[calc(100vw_-_2rem)]
+              max-w-[350px]
+              left-0
+              sm:px-0 sm:w-auto sm:min-w-[350px] sm:max-w-none
+              sm:-translate-x-full sm:ml-[62px] sm:left-auto
+            "
           >
             <div
               class="

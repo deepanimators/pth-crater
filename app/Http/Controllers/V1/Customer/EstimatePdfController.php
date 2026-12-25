@@ -46,6 +46,8 @@ class EstimatePdfController extends Controller
 
     public function getEstimate(EmailLog $emailLog)
     {
+        abort_if($emailLog->isExpired(), 403, 'Link Expired.');
+
         $estimate = Estimate::find($emailLog->mailable_id);
 
         return new EstimateResource($estimate);

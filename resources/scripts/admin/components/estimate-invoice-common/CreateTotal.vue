@@ -8,7 +8,7 @@
       border border-gray-200 border-solid
       rounded
       md:min-w-[390px]
-      min-w-[300px]
+      sm:min-w-[300px]
       lg:mt-7
     "
   >

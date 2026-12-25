@@ -2,7 +2,8 @@ import * as types from './types';
 
 const initialState = {
   idToken: null,
-  isLogin: false
+  isLogin: false,
+  mfaRequired: false
 };
 
 export default function authReducer(state = initialState, action) {
@@ -10,10 +11,16 @@ export default function authReducer(state = initialState, action) {
 
   switch (type) {
     case types.LOGIN_SUCCESS:
-      return {...state, isLogin: true};
+      return {...state, isLogin: true, mfaRequired: false};
+
+    case types.MFA_REQUIRED:
+      return {...state, mfaRequired: true};
+
+    case types.MFA_CANCEL:
+      return {...state, mfaRequired: false};
 
     case types.LOGOUT_SUCCESS:
-      return {...state, isLogin: false};
+      return {...state, isLogin: false, mfaRequired: false};
 
     case types.PING_SUCCESS:
       return {...state, isLogin: false};

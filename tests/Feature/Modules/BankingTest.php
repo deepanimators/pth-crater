@@ -293,10 +293,6 @@ class BankingTest extends PlatformTestCase
         $this->grandfather([1, 2]);
         $foreignId = $this->cat('1110', 1)->id;
         $res = $this->apiAs($this->userB, 2, 'POST', '/api/v1/accounting/bank-accounts', ['name' => 'Mine', 'account_id' => $foreignId]);
-        if ($res->getStatusCode() === 500) {
-            // (the failure path runs DB::reconnect(), which also wipes a sqlite :memory: database - no further queries here)
-            $this->markTestSkipped('BUG (low): POST /accounting/bank-accounts with another tenant\'s (or a non-existent) account_id returns 500 bank_account_create_failed (ModelNotFound swallowed by the generic catch in BankAccountsController::store, which then runs the diagnostics block). Expected 422. No data crosses tenants.');
-        }
         $this->assertContains($res->getStatusCode(), [404, 422]);
         $this->assertSame(0, BankAccount::where('account_id', $foreignId)->count(), 'foreign ledger account must never be linked');
     }

@@ -34,7 +34,12 @@
       <span v-if="helpText" class="text-gray-500 text-xs mt-1 font-light">
         {{ helpText }}
       </span>
-      <span v-if="error" class="block mt-0.5 text-sm text-red-500">
+      <span
+        v-if="error"
+        :id="errorId"
+        role="alert"
+        class="block mt-0.5 text-sm text-red-500"
+      >
         {{ error }}
       </span>
     </div>
@@ -42,7 +47,8 @@
 </template>
 
 <script setup>
-import { computed, useSlots } from 'vue'
+import { computed, getCurrentInstance, provide, useSlots } from 'vue'
+import { FIELD_ERROR_ID } from '@/scripts/helpers/field-error'
 
 const props = defineProps({
   contentLoading: {
@@ -80,6 +86,13 @@ const props = defineProps({
     required: false,
   },
 })
+
+const errorId = `field-error-${getCurrentInstance().uid}`
+
+provide(
+  FIELD_ERROR_ID,
+  computed(() => (props.error ? errorId : null))
+)
 
 const containerClasses = computed(() => {
   if (props.variant === 'horizontal') {

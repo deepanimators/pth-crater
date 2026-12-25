@@ -466,6 +466,8 @@
     "notes": "Anmerkungen"
   },
   "login": {
+    "otp": "Code aus Ihrer Authentifizierungs-App eingeben",
+    "otp_invalid": "Ungültiger Bestätigungscode.",
     "email": "Geben Sie Ihre E-Mail ein",
     "password": "Geben Sie Ihr Kennwort ein",
     "invalid": "Diese Berechtigungsnachweise stimmen nicht mit unseren Datensätzen überein.",

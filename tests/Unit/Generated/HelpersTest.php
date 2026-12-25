@@ -72,9 +72,9 @@ class HelpersTest extends SqliteTestCase
 
     public function test_get_page_title_and_set_active_default(): void
     {
-        // QUIRK: returns null (not string, despite the docblock) when the app is not installed.
+        // Not installed: falls back to the default title (used to return null).
         \Storage::fake('local');
-        $this->assertNull(get_page_title(1));
+        $this->assertSame('TUC Book - Invoicing Platform', get_page_title(1));
         \Storage::disk('local')->put('database_created', '1');
         $this->assertSame('TUC Book - Invoicing Platform', get_page_title(1));
     }

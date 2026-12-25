@@ -11,6 +11,8 @@
     :id="id"
     ref="multiselect"
     :tabindex="tabindex"
+    :aria-invalid="invalid || fieldErrorId ? 'true' : undefined"
+    :aria-describedby="fieldErrorId || undefined"
     :class="classList.container"
     @focusin="activate"
     @focusout="deactivate"
@@ -237,6 +239,8 @@ import useDropdown from './composables/useDropdown'
 import useMultiselect from './composables/useMultiselect'
 import useKeyboard from './composables/useKeyboard'
 import useClasses from './composables/useClasses'
+import { computed, inject } from 'vue'
+import { FIELD_ERROR_ID } from '@/scripts/helpers/field-error'
 
 export default {
   name: 'BaseMultiselect',
@@ -565,6 +569,10 @@ export default {
     'clear',
   ],
   setup(props, context) {
+    // id of the BaseInputGroup error element, if any (see helpers/field-error.js)
+    const errorIdRef = inject(FIELD_ERROR_ID, null)
+    const fieldErrorId = computed(() => (errorIdRef && errorIdRef.value) || null)
+
     const value = useValue(props, context)
     const pointer = usePointer(props, context)
     const dropdown = useDropdown(props, context)
@@ -629,6 +637,7 @@ export default {
     })
 
     return {
+      fieldErrorId,
       ...value,
       ...dropdown,
       ...multiselect,

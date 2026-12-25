@@ -124,7 +124,6 @@ class EstimateApiTest extends ApiTestCase
     private const KNOWN = [
         'convert' => 'BUG: ConvertEstimateController (app/Http/Controllers/V1/Admin/Estimate/ConvertEstimateController.php) authorizes create(Invoice) only -> POST estimates/{id}/convert-to-invoice converts another tenant\'s estimate (200).',
         'bulk-delete' => 'BUG: POST estimates/delete (Estimate::deleteEstimates) not company scoped -> deletes another tenant\'s estimates.',
-        'delete' => 'BUG: DELETE estimates/{id}: EstimatesController has no destroy() -> 500 BadMethodCallException.',
     ];
 
     /** @dataProvider crossOps */
@@ -148,7 +147,7 @@ class EstimateApiTest extends ApiTestCase
 
         $this->knownBug(self::KNOWN, $op, function () use ($call, $op, $idB) {
             $r = $call();
-            $this->assertContains($r->status(), [403, 404, 422], "$op as A on B's estimate returned ".$r->status());
+            $this->assertContains($r->status(), [403, 404, 405, 422], "$op as A on B's estimate returned ".$r->status()); // 405: DELETE route removed
             $this->assertStringNotContainsString('EST-B-SECRET-1', $r->getContent());
             $this->assertTrue(Estimate::where('id', $idB)->where('estimate_number', 'EST-B-SECRET-1')->where('status', 'DRAFT')->exists(), 'B estimate modified/deleted');
             $this->assertSame(0, Invoice::where('company_id', $this->ca->id)->count(), 'A got an invoice from B estimate');

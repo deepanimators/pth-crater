@@ -22,6 +22,9 @@ class CloneInvoiceController extends Controller
     public function __invoke(Request $request, Invoice $invoice)
     {
         $this->authorize('create', Invoice::class);
+        // tenant isolation: the source invoice must belong to the caller's company
+        $this->authorize('view', $invoice);
+        abort_if((int) $invoice->company_id !== (int) $request->header('company'), 404);
 
         $date = Carbon::now();
 

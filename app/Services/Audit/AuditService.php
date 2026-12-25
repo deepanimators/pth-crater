@@ -7,6 +7,7 @@ use Crater\Models\AuditLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -226,6 +227,8 @@ class AuditService
                 ]
             );
 
+            self::moveHead($companyId, (int) $result->id, $hash, $createdAt);
+
             DB::commit();
 
             return (int) $result->id;
@@ -233,6 +236,52 @@ class AuditService
             DB::rollBack();
 
             throw $e;
+        }
+    }
+
+    protected static ?bool $headTable = null;
+
+    protected static function chainKey(?int $companyId): string
+    {
+        return $companyId === null ? 'global' : 'c'.$companyId;
+    }
+
+    protected static function hasHeadTable(): bool
+    {
+        if (self::$headTable === null) {
+            try {
+                self::$headTable = Schema::hasTable('audit_log_heads');
+            } catch (\Throwable $e) {
+                self::$headTable = false;
+            }
+        }
+
+        return self::$headTable;
+    }
+
+    /**
+     * Anchor: remember the newest row of the chain (id + hash) so verify() can detect tail deletion.
+     * Runs in a SAVEPOINT and never throws: a missing table (migration not applied yet) must not break auditing.
+     */
+    protected static function moveHead(?int $companyId, int $id, string $hash, string $at): void
+    {
+        if (! self::hasHeadTable()) {
+            return;
+        }
+
+        DB::beginTransaction();
+
+        try {
+            DB::statement(
+                'INSERT INTO audit_log_heads (chain, last_id, last_hash, updated_at) VALUES (?, ?, ?, ?)
+                 ON CONFLICT (chain) DO UPDATE SET last_id = EXCLUDED.last_id, last_hash = EXCLUDED.last_hash, updated_at = EXCLUDED.updated_at',
+                [self::chainKey($companyId), $id, $hash, $at]
+            );
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            self::$headTable = false;
+            self::logFailure($e);
         }
     }
 
@@ -386,6 +435,24 @@ class AuditService
                 $expectedPrev = $r->hash;
             }
         }, 'id');
+
+        // Tail anchor: the newest row of the chain must be the one the head points to (full-chain verification only).
+        if ($break === null && ! $to && self::hasHeadTable()) {
+            $head = DB::table('audit_log_heads')->where('chain', self::chainKey($companyId))->first();
+            $tail = DB::table('audit_logs')
+                ->where(function ($q) use ($companyId) {
+                    $companyId === null ? $q->whereNull('company_id') : $q->where('company_id', $companyId);
+                })
+                ->orderByDesc('id')
+                ->first(['id', 'hash']);
+
+            if ($head && (! $tail || $tail->hash !== $head->last_hash)) {
+                $break = [
+                    'id' => (int) $head->last_id,
+                    'reason' => 'the newest audit rows are missing (the chain head anchor no longer matches the tail of the chain)',
+                ];
+            }
+        }
 
         return [
             'verified' => $break === null,

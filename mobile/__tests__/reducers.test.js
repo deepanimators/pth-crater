@@ -23,7 +23,7 @@ describe('root reducer', () => {
 
 describe('auth reducer', () => {
   it('starts logged out', () => {
-    expect(authReducer(undefined, {type: 'x'})).toEqual({idToken: null, isLogin: false});
+    expect(authReducer(undefined, {type: 'x'})).toEqual({idToken: null, isLogin: false, mfaRequired: false});
   });
   it('LOGIN_SUCCESS / LOGOUT_SUCCESS / PING_SUCCESS toggle isLogin', () => {
     let s = authReducer(undefined, {type: authTypes.LOGIN_SUCCESS});

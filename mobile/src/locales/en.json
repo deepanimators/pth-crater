@@ -461,6 +461,8 @@
     "notes": "Notes"
   },
   "login": {
+    "otp": "Enter the code from your authenticator app",
+    "otp_invalid": "Invalid verification code.",
     "email": "Enter your email",
     "password": "Enter your password",
     "invalid": "These credentials do not match our records.",

@@ -33,7 +33,7 @@ class InvoiceApiTest extends ApiTestCase
     {
         foreach (['get' => ['invoices', 'invoices/1', 'invoices/templates', 'invoices/1/send/preview', 'next-number'],
                      'post' => ['invoices', 'invoices/delete', 'invoices/1/clone', 'invoices/1/send', 'invoices/1/status'],
-                     'put' => ['invoices/1'], 'delete' => ['invoices/1']] as $m => $uris) {
+                     'put' => ['invoices/1']] as $m => $uris) {
             foreach ($uris as $u) {
                 $this->{$m.'Json'}("api/v1/$u")->assertStatus(401);
             }
@@ -140,9 +140,6 @@ class InvoiceApiTest extends ApiTestCase
         $c = $this->makeCustomer($h, $this->ca, 'Acme');
         $id = $h->postJson('api/v1/invoices', $this->invoicePayload($this->ca, $c, 'INV-000020/12/2026', 10000))->assertOk()->json('data.id');
         $r = $h->putJson("api/v1/invoices/$id", $this->invoicePayload($this->ca, $c, 'INV-000020/12/2026', 20000))->assertOk();
-        if ($r->json('data.paid_status') !== 'UNPAID') {
-            $this->markTestSkipped('BUG: app/Models/Invoice.php:420 changeInvoiceStatus($newDue) compares to the OLD $this->total (update happens at :422) -> raising the total of an unpaid invoice flips it to PARTIALLY_PAID (got '.$r->json('data.paid_status').').');
-        }
         $this->assertSame('UNPAID', $r->json('data.paid_status'));
     }
 
@@ -261,7 +258,6 @@ class InvoiceApiTest extends ApiTestCase
     }
 
     private const KNOWN = [
-        'delete' => 'BUG: DELETE invoices/{id}: InvoicesController has no destroy() -> 500 BadMethodCallException instead of a clean 405/403 (same missing-method class as items/customers).',
         'clone' => 'BUG: app/Http/Controllers/V1/Admin/Invoice/CloneInvoiceController.php:22 only authorizes create(Invoice) -> POST invoices/{id}/clone clones another tenant\'s invoice (201).',
         'bulk-delete' => 'BUG: POST invoices/delete (DeleteInvoiceRequest / Invoice::deleteInvoices) not company scoped -> deletes another tenant\'s invoices.',
     ];
@@ -288,7 +284,7 @@ class InvoiceApiTest extends ApiTestCase
 
         try {
             $r = $call();
-            $this->assertContains($r->status(), [403, 404, 422], "$op as A on B's invoice returned ".$r->status());
+            $this->assertContains($r->status(), [403, 404, 405, 422], "$op as A on B's invoice returned ".$r->status()); // 405: DELETE route removed (delete = POST invoices/delete)
             $this->assertStringNotContainsString('INV-B-SECRET-1', $r->getContent());
             $this->assertTrue(Invoice::where('id', $idB)->where('invoice_number', 'INV-B-SECRET-1')->where('status', 'DRAFT')->exists(), 'B invoice modified/deleted');
             $this->assertSame(0, Invoice::where('company_id', $this->ca->id)->count(), 'A got a copy of B invoice');

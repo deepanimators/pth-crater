@@ -466,6 +466,8 @@
     "notes": "Opmerkingen"
   },
   "login": {
+    "otp": "Voer de code uit uw authenticator-app in",
+    "otp_invalid": "Ongeldige verificatiecode.",
     "email": "Voer uw e-mail in",
     "password": "Voer uw wachtwoord in",
     "invalid": "Deze legitimatiegegevens komen niet overeen met onze records.",

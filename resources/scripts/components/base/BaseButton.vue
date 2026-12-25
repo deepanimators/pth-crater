@@ -141,7 +141,8 @@ const iconRightClass = computed(() => {
   <BaseCustomTag
     v-else
     :tag="tag"
-    :disabled="disabled"
+    :disabled="disabled || loading"
+    :aria-busy="loading ? 'true' : undefined"
     :class="[defaultClass, sizeClass, variantClass, roundedClass]"
   >
     <SpinnerIcon v-if="loading" :class="[iconLeftClass, iconVariantClass]" />

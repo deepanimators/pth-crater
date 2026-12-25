@@ -466,6 +466,8 @@
     "notes": "Anmärkningar"
   },
   "login": {
+    "otp": "Ange koden från din autentiseringsapp",
+    "otp_invalid": "Ogiltig verifieringskod.",
     "email": "Fyll i din mejl",
     "password": "Ange ditt lösenord",
     "invalid": "De här kreditiven stämmer inte med våra register.",

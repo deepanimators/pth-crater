@@ -54,6 +54,8 @@ class InvoicePdfController extends Controller
 
     public function getInvoice(EmailLog $emailLog)
     {
+        abort_if($emailLog->isExpired(), 403, 'Link Expired.');
+
         $invoice = Invoice::find($emailLog->mailable_id);
 
         return new CustomerInvoiceResource($invoice);

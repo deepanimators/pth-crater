@@ -4,6 +4,7 @@ namespace Crater\Http\Requests;
 
 use Crater\Support\Gst\GstSchema;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ItemsRequest extends FormRequest
 {
@@ -33,6 +34,13 @@ class ItemsRequest extends FormRequest
             ],
             'unit_id' => [
                 'nullable',
+                Rule::exists('units', 'id')->where(function ($q) {
+                    $q->where('company_id', $this->header('company'))->orWhereNull('company_id');
+                }),
+            ],
+            'taxes.*.tax_type_id' => [
+                'nullable',
+                Rule::exists('tax_types', 'id')->where('company_id', $this->header('company')),
             ],
             'description' => [
                 'nullable',

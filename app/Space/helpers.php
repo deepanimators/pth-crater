@@ -56,6 +56,9 @@ function get_page_title($company_id)
 
         return $pageTitle ? $pageTitle : $defaultPageTitle;
     }
+
+    // not installed yet: never return null into the <title> tag
+    return $defaultPageTitle;
 }
 
 /**
@@ -224,11 +227,24 @@ function pdf_logo_attrs($dataUri, $maxWidth = 220, $maxHeight = 60)
 }
 
 if (! function_exists('safe_upload_name')) {
-    /** Client-supplied upload name reduced to a harmless basename (no paths, no odd characters, bounded length). */
-    function safe_upload_name($name): string
+    /**
+     * Client-supplied upload name reduced to a harmless basename (no paths, no odd characters, bounded length).
+     * When the base64 data URI is given, the extension is derived from the detected content (finfo), never from
+     * the client supplied name ("logo.html" carrying PNG bytes is stored as "logo.png").
+     */
+    function safe_upload_name($name, $dataUri = null): string
     {
         $name = preg_replace('/[^A-Za-z0-9._-]+/', '_', basename(str_replace('\\', '/', (string) $name)));
         $name = ltrim((string) $name, '.');
+
+        if ($dataUri !== null) {
+            $comma = strpos((string) $dataUri, ',');
+            $bytes = $comma === false ? false : base64_decode(substr((string) $dataUri, $comma + 1), true);
+            $ext = $bytes === false ? false : @finfo_buffer(finfo_open(), $bytes, FILEINFO_EXTENSION);
+            $ext = $ext && $ext !== '???' ? preg_replace('/[^a-z0-9].*$/', '', strtolower($ext)) : '';
+            $stem = pathinfo($name, PATHINFO_FILENAME);
+            $name = ($stem !== '' ? $stem : 'upload').($ext !== '' ? '.'.$ext : '');
+        }
 
         return substr($name !== '' ? $name : 'upload', -100);
     }

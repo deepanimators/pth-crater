@@ -122,3 +122,15 @@ S3
 * Per-page empty/loading/error states beyond grep counts; `tabular-nums` coverage; module-provided pages (`Modules/*`) and mobile app were not covered.
 * Pages not opened line-by-line: most views were assessed from grep patterns and a handful of components read in full
   (`BaseButton`, `BaseModal` head, `BaseTable` head, `BaseInput` head, layouts), so unlisted defects will exist.
+
+## 7. Remediation status (source only; `public/build` NOT rebuilt)
+
+Done in `resources/` (needs a rebuild with the pinned toolchain to reach users): C1 (`BaseButton` loading disables + `aria-busy`), C2
+(sortable headers are buttons with `aria-sort`), C3 groundwork (`dir`/`lang` from locale in `helpers/direction.js`; `sass/components/rtl.scss`
+mirrors physical utilities because Tailwind 3.0.6 has neither `ms-/me-/ps-/pe-` nor `rtl:`), C4 (toast `role=status aria-live`, skip link,
+labelled icon buttons in header/toast/file uploader), C5 (`aria-invalid`/`aria-describedby` via `BaseInputGroup`), C12 (light `gray-400` token
+now 4.76:1), C15/C16 (`sass/components/a11y.scss`), item editor stacked as cards below `md` and tax popup/totals no longer force overflow
+at 375 px (not verified in a browser), 401 handling no longer depends on `statusText`, 11 locale files registered, placeholder drift fixed in
+es/nl/pt-br/vi. Mobile: login MFA step (`otp` is sent with the credentials; the API answers 422 `otp: mfa_required`).
+Still open: card mode for `BaseTable`, raw `<table>` migration, modal fixes, global search keyboard nav, button/input height tokens, status
+badges, mirroring of `space-x-*`/`translate-x-*`/arrow glyphs, skip link on the customer layout, bare `outline-none` focus rings.

@@ -4,6 +4,7 @@ namespace Crater\Http\Requests;
 
 use Crater\Models\CompanySetting;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ExpenseRequest extends FormRequest
 {
@@ -32,18 +33,23 @@ class ExpenseRequest extends FormRequest
             ],
             'expense_category_id' => [
                 'required',
+                Rule::exists('expense_categories', 'id')->where('company_id', $this->header('company')),
             ],
             'exchange_rate' => [
                 'nullable'
             ],
             'payment_method_id' => [
                 'nullable',
+                Rule::exists('payment_methods', 'id')->where(function ($q) {
+                    $q->where('company_id', $this->header('company'))->orWhereNull('company_id');
+                }),
             ],
             'amount' => [
                 'required',
             ],
             'customer_id' => [
                 'nullable',
+                Rule::exists('customers', 'id')->where('company_id', $this->header('company')),
             ],
             'notes' => [
                 'nullable',

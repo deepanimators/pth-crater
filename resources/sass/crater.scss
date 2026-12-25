@@ -54,6 +54,8 @@
 //----------------------------------
 
 @import "components/animation.scss";
+@import "components/a11y.scss";
+@import "components/rtl.scss";
 
 body {
     min-height: 100vh;

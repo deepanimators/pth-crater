@@ -33,6 +33,9 @@
     "group_administration": "Administracija"
   },
   "general": {
+    "close": "Zatvori",
+    "skip_to_content": "Preskoči na sadržaj",
+    "toggle_menu": "Prebaci izbornik",
     "add_company": "Dodaj tvrtku",
     "view_pdf": "Pogledaj PDF",
     "copy_pdf_url": "Kopiraj PDF link",

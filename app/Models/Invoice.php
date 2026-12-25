@@ -417,7 +417,7 @@ class Invoice extends Model implements HasMedia
         }
         unset($data['paid_status']);
 
-        $this->changeInvoiceStatus($data['due_amount']);
+        $this->changeInvoiceStatus($data['due_amount'], $data['total'] ?? $request->total);
 
         $this->update($data);
 
@@ -748,8 +748,11 @@ class Invoice extends Model implements HasMedia
         $this->changeInvoiceStatus($this->due_amount);
     }
 
-    public function changeInvoiceStatus($amount)
+    public function changeInvoiceStatus($amount, $total = null)
     {
+        // $total: the total the invoice is about to have (edit flow); defaults to the stored one.
+        $total = $total ?? $this->total;
+
         if ($amount < 0) {
             return [
                 'error' => 'invalid_amount',
@@ -760,7 +763,7 @@ class Invoice extends Model implements HasMedia
             $this->status = Invoice::STATUS_COMPLETED;
             $this->paid_status = Invoice::STATUS_PAID;
             $this->overdue = false;
-        } elseif ($amount == $this->total) {
+        } elseif ($amount == $total) {
             $this->status = $this->getPreviousStatus();
             $this->paid_status = Invoice::STATUS_UNPAID;
         } else {

@@ -33,6 +33,9 @@
     "group_administration": "Administration"
   },
   "general": {
+    "close": "Close",
+    "skip_to_content": "Skip to content",
+    "toggle_menu": "Toggle menu",
     "add_company": "Add Company",
     "view_pdf": "View PDF",
     "copy_pdf_url": "Copy PDF Url",
