@@ -129,11 +129,11 @@ class UsersRolesCompaniesApiTest extends ApiTestCase
         $h->postJson('api/v1/roles', [])->assertStatus(422)->assertJsonValidationErrors(['name', 'abilities']);
 
         $ab = [['ability' => 'view-customer', 'model' => \Crater\Models\Customer::class]];
-        $id = $h->postJson('api/v1/roles', ['name' => 'viewer', 'abilities' => $ab])->assertSuccessful()->json('data.id');
-        $h->postJson('api/v1/roles', ['name' => 'viewer', 'abilities' => $ab])->assertStatus(422)->assertJsonValidationErrors(['name']);
+        $id = $h->postJson('api/v1/roles', ['name' => 'customer-reader', 'abilities' => $ab])->assertSuccessful()->json('data.id');
+        $h->postJson('api/v1/roles', ['name' => 'customer-reader', 'abilities' => $ab])->assertStatus(422)->assertJsonValidationErrors(['name']);
         $this->assertSame($this->ca->id, (int) Role::find($id)->scope);
 
-        $h->getJson("api/v1/roles/$id")->assertOk()->assertJsonPath('data.name', 'viewer');
+        $h->getJson("api/v1/roles/$id")->assertOk()->assertJsonPath('data.name', 'customer-reader');
         $h->putJson("api/v1/roles/$id", ['name' => 'viewer2', 'abilities' => $ab])->assertOk()->assertJsonPath('data.name', 'viewer2');
         $h->getJson('api/v1/roles?orderByField=name&orderBy=asc')->assertOk();
         $h->deleteJson("api/v1/roles/$id")->assertOk();
@@ -189,7 +189,7 @@ class UsersRolesCompaniesApiTest extends ApiTestCase
 
     public function test_member_without_ability_gets_403_and_with_ability_200(): void
     {
-        $u = $this->memberWithRole('viewer', [['ability' => 'view-customer', 'model' => \Crater\Models\Customer::class]]);
+        $u = $this->memberWithRole('customer-reader', [['ability' => 'view-customer', 'model' => \Crater\Models\Customer::class]]);
         $h = $this->actAs($u, $this->ca);
         $h->getJson('api/v1/customers')->assertOk();
         $h->postJson('api/v1/customers', ['name' => 'x'])->assertStatus(403);

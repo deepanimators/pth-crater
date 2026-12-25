@@ -173,12 +173,18 @@ class ModuleLicenceSecretsTest extends PlatformTestCase
         }
     }
 
-    public function test_ai_assistant_module_is_declared_but_has_no_server_code()
+    public function test_ai_assistant_routes_require_authentication_and_the_module_licence()
     {
         $aiRoutes = array_filter(iterator_to_array(Route::getRoutes()), function ($r) {
             return preg_match('#assistant|copilot|/ai(/|$)#i', $r->uri());
         });
-        $this->assertCount(0, $aiRoutes, 'AiAssistant has routes now: replace this test with real guardrail tests');
+        $this->assertNotEmpty($aiRoutes, 'the AiAssistant module registers its routes');
+
+        foreach ($aiRoutes as $r) {
+            $mw = array_map('strval', $r->gatherMiddleware());
+            $this->assertNotEmpty(preg_grep('/^auth(:|$)/', $mw), $r->uri().' must require authentication');
+            $this->assertContains('module:ai-assistant', $mw, $r->uri().' must sit behind the module licence gate');
+        }
     }
 
     public function test_BUG_posting_and_audit_observers_are_gated_by_ModuleGate()
