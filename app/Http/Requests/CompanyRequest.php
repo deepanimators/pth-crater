@@ -40,11 +40,19 @@ class CompanyRequest extends FormRequest
 
     public function getCompanyPayload()
     {
-        return collect($this->validated())
+        $payload = collect($this->validated())
             ->only([
                 'name',
                 'slug'
             ])
             ->toArray();
+
+        // a slug is the customer-portal URL of a tenant: one already used by another company is ignored
+        if (! empty($payload['slug'])
+            && \Crater\Models\Company::where('slug', $payload['slug'])->where('id', '<>', $this->header('company'))->exists()) {
+            unset($payload['slug']);
+        }
+
+        return $payload;
     }
 }

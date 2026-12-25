@@ -6,6 +6,7 @@ use Crater\Models\CompanySetting;
 use Crater\Models\Customer;
 use Crater\Models\RecurringInvoice;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class RecurringInvoiceRequest extends FormRequest
 {
@@ -37,7 +38,8 @@ class RecurringInvoiceRequest extends FormRequest
                 'boolean'
             ],
             'customer_id' => [
-                'required'
+                'required',
+                Rule::exists('customers', 'id')->where('company_id', $this->header('company')),
             ],
             'exchange_rate' => [
                 'nullable'
@@ -83,7 +85,7 @@ class RecurringInvoiceRequest extends FormRequest
             ]
         ];
 
-        $customer = Customer::find($this->customer_id);
+        $customer = Customer::where('company_id', $this->header('company'))->find($this->customer_id);
 
         if ($customer && $companyCurrency) {
             if ((string)$customer->currency_id !== $companyCurrency) {
@@ -109,7 +111,7 @@ class RecurringInvoiceRequest extends FormRequest
         $company_currency = CompanySetting::getSetting('currency', $this->header('company'));
         $current_currency = $this->currency_id;
         $exchange_rate = $company_currency != $current_currency ? $this->exchange_rate : 1;
-        $currency = Customer::find($this->customer_id)->currency_id;
+        $currency = Customer::where('company_id', $this->header('company'))->findOrFail($this->customer_id)->currency_id;
 
         $nextInvoiceAt = RecurringInvoice::getNextInvoiceDate($this->frequency, $this->starts_at);
 

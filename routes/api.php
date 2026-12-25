@@ -618,7 +618,8 @@ Route::prefix('/v1')->group(function () {
         Route::prefix('/modules')->group(function () {
             Route::get('/', ModulesController::class);
 
-            Route::get('/check', ApiTokenController::class);
+            // POST only: the install token must never travel in the URL (access logs, history, Referer)
+            Route::post('/check', ApiTokenController::class);
 
             Route::post('/connect', ConnectModuleController::class);
 

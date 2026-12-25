@@ -345,7 +345,7 @@ class PostingService
                     $oldIds = (clone $old)->pluck('id')->all();
                     if ($oldIds) {
                         DB::table('journal_entries')->where('company_id', $companyId)->whereIn('reverses_entry_id', $oldIds)->delete();
-                        DB::table('journal_entries')->whereIn('id', $oldIds)->delete();
+                        DB::table('journal_entries')->where('company_id', $companyId)->whereIn('id', $oldIds)->delete();
                     }
                 }
             }

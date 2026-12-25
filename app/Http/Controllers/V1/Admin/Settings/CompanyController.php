@@ -81,7 +81,7 @@ class CompanyController extends Controller
                 $company->clearMediaCollection('logo');
 
                 $company->addMediaFromBase64($data->data)
-                    ->usingFileName(safe_upload_name($data->name))
+                    ->usingFileName(safe_upload_name($data->name, $data->data))
                     ->toMediaCollection('logo');
             }
         }
@@ -116,7 +116,7 @@ class CompanyController extends Controller
             $user->clearMediaCollection('admin_avatar');
 
             $user->addMediaFromBase64($data->data)
-                ->usingFileName(safe_upload_name($data->name))
+                ->usingFileName(safe_upload_name($data->name, $data->data))
                 ->toMediaCollection('admin_avatar');
         }
 

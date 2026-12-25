@@ -108,7 +108,7 @@ class BankImportService
         ];
 
         if ($apply && $ids) {
-            $new = BankTransaction::whereIn('id', $ids)->orderBy('txn_date')->orderBy('id')->get();
+            $new = BankTransaction::where('company_id', $account->company_id)->whereIn('id', $ids)->orderBy('txn_date')->orderBy('id')->get();
             $new->each(function ($t) use ($account) {
                 $t->setRelation('bankAccount', $account);
             });

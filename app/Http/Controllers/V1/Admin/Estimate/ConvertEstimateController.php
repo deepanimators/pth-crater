@@ -25,6 +25,9 @@ class ConvertEstimateController extends Controller
     public function __invoke(Request $request, Estimate $estimate, Invoice $invoice)
     {
         $this->authorize('create', Invoice::class);
+        // tenant isolation: the source estimate must belong to the caller's company
+        $this->authorize('view', $estimate);
+        abort_if((int) $estimate->company_id !== (int) $request->header('company'), 404);
 
         $estimate->load(['items', 'items.taxes', 'customer', 'taxes']);
 

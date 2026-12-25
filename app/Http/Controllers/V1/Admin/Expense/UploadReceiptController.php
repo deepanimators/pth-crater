@@ -27,7 +27,7 @@ class UploadReceiptController extends Controller
             }
 
             $expense->addMediaFromBase64($data->data)
-                ->usingFileName(safe_upload_name($data->name))
+                ->usingFileName(safe_upload_name($data->name, $data->data))
                 ->toMediaCollection('receipts');
         }
 

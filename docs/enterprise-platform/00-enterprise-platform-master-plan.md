@@ -69,6 +69,27 @@ Everything else below is agent-reported and unverified unless noted.
 | P2-4 | Done | `update/*` routes registered only when `UpdatesGuard::inPlaceAllowed()` (local); Plaid webhook stub removed; `installation/*` routes kept (blocked by `redirect-if-installed` on an installed system). Uploads: receipts/avatars/bill attachments limited to 48 KB and jpg/png(/gif/pdf); base64 rule checks decoded size; client file names sanitised (`safe_upload_name`). |
 | Related | P0-5 partly | Per-company setting `enforce_mfa_for_admins` = YES (or `SECURITY_MFA_ENFORCE_ADMINS`) enforces MFA enrolment; Sanctum token expiry default 365 days (`SANCTUM_TOKEN_EXPIRATION` minutes). Rollout: see `docs/enterprise-platform/12-hardening-rollout.md`. Also fixed `Invoice::applyFilters` `paid_status` bug (F-misc). |
 
+### Status update 2026-12-25 (branch `worktree-agent-af87673e4e4eb5d54`, not deployed): skipped security/tenancy tests fixed
+
+Each fix turned a documented `BUG:` skip in `tests/Feature/{Api,SecurityExtra,Modules}` into a passing test (the skips were conditional, so no test body was weakened).
+
+| Area | Status | Change |
+|---|---|---|
+| `transferOwnership` | Done | membership check un-inverted (only existing members of the company can receive ownership). |
+| Estimate convert / invoice clone | Done | `authorize('view')` on the source + source company must equal the `company` header (404 otherwise). |
+| Invoice / estimate / recurring / payment / expense / item requests | Done | `customer_id`, `invoice_id`, `payment_method_id`, `expense_category_id`, `unit_id`, `taxes.*.tax_type_id` must exist in the caller's company (422); `Customer::find()` calls are company-scoped (unknown customer is 422, not 500). `POST recurring-invoices/delete` now validates every id (foreign id = 422). |
+| Invoice/estimate/payment PDF by hash | Done | `PdfMiddleware` checks the user belongs to the document's company (customer guard: own document only). |
+| Customer portal slug | Done | `CustomerPortalMiddleware` rejects a `{company:slug}` that is not the customer's company (404). |
+| Public link expiry | Done | `getInvoice/getEstimate/getPayment` data endpoints enforce `EmailLog::isExpired()` (403). |
+| `POST /installation/login` | Done | only answers on a pristine install (exactly one user and one company), otherwise 403; no more null-user crash. |
+| Hard accounting lock | Done | `accounting_hard_lock_date` is raise-only through `POST /company/settings` (422 when lowered/cleared/malformed). |
+| Company settings allow-list | Done | `config/company_settings.php` (exact keys + prefixes; reserved `marketplace_*`, `module_*`, `license*`, `api_*`, `secret*`, `token*` refused, 422). Add new keys there. |
+| Audit chain tail | Done in code, needs migration | `audit_log_heads` anchor (migration `2026_12_28_000000_create_audit_log_heads_table`, additive, not run anywhere); `verify()` flags deletion of the newest rows. Until the migration is applied the anchor is skipped silently. Open: the anchor is in the same database an attacker with write access could edit; export/sign the head off-site for full assurance. |
+| Upload extension | Done | `safe_upload_name($name, $dataUri)` takes the extension from the detected content, not the client name. |
+| Marketplace install token | Done | `modules/check` is `POST` body only (the old GET with `?api_token=` is gone; the compiled legacy screen that used it must use `POST /modules/connect`). |
+| Company slug | Done | `slug` unique validation in `CompanyRequest` (no DB unique index yet: existing duplicates would break the migration). |
+| Unscoped ids | Done | `BankImportService`, `CategorizationService`, `PostingService::replace`, `BankAccountsController` (destroy / foreign ledger id = 422 instead of 500) are now company scoped; Purchases controllers were already scoped. |
+
 ## 4. Feature gaps vs market (from 07/08)
 
 Table-stakes, in order: (1) e-invoice IRN+QR via GSP; (2) e-way bill; (3) GSTR-2B/IMS + ITC reconciliation;

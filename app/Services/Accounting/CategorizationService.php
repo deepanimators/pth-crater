@@ -137,7 +137,7 @@ class CategorizationService
         foreach ($groups as $spec => $ids) {
             [$accountId, $reason, $confidence] = json_decode($spec, true);
             foreach (array_chunk($ids, 500) as $chunk) {
-                BankTransaction::whereIn('id', $chunk)->where('status', 'uncategorized')->update([
+                BankTransaction::where('company_id', $companyId)->whereIn('id', $chunk)->where('status', 'uncategorized')->update([
                     'suggested_account_id' => $accountId,
                     'suggestion_reason' => $reason,
                     'confidence' => $confidence,

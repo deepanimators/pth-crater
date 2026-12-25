@@ -25,6 +25,16 @@ class CustomerPortalMiddleware
             return response('Unauthorized.', 401);
         }
 
+        // the {company:slug} segment must be the authenticated customer's own company
+        $company = $request->route('company');
+        $companyId = $company instanceof \Crater\Models\Company
+            ? $company->id
+            : \Crater\Models\Company::where('slug', $company)->value('id');
+
+        if ((int) $companyId !== (int) $user->company_id) {
+            abort(404);
+        }
+
         return $next($request);
     }
 }
