@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { Api, USER_A, PASSWORD, uniq } from '../helpers/api'
 import { login } from '../helpers/ui'
-import { createCustomer } from '../helpers/data'
+import { createCustomer, docPayload } from '../helpers/data'
 
 let a: Api
 let limited: Api
@@ -40,8 +40,14 @@ test.describe('Roles and permissions', () => {
   })
 
   test('limited user cannot create users/roles/companies (privilege escalation)', async () => {
-    expect((await limited.post('/users', { name: 'Evil', email: uniq('e') + '@example.test', password: PASSWORD, companies: [{ id: 1, role: 'super admin' }] })).status()).toBe(403)
-    expect((await limited.post('/roles', { name: uniq('r'), abilities: [] })).status()).toBe(403)
+    const evilEmail = uniq('e') + '@example.test'
+    const mk = await limited.post('/users', { name: 'Evil', email: evilEmail, password: PASSWORD, companies: [{ id: 1, role: 'super admin' }] })
+    expect([403, 422]).toContain(mk.status())
+    const users = (await a.ok(await a.get('/users', { limit: 100, search: evilEmail }))).data
+    expect(users.find((u: any) => u.email === evilEmail), 'escalation user must not exist').toBeUndefined()
+    const rn = uniq('r')
+    expect([403, 422]).toContain((await limited.post('/roles', { name: rn, abilities: [{ ability: 'view-customer', model: 'Crater\\Models\\Customer' }] })).status())
+    expect((await (await a.get('/roles')).json()).data.find((r: any) => r.name === rn)).toBeUndefined()
     const cr = await limited.post('/companies', { name: 'x', address: { country_id: 101 } })
     expect([403, 422]).toContain(cr.status())
   })
@@ -66,7 +72,8 @@ test.describe('Roles and permissions', () => {
       { ability: 'dashboard', model: null }] }))
     const fresh = await Api.login(email, PASSWORD, 1)
     expect((await fresh.get('/invoices')).status()).toBe(200)
-    expect((await fresh.post('/invoices', {})).status()).toBe(403)
+    const c = await createCustomer(a)
+    expect((await fresh.post('/invoices', { ...docPayload(c.id), invoice_date: '2026-12-25', due_date: '2027-01-10', invoice_number: 'INV-NOPE-' + uniq() })).status()).toBe(403)
   })
 
   test('users cannot access a company they are not a member of via header', async () => {

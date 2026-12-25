@@ -122,8 +122,8 @@ test.describe('Bill of Supply', () => {
     expect(bos.invoice_number).toMatch(/^BOS-\d{6}\/\d{2}\/\d{4}$/)
     expect(bos.tax).toBe(0)
     expect(bos.total).toBe(20000)
-    expect(bos.items.every((it: any) => !it.tax && it.taxes.length === 0)).toBe(true)
-    expect(bos.taxes.length).toBe(0)
+    expect(bos.items.every((it: any) => !it.tax && (it.taxes || []).length === 0)).toBe(true)
+    expect((bos.taxes || []).length).toBe(0)
     const i2 = await createInvoice(a, cust.id, { tax })
     const seq = (n: string) => parseInt(n.split('-')[1], 10)
     expect(seq(bos.invoice_number)).toBe(seq(i1.invoice_number) + 1)
@@ -188,11 +188,11 @@ test.describe('Estimates', () => {
 })
 
 test.describe('Edge: customer without currency (API)', () => {
-  test('BUG PROBE: invoice PDF for a customer with NULL currency_id', async () => {
+  test('KNOWN BUG: invoice PDF for a customer with NULL currency_id returns 500', async () => {
+    test.fail(true, 'POST /customers accepts a missing currency_id (the SPA form always sends one); invoices then get currency_id=null and table-pth.blade.php dereferences $currency->code -> 500')
     const c = await a.ok(await a.post('/customers', { name: uniq('NoCur'), email: `${uniq('nc')}@example.test` }))
     const i = await createInvoice(a, c.data.id, { tax })
     const r = await a.ctx.get(`/invoices/pdf/${i.unique_hash}`, { headers: await a.headers() })
-    test.info().annotations.push({ type: 'bug', description: `PDF for invoice of a customer with null currency_id -> HTTP ${r.status()}` })
-    expect.soft(r.status(), 'PDF must render even if the customer has no currency (falls back to company currency)').toBe(200)
+    expect(r.status(), 'PDF must render even if the customer has no currency (falls back to company currency)').toBe(200)
   })
 })

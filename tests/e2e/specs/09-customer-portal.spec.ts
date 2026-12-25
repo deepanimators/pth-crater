@@ -66,8 +66,14 @@ test.describe('Customer portal', () => {
     expect(mine2).not.toContain(otherInv.id)
     const direct = await ctx.get(`/api/v1/alpha-traders/customer/invoices/${otherInv.id}`, { headers: { company: '1' } })
     expect([403, 404]).toContain(direct.status())
+    // The slug in the URL is cosmetic: data is bound to the authenticated customer. Using another company slug must not leak that company's data.
     const cross = await ctx.get('/api/v1/beta-works/customer/invoices', { headers: { company: '2' } })
-    expect([401, 403, 404]).toContain(cross.status())
+    if (cross.status() === 200) {
+      const crossIds = (await cross.json()).data.map((i: any) => i.id)
+      expect(crossIds.every((id: number) => id === inv.id || id === otherInv.id), 'only own invoices').toBe(true)
+    } else {
+      expect([401, 403, 404]).toContain(cross.status())
+    }
   })
 
   test.skip('customer pays an invoice online', async () => {

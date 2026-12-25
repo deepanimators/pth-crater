@@ -34,7 +34,7 @@ test.describe('Settings: company information, logo, GST numbers, payment details
   test('gst_numbers setting feeds the invoice "GST No" dropdown custom field', async () => {
     const g1 = '27AAPFU0939F1ZV', g2 = '29ABCDE1234F1Z5'
     await a.ok(await a.post('/company/settings', { settings: { gst_numbers: `${g1} - Pune HQ\n${g2}` } }))
-    const settings = (await a.ok(await a.get('/company/settings', { settings: ['gst_numbers'] })))
+    const settings = (await a.ok(await a.get('/company/settings?settings[]=gst_numbers')))
     expect(settings.gst_numbers).toContain(g1)
     const fields = (await a.ok(await a.get('/custom-fields', { model_type: 'Invoice', limit: 'all' }))).data
     const gst = fields.find((f: any) => f.slug === 'CUSTOM_INVOICE_GST_NO' || f.name === 'GST No')
@@ -47,7 +47,7 @@ test.describe('Settings: company information, logo, GST numbers, payment details
   test('payment_details text is stored per company and appears on invoice view data', async () => {
     const text = 'Bank: HDFC A/C 1234567890 IFSC HDFC0000001 ' + uniq()
     await a.ok(await a.post('/company/settings', { settings: { payment_details: text } }))
-    const s = await a.ok(await a.get('/company/settings', { settings: ['payment_details'] }))
+    const s = await a.ok(await a.get('/company/settings?settings[]=payment_details'))
     expect(s.payment_details).toBe(text)
     const c = await createCustomer(a)
     const inv = await createInvoice(a, c.id)
