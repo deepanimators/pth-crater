@@ -33,6 +33,9 @@
     "group_administration": "Администрирование"
   },
   "general": {
+    "close": "Закрыть",
+    "skip_to_content": "Перейти к содержимому",
+    "toggle_menu": "Переключить меню",
     "add_company": "Добавить компанию",
     "view_pdf": "Просмотр PDF",
     "copy_pdf_url": "Скопировать ссылку на PDF",
@@ -737,7 +740,7 @@
     "no_reviews_found": "Для данного модуля пока нет отзывов!",
     "module_not_purchased": "Модуль не приобретен",
     "module_not_found": "Модуль не найден",
-    "version_not_supported": "This module version doesn't support the current version of TUC Book",
+    "version_not_supported": "The minimum required version for this module does not match. Please upgrade your TUC Book app to version: {version} to proceed.",
     "last_updated": "Последнее обновление",
     "connect_installation": "Connect your installation",
     "api_token_description": "Login to {url} and connect this installation by entering the API Token. Your purchased modules will show up here after the connection is established.",

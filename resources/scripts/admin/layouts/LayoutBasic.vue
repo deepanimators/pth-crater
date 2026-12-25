@@ -1,5 +1,18 @@
 <template>
   <div v-if="isAppLoaded" class="h-full">
+    <a
+      href="#main-content"
+      class="
+        sr-only
+        focus:not-sr-only focus:fixed focus:z-[60] focus:top-2 focus:left-2
+        focus:px-4 focus:py-2 focus:rounded focus:bg-white focus:text-primary-600
+        focus:shadow-lg
+      "
+      @click.prevent="focusMain"
+    >
+      {{ $t('general.skip_to_content') }}
+    </a>
+
     <NotificationRoot />
 
     <SiteHeader />
@@ -9,6 +22,8 @@
     <ExchangeRateBulkUpdateModal />
 
     <main
+      id="main-content"
+      tabindex="-1"
       class="h-screen h-screen-ios overflow-y-auto md:pl-56 xl:pl-64 min-h-0"
     >
       <div class="pt-20 pb-16 md:pt-16">
@@ -47,6 +62,10 @@ const companyStore = useCompanyStore()
 const isAppLoaded = computed(() => {
   return globalStore.isAppLoaded
 })
+
+function focusMain() {
+  document.getElementById('main-content')?.focus()
+}
 
 onMounted(() => {
   globalStore.bootstrap().then((res) => {

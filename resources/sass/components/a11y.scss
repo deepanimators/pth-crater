@@ -1,0 +1,32 @@
+// Accessibility and print rules (docs/enterprise-platform/13-ui-audit.md C15, C16)
+
+// Honour the OS "reduce motion" setting: no animation/transition longer than a blink, no smooth scroll.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// Printing a page (reports, ledger) prints the content, not the app chrome.
+@media print {
+  header.fixed,
+  .print-hide,
+  [role='status'][aria-live] {
+    display: none !important;
+  }
+
+  main {
+    height: auto !important;
+    overflow: visible !important;
+    padding-left: 0 !important;
+  }
+
+  .overflow-x-auto {
+    overflow: visible !important;
+  }
+}

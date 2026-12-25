@@ -1,0 +1,147 @@
+// RTL groundwork (13-ui-audit C3). <html dir="rtl"> is set from the locale (helpers/direction.js).
+//
+// Tailwind 3.0.6 (pinned in yarn.lock) has neither logical utilities (ms-/me-/ps-/pe-, 3.3+) nor an `rtl:` variant (3.1+),
+// so physical left/right utilities are mirrored here under [dir='rtl'] instead of editing ~360 templates.
+// Covers margin, padding, left/right offsets, text-align, border-l/r and rounded-l/r, plain and sm:/md:/lg:/xl:.
+// Known limits: an element that sets BOTH sides (ml-2 mr-4, left-0 right-0) is left untouched (the :not() guards);
+// space-x-*, divide-x-*, translate-x-*, float-* and icon glyphs (arrows) are not mirrored.
+// Remove this file once Tailwind >= 3.3 is adopted and templates use ms-/me-/ps-/pe-.
+
+$space: (
+  '0': 0,
+  '0\\.5': 0.125rem,
+  '1': 0.25rem,
+  '1\\.5': 0.375rem,
+  '2': 0.5rem,
+  '2\\.5': 0.625rem,
+  '3': 0.75rem,
+  '3\\.5': 0.875rem,
+  '4': 1rem,
+  '5': 1.25rem,
+  '6': 1.5rem,
+  '8': 2rem,
+  '10': 2.5rem,
+  '12': 3rem,
+  '56': 14rem,
+  '64': 16rem,
+);
+
+$radius: (
+  'none': 0,
+  'sm': 0.125rem,
+  '': 0.25rem,
+  'md': 0.375rem,
+  'lg': 0.5rem,
+  'full': 9999px,
+);
+
+$border: (
+  '': 1px,
+  '0': 0,
+  '2': 2px,
+  '4': 4px,
+  '8': 8px,
+);
+
+// $a = physical side as written in the class, $b = side it must become in RTL.
+@mixin mirror-box($prefix, $short, $prop, $a, $b) {
+  @each $k, $v in $space {
+    [dir='rtl'] .#{$prefix}#{$short}#{str-slice($a, 1, 1)}-#{$k}:not([class*='#{$short}#{str-slice($b, 1, 1)}-']) {
+      #{$prop}-#{$a}: 0;
+      #{$prop}-#{$b}: $v;
+    }
+    @if $v != 0 and $v <= 0.75rem {
+      [dir='rtl'] .#{$prefix}-#{$short}#{str-slice($a, 1, 1)}-#{$k}:not([class*='#{$short}#{str-slice($b, 1, 1)}-']) {
+        #{$prop}-#{$a}: 0;
+        #{$prop}-#{$b}: -$v;
+      }
+    }
+  }
+}
+
+@mixin mirror-all($prefix) {
+  @include mirror-box($prefix, 'm', margin, left, right);
+  @include mirror-box($prefix, 'm', margin, right, left);
+  @include mirror-box($prefix, 'p', padding, left, right);
+  @include mirror-box($prefix, 'p', padding, right, left);
+
+  [dir='rtl'] .#{$prefix}ml-auto:not([class*='mr-']) {
+    margin-left: 0;
+    margin-right: auto;
+  }
+  [dir='rtl'] .#{$prefix}mr-auto:not([class*='ml-']) {
+    margin-right: 0;
+    margin-left: auto;
+  }
+
+  @each $k, $v in $space {
+    [dir='rtl'] .#{$prefix}left-#{$k}:not([class*='right-']) {
+      left: auto;
+      right: $v;
+    }
+    [dir='rtl'] .#{$prefix}right-#{$k}:not([class*='left-']) {
+      right: auto;
+      left: $v;
+    }
+    @if $v != 0 and $v <= 0.75rem {
+      [dir='rtl'] .#{$prefix}-left-#{$k}:not([class*='right-']) {
+        left: auto;
+        right: -$v;
+      }
+      [dir='rtl'] .#{$prefix}-right-#{$k}:not([class*='left-']) {
+        right: auto;
+        left: -$v;
+      }
+    }
+  }
+
+  [dir='rtl'] .#{$prefix}text-left {
+    text-align: right;
+  }
+  [dir='rtl'] .#{$prefix}text-right {
+    text-align: left;
+  }
+
+  @each $k, $v in $border {
+    $suffix: if($k == '', '', '-#{$k}');
+    [dir='rtl'] .#{$prefix}border-l#{$suffix}:not([class*='border-r']) {
+      border-left-width: 0;
+      border-right-width: $v;
+    }
+    [dir='rtl'] .#{$prefix}border-r#{$suffix}:not([class*='border-l']) {
+      border-right-width: 0;
+      border-left-width: $v;
+    }
+  }
+
+  @each $k, $v in $radius {
+    $suffix: if($k == '', '', '-#{$k}');
+    [dir='rtl'] .#{$prefix}rounded-l#{$suffix}:not([class*='rounded-r']) {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      border-top-right-radius: $v;
+      border-bottom-right-radius: $v;
+    }
+    [dir='rtl'] .#{$prefix}rounded-r#{$suffix}:not([class*='rounded-l']) {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      border-top-left-radius: $v;
+      border-bottom-left-radius: $v;
+    }
+  }
+}
+
+@include mirror-all('');
+
+@media (min-width: 640px) {
+  @include mirror-all('sm\\:');
+}
+@media (min-width: 768px) {
+  @include mirror-all('md\\:');
+}
+@media (min-width: 1024px) {
+  @include mirror-all('lg\\:');
+}
+@media (min-width: 1280px) {
+  @include mirror-all('xl\\:');
+}

@@ -60,9 +60,8 @@ describe('i18n: web locale registry (locales.js)', () => {
   const files = readdirSync(path.join(root, TARGETS.web)).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''))
 
   it('imports only existing files', () => imported.forEach((c) => expect(files).toContain(c)))
-  // FINDING: these JSON files are complete (parity test above) but never imported by locales.js, so users
-  // cannot select them. Update this list when they get registered (the test then tells you to shrink it).
-  const KNOWN_UNREGISTERED = ['fa', 'fi', 'hi', 'id', 'lt', 'pt', 'ro', 'ru', 'sl', 'tr', 'zh']
+  // Every locale file must be registered in locales.js, otherwise users cannot select it.
+  const KNOWN_UNREGISTERED = []
   it('locale files not registered in locales.js are exactly the known list', () => {
     expect(files.filter((f) => !imported.includes(f)).sort()).toEqual(KNOWN_UNREGISTERED)
   })

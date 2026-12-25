@@ -170,7 +170,11 @@
           group
           hover:border-gray-300
         "
+        role="button"
+        tabindex="0"
+        :aria-label="$t('general.remove')"
         @click.prevent.stop="onAvatarRemove(localFiles[0])"
+        @keydown.enter.prevent.stop="onAvatarRemove(localFiles[0])"
       >
         <BaseIcon name="XIcon" class="h-4 text-xl leading-6 text-black" />
       </a>
@@ -271,7 +275,11 @@
             group
             hover:border-gray-300
           "
-          @click.prevent.stop="onFileRemove(index)"
+          role="button"
+        tabindex="0"
+        :aria-label="$t('general.remove')"
+        @click.prevent.stop="onFileRemove(index)"
+        @keydown.enter.prevent.stop="onFileRemove(index)"
         >
           <BaseIcon name="XIcon" class="h-4 text-xl leading-6 text-black" />
         </a>
@@ -369,7 +377,11 @@
             group
             hover:border-gray-300
           "
-          @click.prevent.stop="onFileRemove(index)"
+          role="button"
+        tabindex="0"
+        :aria-label="$t('general.remove')"
+        @click.prevent.stop="onFileRemove(index)"
+        @keydown.enter.prevent.stop="onFileRemove(index)"
         >
           <BaseIcon name="XIcon" class="h-4 text-xl leading-6 text-black" />
         </a>

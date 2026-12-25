@@ -33,6 +33,9 @@
     "group_administration": "관리"
   },
   "general": {
+    "close": "닫기",
+    "skip_to_content": "본문으로 건너뛰기",
+    "toggle_menu": "메뉴 전환",
     "add_company": "회사 추가",
     "view_pdf": "PDF보기",
     "copy_pdf_url": "PDF URL 복사",

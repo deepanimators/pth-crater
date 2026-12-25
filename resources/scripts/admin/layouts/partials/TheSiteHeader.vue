@@ -75,7 +75,13 @@
         md:hidden md:ml-0
         hover:bg-gray-100
       "
+      role="button"
+      tabindex="0"
+      :aria-label="$t('general.toggle_menu')"
+      :aria-expanded="globalStore.isSidebarOpen ? 'true' : 'false'"
       @click.prevent="onToggle"
+      @keydown.enter.prevent="onToggle"
+      @keydown.space.prevent="onToggle"
     >
       <BaseIcon name="MenuIcon" class="!w-6 !h-6 text-gray-500" />
     </div>

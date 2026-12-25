@@ -466,6 +466,8 @@
     "notes": "Напомене"
   },
   "login": {
+    "otp": "Unesite kod iz vaše aplikacije za autentifikaciju",
+    "otp_invalid": "Nevažeći verifikacioni kod.",
     "email": "Унесите свој е-пошту",
     "password": "Унесите лозинку",
     "invalid": "Ови акредитиви се не подударају са нашим евиденцијама.",

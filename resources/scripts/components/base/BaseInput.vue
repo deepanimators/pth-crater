@@ -88,6 +88,8 @@
     </div>
 
     <input
+      :aria-invalid="ariaInvalid"
+      :aria-describedby="ariaDescribedby"
       v-bind="$attrs"
       :type="type"
       :value="modelValue"
@@ -148,6 +150,7 @@
 
 <script setup>
 import { computed, ref, useSlots } from 'vue'
+import { useFieldError } from '@/scripts/helpers/field-error'
 
 let inheritAttrs = ref(false)
 
@@ -215,6 +218,8 @@ const props = defineProps({
 })
 
 const slots = useSlots()
+
+const { ariaInvalid, ariaDescribedby } = useFieldError(props)
 
 const emit = defineEmits(['update:modelValue'])
 

@@ -38,6 +38,28 @@ export function loginSuccess() {
 }
 
 /**
+ * The account has two-factor authentication: ask the user for a TOTP/recovery code
+ * @returns {{type: string, payload: *}}
+ */
+export function mfaRequired() {
+  return {
+    type: types.MFA_REQUIRED,
+    payload: null
+  };
+}
+
+/**
+ * Leave the two-factor step (back to the credentials form)
+ * @returns {{type: string, payload: *}}
+ */
+export function mfaCancel() {
+  return {
+    type: types.MFA_CANCEL,
+    payload: null
+  };
+}
+
+/**
  * Logout requested by the user (revokes the API token when biometric login is off)
  * @returns {{type: string, payload: *}}
  */

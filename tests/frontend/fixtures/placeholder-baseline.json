@@ -112,112 +112,16 @@
   "exchange_rate.selected_currency",
   "exchange_rate.exchange_help_text"
  ],
- "web:ar.json": [
-  "modules.version_not_supported"
- ],
- "web:cs.json": [
-  "modules.version_not_supported"
- ],
- "web:de.json": [
-  "modules.version_not_supported"
- ],
  "web:el.json": [
-  "modules.version_not_supported",
   "validation.password_min_length"
  ],
  "web:es.json": [
-  "estimates.days",
-  "estimates.months",
-  "estimates.years",
-  "invoices.days",
-  "invoices.months",
-  "invoices.years",
-  "modules.version_not_supported",
   "validation.password_length"
- ],
- "web:fa.json": [
-  "modules.version_not_supported"
- ],
- "web:fi.json": [
-  "modules.version_not_supported"
- ],
- "web:fr.json": [
-  "modules.version_not_supported"
- ],
- "web:hi.json": [
-  "modules.version_not_supported"
  ],
  "web:hr.json": [
   "validation.maximum_options_error"
  ],
- "web:id.json": [
-  "modules.version_not_supported"
- ],
- "web:it.json": [
-  "modules.version_not_supported"
- ],
- "web:ja.json": [
-  "modules.version_not_supported"
- ],
- "web:lt.json": [
-  "modules.version_not_supported"
- ],
- "web:lv.json": [
-  "modules.version_not_supported"
- ],
- "web:nl.json": [
-  "estimates.days",
-  "estimates.years",
-  "invoices.days",
-  "invoices.years",
-  "modules.version_not_supported",
-  "wizard.req.php_req_version"
- ],
- "web:pl.json": [
-  "modules.version_not_supported"
- ],
- "web:pt-br.json": [
-  "estimates.days",
-  "estimates.months",
-  "estimates.years",
-  "invoices.days",
-  "invoices.months",
-  "invoices.years",
-  "modules.version_not_supported"
- ],
- "web:pt.json": [
-  "modules.version_not_supported"
- ],
- "web:ro.json": [
-  "modules.version_not_supported"
- ],
- "web:ru.json": [
-  "modules.version_not_supported"
- ],
- "web:sk.json": [
-  "modules.version_not_supported"
- ],
- "web:sl.json": [
-  "modules.version_not_supported"
- ],
  "web:sr.json": [
-  "modules.version_not_supported",
   "validation.maximum_options_error"
- ],
- "web:sv.json": [
-  "modules.version_not_supported"
- ],
- "web:tr.json": [
-  "modules.version_not_supported"
- ],
- "web:vi.json": [
-  "estimates.months",
-  "estimates.years",
-  "invoices.months",
-  "invoices.years",
-  "modules.version_not_supported"
- ],
- "web:zh.json": [
-  "modules.version_not_supported"
  ]
 }

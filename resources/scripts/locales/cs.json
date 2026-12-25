@@ -33,6 +33,9 @@
     "group_administration": "Správa"
   },
   "general": {
+    "close": "Zavřít",
+    "skip_to_content": "Přeskočit na obsah",
+    "toggle_menu": "Přepnout nabídku",
     "add_company": "Přidat firmu",
     "view_pdf": "Zobrazit PDF",
     "copy_pdf_url": "Kopírovat adresu PDF",
@@ -737,7 +740,7 @@
     "no_reviews_found": "Pro tento modul zatím neexistují žádné recenze!",
     "module_not_purchased": "Modul není zakoupený",
     "module_not_found": "Modul nebyl nalezen",
-    "version_not_supported": "This module version doesn't support the current version of TUC Book",
+    "version_not_supported": "The minimum required version for this module does not match. Please upgrade your TUC Book app to version: {version} to proceed.",
     "last_updated": "Naposledy aktualizováno",
     "connect_installation": "Připojte vaši instalaci",
     "api_token_description": "Přihlaste se k {url} a připojte tuto instalaci zadáním API tokenu. Vaše zakoupené moduly se zde zobrazí po navázání připojení.",

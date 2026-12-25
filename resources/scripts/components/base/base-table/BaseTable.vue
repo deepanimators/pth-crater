@@ -25,12 +25,30 @@
                       'text-bold text-black': sort.fieldName === column.key,
                     },
                   ]"
+                  :aria-sort="getAriaSort(column)"
                   @click="changeSorting(column)"
                 >
-                  {{ column.label }}
+                  <button
+                    v-if="column.sortable"
+                    type="button"
+                    class="
+                      uppercase
+                      tracking-wider
+                      focus:outline-none
+                      focus-visible:ring-2
+                      focus-visible:ring-primary-500
+                      [font:inherit]
+                      [text-transform:inherit]
+                      [letter-spacing:inherit]
+                    "
+                  >
+                    {{ column.label }}
+                  </button>
+                  <template v-else>{{ column.label }}</template>
                   <span
                     v-if="sort.fieldName === column.key && sort.order === 'asc'"
                     class="asc-direction"
+                    aria-hidden="true"
                   >
                     ↑
                   </span>
@@ -39,6 +57,7 @@
                       sort.fieldName === column.key && sort.order === 'desc'
                     "
                     class="desc-direction"
+                    aria-hidden="true"
                   >
                     ↓
                   </span>
@@ -232,6 +251,12 @@ const sortedRows = computed(() => {
 
 function getColumn(columnName) {
   return tableColumns.find((column) => column.key === columnName)
+}
+
+function getAriaSort(column) {
+  if (!column.sortable) return undefined
+  if (sort.fieldName !== column.key) return 'none'
+  return sort.order === 'asc' ? 'ascending' : 'descending'
 }
 
 function getThClass(column) {

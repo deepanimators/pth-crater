@@ -18,6 +18,17 @@ import vi from './vi.json'
 import el from './el.json'
 import hr from './hr.json'
 import th from './th.json'
+import fa from './fa.json'
+import fi from './fi.json'
+import hi from './hi.json'
+import id from './id.json'
+import lt from './lt.json'
+import pt from './pt.json'
+import ro from './ro.json'
+import ru from './ru.json'
+import sl from './sl.json'
+import tr from './tr.json'
+import zh from './zh.json'
 
 export default {
   cs,
@@ -39,5 +50,16 @@ export default {
   pl,
   el,
   hr,
-  th
+  th,
+  fa,
+  fi,
+  hi,
+  id,
+  lt,
+  pt,
+  ro,
+  ru,
+  sl,
+  tr,
+  zh
 }

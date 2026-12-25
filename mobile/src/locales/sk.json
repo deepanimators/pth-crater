@@ -700,6 +700,8 @@
     "notes": "Poznámky"
   },
   "login": {
+    "otp": "Zadajte kód z vašej overovacej aplikácie",
+    "otp_invalid": "Neplatný overovací kód.",
     "email": "Emailová adresa",
     "password": "Heslo",
     "invalid": "Zlé prihlasovacie údaje",

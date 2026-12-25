@@ -1,5 +1,8 @@
 <template>
   <div
+    role="status"
+    aria-live="polite"
+    aria-atomic="false"
     class="
       fixed
       inset-0

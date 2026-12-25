@@ -17,10 +17,14 @@ describe('BaseButton', () => {
     const d = mountApp(BaseButton, { props: { disabled: true }, slots: { default: 'x' } })
     expect(d.attributes('disabled')).toBeDefined()
   })
-  it('loading shows spinner (callers pass :disabled separately; loading alone does not disable)', () => {
+  it('loading shows spinner, disables the button (no double submit) and sets aria-busy', async () => {
     const w = mountApp(BaseButton, { props: { loading: true }, slots: { default: 'x' } })
     expect(w.find('svg').exists()).toBe(true)
-    expect(w.attributes('disabled')).toBeUndefined()
+    expect(w.attributes('disabled')).toBeDefined()
+    expect(w.attributes('aria-busy')).toBe('true')
+    const idle = mountApp(BaseButton, { slots: { default: 'x' } })
+    expect(idle.attributes('disabled')).toBeUndefined()
+    expect(idle.attributes('aria-busy')).toBeUndefined()
   })
   it('rejects unknown variant (prop validator)', () => {
     const v = BaseButton.props?.variant?.validator

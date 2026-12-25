@@ -466,6 +466,8 @@
     "notes": "Notas"
   },
   "login": {
+    "otp": "Introduce el código de tu app de autenticación",
+    "otp_invalid": "Código de verificación no válido.",
     "email": "Introduzca su correo electrónico",
     "password": "Introduzca su contraseña",
     "invalid": "Estas credenciales no coinciden con nuestros registros.",

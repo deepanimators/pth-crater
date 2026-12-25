@@ -466,6 +466,8 @@
     "notes": "Piezīmes"
   },
   "login": {
+    "otp": "Ievadiet kodu no autentifikatora lietotnes",
+    "otp_invalid": "Nederīgs verifikācijas kods.",
     "email": "Ievadiet savu e-pasta adresi",
     "password": "Ievadiet paroli",
     "invalid": "Šīs pilnvaras neatbilst mūsu ierakstiem.",

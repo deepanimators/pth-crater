@@ -33,6 +33,9 @@
     "group_administration": "प्रशासन"
   },
   "general": {
+    "close": "बंद करें",
+    "skip_to_content": "सामग्री पर जाएँ",
+    "toggle_menu": "मेनू टॉगल करें",
     "add_company": "कंपनी जोड़ें",
     "view_pdf": "पीडीएफ देखें",
     "copy_pdf_url": "पीडीएफ यूआरएल कॉपी करें",
@@ -737,7 +740,7 @@
     "no_reviews_found": "इस मॉड्युल के लिए अभी तक वहां कोई समीक्षा नहीं है!",
     "module_not_purchased": "मॉड्यूल खरीदा नहीं गया",
     "module_not_found": "मॉड्यूल नहीं मिला",
-    "version_not_supported": "This module version doesn't support the current version of TUC Book",
+    "version_not_supported": "The minimum required version for this module does not match. Please upgrade your TUC Book app to version: {version} to proceed.",
     "last_updated": "अंतिम बार अद्यतन किया गया",
     "connect_installation": "अपनी स्थापना कनेक्ट करें",
     "api_token_description": "{url} में लॉग इन करें और API टोकन दर्ज करके इस इंस्टॉलेशन को कनेक्ट करें। कनेक्शन स्थापित होने के बाद आपके खरीदे गए मॉड्यूल यहां दिखाई देंगे।",

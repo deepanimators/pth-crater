@@ -28,7 +28,7 @@ Ships with the next frontend rebuild (`public/build` is committed; see CLAUDE.md
 | `gray-100` | 241 245 249 | 11 17 32 | page background |
 | `gray-200` | 226 232 240 | 38 48 68 | borders, dividers |
 | `gray-300` | 203 213 225 | 56 69 92 | strong borders |
-| `gray-400` | 148 163 184 | 130 145 168 | placeholders, icons |
+| `gray-400` | 100 116 139 | 130 145 168 | placeholders, icons |
 | `gray-500` | 100 116 139 | 148 163 184 | secondary text |
 | `gray-600` | 71 85 105 | 176 189 206 | muted body text |
 | `gray-700` | 51 65 85 | 203 213 225 | body text |

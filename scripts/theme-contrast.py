@@ -47,7 +47,7 @@ def pairs(t, name, text_primary):
         (name, 'secondary gray-500 on surface', t['c-gray-500'], s, 4.5),
         (name, 'secondary gray-500 on page bg', t['c-gray-500'], page, 4.5),
         (name, 'muted gray-600 on gray-50 row', t['c-gray-600'], t['c-gray-50'], 4.5),
-        (name, 'placeholder/icon gray-400 on surface', t['c-gray-400'], s, 3.0),
+        (name, 'placeholder/icon gray-400 on surface', t['c-gray-400'], s, 4.5),
         (name, 'border gray-200 vs surface (non-text 1.2)', t['c-gray-200'], s, 1.15),
         (name, 'brand text on surface', text_primary, s, 4.5),
         (name, 'white text on primary-500 button', WHITE, PRIMARY['primary-500'], 4.5),

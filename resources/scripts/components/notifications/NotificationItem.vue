@@ -103,9 +103,11 @@
                 ease-in-out
                 focus:outline-none
               "
+              :aria-label="$t('general.close')"
               @click="hideNotificationAction"
             >
               <svg
+                aria-hidden="true"
                 class="w-6 h-6"
                 fill="currentColor"
                 viewBox="0 0 20 20"

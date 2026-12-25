@@ -38,10 +38,26 @@ describe('error-handling.handleError', () => {
     expect(logout).toHaveBeenCalled()
   })
 
-  it('does NOT log out for 401 with another statusText (HTTP/2 has empty statusText) - documents current behaviour', () => {
+  it('logs out on 401 even when statusText is empty (HTTP/2 has no reason phrase)', () => {
     handleError({ response: { status: 401, statusText: '', data: { message: 'Unauthenticated.' } } })
-    expect(logout).not.toHaveBeenCalled()
+    expect(logout).toHaveBeenCalledTimes(1)
     expect(msgs()).toContain('Unauthenticated.')
+  })
+
+  it('logs out on 401 with an empty body and falls back to "Unauthorized"', () => {
+    handleError({ response: { status: 401, statusText: '', data: '' } })
+    expect(logout).toHaveBeenCalledTimes(1)
+    expect(msgs()).toContain('Unauthorized')
+  })
+
+  it('a 401 on the logout request itself does not trigger another logout (no loop)', () => {
+    handleError({ config: { url: '/auth/logout' }, response: { status: 401, statusText: '', data: {} } })
+    expect(logout).not.toHaveBeenCalled()
+  })
+
+  it('does not log out for a 403', () => {
+    handleError({ response: { status: 403, statusText: '', data: { message: 'Forbidden' } } })
+    expect(logout).not.toHaveBeenCalled()
   })
 
   it('shows first message of each validation error', () => {

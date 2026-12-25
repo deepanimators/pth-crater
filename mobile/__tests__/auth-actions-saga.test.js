@@ -118,27 +118,87 @@ describe('forgot password saga', () => {
 });
 
 describe('MFA on mobile login', () => {
-  // The web API answers 403 {error:'mfa_required'} on protected routes for MFA accounts
-  // (see resources/scripts/admin/views/settings/security/MfaChallenge.vue). The mobile login
-  // saga has no MFA step: no screen/saga/service mentions mfa/otp/challenge (docs/enterprise-platform/04-mobile-audit.md M2).
-  it.skip('BUG: mobile login has no MFA step - a 403 mfa_required after login must prompt for a TOTP code and POST /mfa/challenge', async () => {
-    req.login.mockResolvedValue({token: 'abc'});
-    fetchBootstrap.mockImplementation(function*() {
-      throw {status: 403, data: {error: 'mfa_required'}};
-    });
+  // Backend contract (Mobile/AuthController::login): accounts with TOTP enrolled get 422
+  // {errors: {otp: ['mfa_required']}} until a valid TOTP/recovery code is sent as `otp` together with the
+  // credentials; a wrong code answers {errors: {otp: ['Invalid verification code.']}}. Tokens are only minted after MFA.
+  const mfaError = msg => ({status: 422, data: {message: 'The given data was invalid.', errors: {otp: [msg]}}});
+
+  it('mfa_required: asks for a code (MFA_REQUIRED), no token, not logged in, no error toast, callback fires', async () => {
+    req.login.mockRejectedValueOnce(mfaError('mfa_required'));
+    const onResult = jest.fn();
+    showNotification.mockClear();
     const {store, flush, types: seen} = makeStore();
-    store.dispatch(actions.login({username: 'a@b.co', password: 'password1'}, jest.fn()));
+    store.dispatch(actions.login({username: 'a@b.co', password: 'password1'}, onResult));
     await flush();
-    // expected: an MFA challenge is requested and the user is NOT reported as logged in yet
-    expect(seen()).toContain('auth/MFA_REQUIRED');
+    expect(seen()).toContain(types.MFA_REQUIRED);
     expect(seen()).not.toContain(types.LOGIN_SUCCESS);
+    expect(seen()).not.toContain(types.SAVE_ID_TOKEN);
+    expect(showNotification).not.toHaveBeenCalled();
+    expect(onResult).toHaveBeenCalledTimes(1);
   });
 
-  it('documents current behaviour: no mfa code anywhere in the auth store (will fail once MFA is added)', () => {
+  it('second submit sends the code with the credentials and completes login', async () => {
+    req.login.mockResolvedValueOnce({token: 'abc'});
+    fetchBootstrap.mockImplementation(function*() {});
+    const {store, flush, types: seen} = makeStore();
+    store.dispatch(actions.login({username: 'a@b.co', password: 'password1', otp: '123456'}, jest.fn()));
+    await flush();
+    expect(req.login).toHaveBeenLastCalledWith({username: 'a@b.co', password: 'password1', otp: '123456'});
+    expect(seen()).toEqual(expect.arrayContaining([types.SAVE_ID_TOKEN, types.LOGIN_SUCCESS]));
+    expect(seen()).not.toContain(types.MFA_REQUIRED);
+  });
+
+  it('wrong code: dedicated error toast, stays on the MFA step (no MFA_CANCEL, no login)', async () => {
+    req.login.mockRejectedValueOnce(mfaError('Invalid verification code.'));
+    showNotification.mockClear();
+    const {store, flush, types: seen} = makeStore();
+    store.dispatch(actions.login({username: 'a@b.co', password: 'password1', otp: '000000'}, jest.fn()));
+    await flush();
+    expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({type: 'error'}));
+    expect(seen()).not.toContain(types.LOGIN_SUCCESS);
+    expect(seen()).not.toContain(types.MFA_CANCEL);
+  });
+
+  it('other 422s (bad password) still show the generic invalid-credentials error and do not ask for a code', async () => {
+    req.login.mockRejectedValueOnce({status: 422, data: {errors: {email: ['The provided credentials are incorrect.']}}});
+    const {store, flush, types: seen} = makeStore();
+    store.dispatch(actions.login({username: 'a@b.co', password: 'x'}, jest.fn()));
+    await flush();
+    expect(seen()).not.toContain(types.MFA_REQUIRED);
+  });
+
+  it('action creators + reducer: MFA_REQUIRED sets the flag, MFA_CANCEL/LOGIN_SUCCESS/LOGOUT_SUCCESS clear it', () => {
+    const reducer = require('@/stores/auth/reducer').default;
+    expect(actions.mfaRequired()).toEqual({type: types.MFA_REQUIRED, payload: null});
+    expect(actions.mfaCancel()).toEqual({type: types.MFA_CANCEL, payload: null});
+    let s = reducer(undefined, actions.mfaRequired());
+    expect(s.mfaRequired).toBe(true);
+    expect(reducer(s, actions.mfaCancel()).mfaRequired).toBe(false);
+    expect(reducer(s, actions.loginSuccess()).mfaRequired).toBe(false);
+    expect(reducer(s, actions.logoutSuccess()).mfaRequired).toBe(false);
+  });
+
+  it('validator: otp is required only while the MFA step is shown', () => {
+    const {loginValidator} = require('@/stores/auth/validator');
+    const base = {username: 'a@b.co', password: 'password1'};
+    expect(loginValidator(base, {}).otp).toBeUndefined();
+    expect(loginValidator({...base, otp: ''}, {mfaRequired: true}).otp).toBeTruthy();
+    expect(loginValidator({...base, otp: '123456'}, {mfaRequired: true}).otp).toBeFalsy();
+  });
+
+  it('selector reads the flag', () => {
+    const {mfaRequiredSelector} = require('@/stores/auth/selectors');
+    expect(mfaRequiredSelector({auth: {mfaRequired: true}})).toBe(true);
+    expect(mfaRequiredSelector({auth: {}})).toBe(false);
+    expect(mfaRequiredSelector({})).toBe(false);
+  });
+
+  it('login screen renders the otp field only in the MFA step (source contract)', () => {
     const fs = require('fs');
     const path = require('path');
-    const dir = path.join(__dirname, '../src/stores/auth');
-    const text = fs.readdirSync(dir).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
-    expect(/mfa|totp|challenge/i.test(text)).toBe(false);
+    const src = fs.readFileSync(path.join(__dirname, '../src/screens/auth/login/login.js'), 'utf8');
+    expect(src).toMatch(/mfaRequired && \(\s*<Field\s+name="otp"/);
+    expect(src).toMatch(/login\.otp/);
+    expect(src).toMatch(/mfaCancel/);
   });
 });
