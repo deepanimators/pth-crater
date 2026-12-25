@@ -152,17 +152,6 @@ class PlaidController extends AccountingController
         return response()->json($totals);
     }
 
-    /**
-     * Webhook receiver (public route). STUB: acknowledges only. TODO before production use: verify the
-     * `Plaid-Verification` JWT (ES256, key from /webhook_verification_key/get, body SHA-256 claim) and then
-     * queue a sync for the item in `item_id`. Until configured it answers 501.
-     */
-    public function webhook(Request $request, PlaidClient $plaid)
-    {
-        if (! $plaid->configured()) {
-            return $this->notConfigured();
-        }
-
-        return response()->json(['received' => true]);
-    }
+    // The public Plaid webhook stub was removed (audit S-10 / P2-4): it only acknowledged and never verified the
+    // `Plaid-Verification` JWT. Re-introduce it together with ES256 verification when Plaid webhooks are needed.
 }

@@ -17,6 +17,7 @@ class UploadModuleController extends Controller
     public function __invoke(UploadModuleRequest $request)
     {
         $this->authorize('manage modules');
+        $this->authorize('platform admin');
 
         \Crater\Support\Modules\RemoteInstallGuard::check();
 

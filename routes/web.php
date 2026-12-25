@@ -20,25 +20,14 @@ use Crater\Http\Controllers\V1\PDF\InvoicePdfController;
 use Crater\Http\Controllers\V1\PDF\PaymentPdfController;
 use Crater\Models\Company;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 
 // Module Asset Includes
 // ----------------------------------------------
 
 // Serve uploaded media from the configured media disk (there is no public/storage symlink on Vercel).
-Route::get('/storage/{path}', function (string $path) {
-    // never expose backups or probe files, and refuse path tricks
-    abort_if(
-        preg_match('#(^|/)\.\.?(/|$)#', $path) || preg_match('#^(backups|__crater_check|__disk-check)/#', $path),
-        404
-    );
-
-    $disk = Storage::disk(config('media-library.disk_name'));
-
-    abort_unless($disk->exists($path), 404);
-
-    return $disk->response($path, null, ['Cache-Control' => 'public, max-age=86400']);
-})->where('path', '.*');
+// Authorised in MediaController: public logo collection, signed temporary URLs, or an authenticated
+// member of the owning company. The route name is used to mint signed URLs (AppUrlGenerator).
+Route::get('/storage/{path}', \Crater\Http\Controllers\V1\MediaController::class)->where('path', '.*')->name('media.storage');
 
 // Licence refresh trigger for Vercel Cron (guarded by CRON_SECRET; 404 when unset)
 Route::get('/internal/modules/refresh', InternalRefreshController::class);

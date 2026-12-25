@@ -12,6 +12,7 @@ class DisconnectModuleController extends Controller
     public function __invoke(Request $request, EntitlementService $entitlements)
     {
         $this->authorize('manage modules');
+        $this->authorize('platform admin');
 
         $entitlements->disconnect();
 

@@ -17,6 +17,7 @@ class DownloadModuleController extends Controller
     public function __invoke(Request $request)
     {
         $this->authorize('manage modules');
+        $this->authorize('platform admin');
 
         \Crater\Support\Modules\RemoteInstallGuard::check();
 

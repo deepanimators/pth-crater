@@ -4,6 +4,7 @@ namespace Crater\Policies;
 
 use Crater\Models\Company;
 use Crater\Models\User;
+use Crater\Support\PlatformAdmin;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Silber\Bouncer\BouncerFacade;
 
@@ -22,11 +23,7 @@ class SettingsPolicy
 
     public function manageBackups(User $user)
     {
-        if ($user->isOwner()) {
-            return true;
-        }
-
-        return false;
+        return PlatformAdmin::check($user);
     }
 
     public function manageAccounting(User $user)
@@ -51,28 +48,21 @@ class SettingsPolicy
 
     public function manageFileDisk(User $user)
     {
-        if ($user->isOwner()) {
-            return true;
-        }
-
-        return false;
+        return PlatformAdmin::check($user);
     }
 
     public function manageEmailConfig(User $user)
     {
-        if ($user->isOwner()) {
-            return true;
-        }
-
-        return false;
+        return PlatformAdmin::check($user);
     }
 
     public function manageSettings(User $user)
     {
-        if ($user->isOwner()) {
-            return true;
-        }
+        return PlatformAdmin::check($user);
+    }
 
-        return false;
+    public function platformAdmin(User $user)
+    {
+        return PlatformAdmin::check($user);
     }
 }

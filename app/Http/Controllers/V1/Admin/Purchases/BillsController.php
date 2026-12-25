@@ -88,7 +88,7 @@ class BillsController extends PurchasesController
 
         $bill = Bill::whereCompany()->findOrFail($id);
 
-        $request->validate(['file' => ['required', 'file', 'max:48']]);   // KB: the hosting edge rejects larger bodies
+        $request->validate(['file' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:48']]);   // KB: the hosting edge rejects larger bodies
 
         $media = $bill->addMediaFromRequest('file')->toMediaCollection('attachments');
 

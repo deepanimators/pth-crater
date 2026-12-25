@@ -7,6 +7,7 @@ use Crater\Http\Requests\MailEnvironmentRequest;
 use Crater\Mail\TestMail;
 use Crater\Models\Setting;
 use Crater\Space\EnvironmentManager;
+use Crater\Support\PlatformAdmin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Mail;
@@ -35,6 +36,13 @@ class MailConfigurationController extends Controller
     {
         $this->authorize('manage email config');
 
+        // the browser only ever sees masked secrets: keep the stored value when it is sent back untouched
+        foreach (['mail_password' => 'mail.password', 'mail_mailgun_secret' => 'services.mailgun.secret', 'mail_ses_secret' => 'services.ses.secret'] as $field => $cfg) {
+            if ($request->input($field) === PlatformAdmin::MASK) {
+                $request->merge([$field => config($cfg)]);
+            }
+        }
+
         $setting = Setting::getSetting('profile_complete');
         $results = $this->environmentManager->saveMailVariables($request);
 
@@ -54,15 +62,15 @@ class MailConfigurationController extends Controller
             'mail_host' => config('mail.host'),
             'mail_port' => config('mail.port'),
             'mail_username' => config('mail.username'),
-            'mail_password' => config('mail.password'),
+            'mail_password' => config('mail.password') ? PlatformAdmin::MASK : null,
             'mail_encryption' => config('mail.encryption'),
             'from_name' => config('mail.from.name'),
             'from_mail' => config('mail.from.address'),
             'mail_mailgun_endpoint' => config('services.mailgun.endpoint'),
             'mail_mailgun_domain' => config('services.mailgun.domain'),
-            'mail_mailgun_secret' => config('services.mailgun.secret'),
+            'mail_mailgun_secret' => config('services.mailgun.secret') ? PlatformAdmin::MASK : null,
             'mail_ses_key' => config('services.ses.key'),
-            'mail_ses_secret' => config('services.ses.secret'),
+            'mail_ses_secret' => config('services.ses.secret') ? PlatformAdmin::MASK : null,
         ];
 
 

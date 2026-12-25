@@ -30,7 +30,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // Rate limiter counters (throttle:180,1 and SecurityThrottle) must live in a shared store (audit F5).
+        $this->app->singleton(\Illuminate\Cache\RateLimiter::class, function ($app) {
+            return new \Illuminate\Cache\RateLimiter(\Crater\Support\ThrottleStore::cache());
+        });
     }
 
     public function addMenus()

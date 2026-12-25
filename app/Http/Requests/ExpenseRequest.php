@@ -54,8 +54,8 @@ class ExpenseRequest extends FormRequest
             'attachment_receipt' => [
                 'nullable',
                 'file',
-                'mimes:jpg,png,pdf,doc,docx,xls,xlsx,ppt,pptx',
-                'max:20000'
+                'mimes:jpg,jpeg,png,pdf',
+                'max:48' // KB: the hosting edge rejects request bodies above ~64 KB
             ]
         ];
 
