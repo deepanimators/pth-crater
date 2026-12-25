@@ -24,9 +24,7 @@ class RolesController extends Controller
         $roles = Role::when($request->has('orderByField'), function ($query) use ($request) {
             return $query->orderBy($request['orderByField'], $request['orderBy']);
         })
-            ->when($request->company_id, function ($query) use ($request) {
-                return $query->where('scope', $request->company_id);
-            })
+            ->where('scope', $this->rolesScope($request))
             ->get();
 
         return RoleResource::collection($roles);
@@ -101,6 +99,20 @@ class RolesController extends Controller
         return response()->json([
             'success' => true
         ]);
+    }
+
+    /**
+     * Roles are only ever listed for the current company, or for another company the user owns.
+     */
+    private function rolesScope(Request $request)
+    {
+        $companyId = $request->company_id;
+
+        if ($companyId && in_array((int) $companyId, $request->user()->ownedCompanyIds(), true)) {
+            return $companyId;
+        }
+
+        return $request->header('company');
     }
 
     private function syncAbilities(RoleRequest $request, $role)

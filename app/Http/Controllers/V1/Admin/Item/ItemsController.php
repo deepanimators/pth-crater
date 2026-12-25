@@ -93,7 +93,7 @@ class ItemsController extends Controller
     {
         $this->authorize('delete multiple items');
 
-        Item::destroy($request->ids);
+        Item::whereCompany()->whereIn('id', $request->ids)->get()->each->delete();
 
         return response()->json([
             'success' => true,

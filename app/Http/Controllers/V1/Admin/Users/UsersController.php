@@ -26,6 +26,7 @@ class UsersController extends Controller
         $user = $request->user();
 
         $users = User::with(['currency', 'companies.address', 'media'])
+            ->whereCompanyMember()
             ->applyFilters($request->all())
             ->where('id', '<>', $user->id)
             ->latest()
@@ -33,7 +34,7 @@ class UsersController extends Controller
 
         return UserResource::collection($users)
             ->additional(['meta' => [
-                'user_total_count' => User::count(),
+                'user_total_count' => User::whereCompanyMember()->count(),
             ]]);
     }
 

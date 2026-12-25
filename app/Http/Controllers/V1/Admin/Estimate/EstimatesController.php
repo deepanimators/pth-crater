@@ -73,7 +73,7 @@ class EstimatesController extends Controller
     {
         $this->authorize('delete multiple estimates');
 
-        Estimate::destroy($request->ids);
+        Estimate::whereCompany()->whereIn('id', $request->ids)->get()->each->delete();
 
         return response()->json([
             'success' => true,

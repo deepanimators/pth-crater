@@ -265,7 +265,11 @@ class Payment extends Model implements HasMedia
     public static function deletePayments($ids)
     {
         foreach ($ids as $id) {
-            $payment = Payment::find($id);
+            $payment = Payment::whereCompany()->find($id);
+
+            if (! $payment) {
+                continue; // foreign/unknown id: ignored (tenant isolation)
+            }
 
             PaymentAdvanceService::assertDeletable($payment);
 

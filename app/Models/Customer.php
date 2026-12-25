@@ -136,7 +136,11 @@ class Customer extends Authenticatable implements HasMedia
     public static function deleteCustomers($ids)
     {
         foreach ($ids as $id) {
-            $customer = self::find($id);
+            $customer = self::whereCompany()->find($id);
+
+            if (! $customer) {
+                continue; // foreign/unknown id: ignored (tenant isolation)
+            }
 
             if ($customer->estimates()->exists()) {
                 $customer->estimates()->delete();
