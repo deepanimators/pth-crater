@@ -97,6 +97,14 @@ class SchedulerRunner
             'usage_flush' => function () {
                 return app(UsageReporter::class)->flush($this->timeLeft());
             },
+            // module public-api: signed outbound webhooks (outbox drain, retries with backoff)
+            'webhook_deliveries' => function () {
+                if (! class_exists(\Modules\PublicApi\Support\WebhookDispatcher::class)) {
+                    return ['skipped' => 'module_missing'];
+                }
+
+                return (new \Modules\PublicApi\Support\WebhookDispatcher())->drain(min(25, $this->timeLeft()));
+            },
             'housekeeping' => function () {
                 return $this->housekeeping();
             },

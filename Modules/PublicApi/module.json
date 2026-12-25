@@ -1,0 +1,51 @@
+{
+  "name": "PublicApi",
+  "alias": "public-api",
+  "slug": "public-api",
+  "version": "1.0.0",
+  "description": "Public REST API (scoped API keys, /api/public/v1) and signed outbound webhooks.",
+  "keywords": [
+    "api",
+    "webhooks",
+    "integrations"
+  ],
+  "priority": 30,
+  "providers": [
+    "Modules\\PublicApi\\Providers\\PublicApiServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": [],
+    "optional": [],
+    "category": "integrations",
+    "scope": "company",
+    "abilities": [],
+    "menu": [],
+    "settings_tabs": [],
+    "frontend": {},
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": [
+        "public_api_keys",
+        "public_api_webhook_endpoints",
+        "public_api_webhook_deliveries",
+        "public_api_webhook_attempts"
+      ]
+    },
+    "feature_flags": [],
+    "commerce": {
+      "sku": "tb-public-api",
+      "plans": [
+        "pro"
+      ],
+      "trial_days": 14,
+      "meter": null
+    },
+    "on_disable": "hidden",
+    "export_always": false,
+    "status": "active"
+  }
+}
