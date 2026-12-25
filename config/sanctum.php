@@ -26,7 +26,11 @@ return [
     |
     */
 
-    'expiration' => env('SANCTUM_TOKEN_EXPIRATION') ? (int) env('SANCTUM_TOKEN_EXPIRATION') : null,
+    // Default 365 days (measured from token creation, so only tokens older than a year stop working on deploy).
+    // Rollout: tighten via env (e.g. 129600 = 90 days) once mobile users have had time to re-login; 0 = never expire.
+    'expiration' => env('SANCTUM_TOKEN_EXPIRATION') !== null && env('SANCTUM_TOKEN_EXPIRATION') !== ''
+        ? ((int) env('SANCTUM_TOKEN_EXPIRATION') ?: null)
+        : 525600,
 
     /*
     |--------------------------------------------------------------------------

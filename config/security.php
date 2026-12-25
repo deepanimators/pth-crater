@@ -13,6 +13,8 @@ return [
         // ...but only after this date (Y-m-d) so admins have a grace period. Empty = immediately.
         'grace_until' => env('SECURITY_MFA_GRACE_UNTIL'),
         'issuer' => env('SECURITY_MFA_ISSUER', 'TUC Book'),
+        // Per-company switch: company setting `enforce_mfa_for_admins` = YES enforces for that company's
+        // owner/admins even when the global flag above is off (see EnforceMfa).
     ],
 
     'password' => [
@@ -44,7 +46,13 @@ return [
         ],
     ],
 
+    // Cache store used for rate-limit counters and login lockout. null = the default store, but never `array`
+    // (it resets every request) outside local/testing: then the `database` store (table `cache`) is used.
+    'throttle_store' => env('SECURITY_THROTTLE_STORE'),
+
     'headers' => [
         'csp_enforce' => env('SECURITY_CSP_ENFORCE', false), // false = Report-Only (recommended first)
+        'hsts_max_age' => (int) env('SECURITY_HSTS_MAX_AGE', 31536000), // seconds; 0 disables HSTS
+        'hsts_subdomains' => env('SECURITY_HSTS_SUBDOMAINS', false), // enable only when every subdomain serves HTTPS
     ],
 ];

@@ -8,6 +8,9 @@ return [
      */
     'disk_name' => env('MEDIA_DISK', 'public'),
 
+    // Lifetime (minutes) of temporary signed /storage URLs for non-public media (receipts, attachments, avatars).
+    'signed_url_ttl_minutes' => env('MEDIA_SIGNED_URL_TTL', 720),
+
     /*
      * The maximum file size of an item in bytes.
      * Adding a larger file will result in an exception.

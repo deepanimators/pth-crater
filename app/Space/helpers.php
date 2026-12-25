@@ -222,3 +222,14 @@ function pdf_logo_attrs($dataUri, $maxWidth = 220, $maxHeight = 60)
 
     return 'width="'.round($info[0] * $scale).'" height="'.round($info[1] * $scale).'"';
 }
+
+if (! function_exists('safe_upload_name')) {
+    /** Client-supplied upload name reduced to a harmless basename (no paths, no odd characters, bounded length). */
+    function safe_upload_name($name): string
+    {
+        $name = preg_replace('/[^A-Za-z0-9._-]+/', '_', basename(str_replace('\\', '/', (string) $name)));
+        $name = ltrim((string) $name, '.');
+
+        return substr($name !== '' ? $name : 'upload', -100);
+    }
+}

@@ -27,6 +27,12 @@ class SecurityHeaders
         $set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
         $set('X-Frame-Options', 'SAMEORIGIN');
 
+        // HSTS only over HTTPS (Vercel terminates TLS; TrustProxies makes isSecure() true) and never in local/testing.
+        if (config('security.headers.hsts_max_age') > 0 && $request->isSecure() && ! app()->environment(['local', 'testing'])) {
+            $set('Strict-Transport-Security', 'max-age='.(int) config('security.headers.hsts_max_age')
+                .(config('security.headers.hsts_subdomains') ? '; includeSubDomains' : ''));
+        }
+
         $policy = implode('; ', [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'",

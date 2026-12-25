@@ -96,8 +96,8 @@ class CustomerProfileRequest extends FormRequest
             'customer_avatar' => [
                 'nullable',
                 'file',
-                'mimes:gif,jpg,png',
-                'max:20000'
+                'mimes:gif,jpg,jpeg,png',
+                'max:48' // KB: the hosting edge rejects request bodies above ~64 KB
             ]
         ];
     }

@@ -27,7 +27,7 @@ class CompanyLogoRequest extends FormRequest
         return [
             'company_logo' => [
                 'nullable',
-                new Base64Mime(['gif', 'jpg', 'png'])
+                new Base64Mime(['gif', 'jpg', 'png'], 48 * 1024)
             ]
         ];
     }

@@ -17,6 +17,7 @@ class UnzipModuleController extends Controller
     public function __invoke(UnzipUpdateRequest $request)
     {
         $this->authorize('manage modules');
+        $this->authorize('platform admin');
 
         \Crater\Support\Modules\RemoteInstallGuard::check();
 

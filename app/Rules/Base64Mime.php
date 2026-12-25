@@ -10,14 +10,18 @@ class Base64Mime implements Rule
 
     private $extensions;
 
+    /** Maximum decoded size in bytes (null = unlimited). */
+    private $maxBytes;
+
     /**
      * Create a new rule instance.
      *
      * @return void
      */
-    public function __construct(array $extensions)
+    public function __construct(array $extensions, ?int $maxBytes = null)
     {
         $this->extensions = $extensions;
+        $this->maxBytes = $maxBytes;
     }
 
     /**
@@ -50,7 +54,11 @@ class Base64Mime implements Rule
         }
 
         try {
-            $data = base64_decode($data[1]);
+            $data = base64_decode($data[1], true);
+
+            if ($data === false || ($this->maxBytes !== null && strlen($data) > $this->maxBytes)) {
+                return false;
+            }
             $f = finfo_open();
             $result = finfo_buffer($f, $data, FILEINFO_EXTENSION);
 

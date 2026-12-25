@@ -57,6 +57,18 @@ Everything else below is agent-reported and unverified unless noted.
 | P3 | Low | Tests | No tests for ledger, banking, purchases, audit, backup services (being addressed by test agents) | 01 F19 |
 | P3 | Low | Docs | `file-disks.md`, throttle doc, AGENTS.md contradict code; `ai-enterprise/01` baseline stale | 01 §6, 07 |
 
+### Status update 2026-12-25 (branch `worktree-agent-a5d93f45a5cba6ad7`, not deployed)
+
+| ID | Status | What changed / what is still open |
+|---|---|---|
+| P1-1 | Done in code, needs env | `platform admin` gate (`config/platform.php`, `PLATFORM_ADMIN_EMAILS`, default deny) now guards file disks, backups, global `GET/POST /settings`, mail config (read + write), marketplace connect/disconnect and the legacy module install endpoints. `GET /mail/config` masks SMTP/SES/Mailgun secrets (masked value sent back on save keeps the stored secret). Open: UI still shows these menu entries to owners (they get 403); `file_disks` still has no `company_id`; whole-DB backups are platform-wide by design. |
+| P1-3 | Done in code, needs env/migration | Limiter + lockout use `Crater\Support\ThrottleStore` (`SECURITY_THROTTLE_STORE`, auto `database` when `CACHE_DRIVER=array` outside local, falls back if table missing); migration `2026_12_26_130000_create_cache_table`. Open: verify 429 on 6th login against the deployed config. |
+| P1-4 | Done in code | `/storage/{path}` -> `MediaController`: `logo` collection public; everything else needs a valid signed URL (minted by `AppUrlGenerator`, TTL `MEDIA_SIGNED_URL_TTL`, default 12h, hour-rounded) or an authenticated member of the owning company (customer: own avatar/documents). Open: `Invoices/<number>.pdf` key collision across tenants is not fixed (path generator unchanged); named-PDF authorisation matches by file name. |
+| P1-5 | Partially done | Harness removed. Root cause NOT confirmed in commits `780a622c..247de9a1` (hypothesis: prepared statements behind pgbouncer), so no PDO option was changed; documented in `BankAccountsController::store`. Open: try `PDO::ATTR_EMULATE_PREPARES` / unpooled host on the Neon test branch and add a create-bank-account test there. |
+| P1-8 | Done in code | `SESSION_SECURE_COOKIE` defaults true outside local/testing; HSTS (`SECURITY_HSTS_MAX_AGE`, `SECURITY_HSTS_SUBDOMAINS`) added to `SecurityHeaders` (nosniff/Referrer-Policy already existed). Open: cookie sessions are still not server-side revocable. |
+| P2-4 | Done | `update/*` routes registered only when `UpdatesGuard::inPlaceAllowed()` (local); Plaid webhook stub removed; `installation/*` routes kept (blocked by `redirect-if-installed` on an installed system). Uploads: receipts/avatars/bill attachments limited to 48 KB and jpg/png(/gif/pdf); base64 rule checks decoded size; client file names sanitised (`safe_upload_name`). |
+| Related | P0-5 partly | Per-company setting `enforce_mfa_for_admins` = YES (or `SECURITY_MFA_ENFORCE_ADMINS`) enforces MFA enrolment; Sanctum token expiry default 365 days (`SANCTUM_TOKEN_EXPIRATION` minutes). Rollout: see `docs/enterprise-platform/12-hardening-rollout.md`. Also fixed `Invoice::applyFilters` `paid_status` bug (F-misc). |
+
 ## 4. Feature gaps vs market (from 07/08)
 
 Table-stakes, in order: (1) e-invoice IRN+QR via GSP; (2) e-way bill; (3) GSTR-2B/IMS + ITC reconciliation;

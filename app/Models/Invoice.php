@@ -260,7 +260,7 @@ class Invoice extends Model implements HasMedia
         }
 
         if ($filters->get('paid_status')) {
-            $query->wherePaidStatus($filters->get('status'));
+            $query->wherePaidStatus($filters->get('paid_status'));
         }
 
         if ($filters->get('invoice_id')) {

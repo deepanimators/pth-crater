@@ -4,7 +4,7 @@ namespace Crater\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Crater\Support\ThrottleStore;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -42,7 +42,7 @@ class SecurityThrottle
 
             $response = $next($request);
             if ($isLogin) {
-                $response->getStatusCode() >= 400 ? $this->fail($identity) : Cache::forget("sec:fail:{$identity}");
+                $response->getStatusCode() >= 400 ? $this->fail($identity) : ThrottleStore::cache()->forget("sec:fail:{$identity}");
             }
 
             return $response;
@@ -53,7 +53,7 @@ class SecurityThrottle
 
     private function lockedFor(string $identity): int
     {
-        $until = (int) Cache::get("sec:lock:{$identity}", 0);
+        $until = (int) ThrottleStore::cache()->get("sec:lock:{$identity}", 0);
 
         return max(0, $until - time());
     }
@@ -62,11 +62,11 @@ class SecurityThrottle
     {
         $cfg = config('security.login_lockout');
         $free = (int) $cfg['free_attempts'];
-        $n = (int) Cache::get("sec:fail:{$identity}", 0) + 1;
-        Cache::put("sec:fail:{$identity}", $n, now()->addMinutes($cfg['window_minutes']));
+        $n = (int) ThrottleStore::cache()->get("sec:fail:{$identity}", 0) + 1;
+        ThrottleStore::cache()->put("sec:fail:{$identity}", $n, now()->addMinutes($cfg['window_minutes']));
         if ($n >= $free) {
             $minutes = min((int) $cfg['max_minutes'], (int) $cfg['base_minutes'] * (2 ** intdiv($n - $free, 1)));
-            Cache::put("sec:lock:{$identity}", time() + $minutes * 60, now()->addMinutes($minutes));
+            ThrottleStore::cache()->put("sec:lock:{$identity}", time() + $minutes * 60, now()->addMinutes($minutes));
         }
     }
 

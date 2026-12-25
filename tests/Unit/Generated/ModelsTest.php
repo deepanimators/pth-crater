@@ -104,9 +104,6 @@ class ModelsTest extends SqliteTestCase
         $this->row('invoices', ['company_id' => 1, 'invoice_number' => 'P', 'status' => 'SENT', 'paid_status' => 'PAID']);
         $this->row('invoices', ['company_id' => 1, 'invoice_number' => 'U', 'status' => 'SENT', 'paid_status' => 'UNPAID']);
         $got = Invoice::applyFilters(['paid_status' => 'PAID'])->pluck('invoice_number')->all();
-        if ($got !== ['P']) {
-            $this->markTestSkipped('BUG: app/Models/Invoice.php:262-263 scopeApplyFilters passes $filters->get(\'status\') (not paid_status) to wherePaidStatus(), so ?paid_status=PAID filters on NULL. Got '.json_encode($got).'. Test auto-passes once fixed.');
-        }
         $this->assertSame(['P'], $got);
     }
 

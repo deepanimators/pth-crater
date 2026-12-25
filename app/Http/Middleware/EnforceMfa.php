@@ -37,11 +37,27 @@ class EnforceMfa
             return response()->json(['error' => 'mfa_required', 'message' => 'Two-factor verification required.'], 403);
         }
 
-        if (! $mfa && config('security.mfa.enforce_for_admins') && $this->graceOver() && $this->isPrivileged($user)) {
+        if (! $mfa && $this->enforcedForAdmins($user) && $this->graceOver() && $this->isPrivileged($user)) {
             return response()->json(['error' => 'mfa_enrolment_required', 'message' => 'Two-factor authentication must be set up for this role.'], 403);
         }
 
         return $next($request);
+    }
+
+    /** Global env flag, or company setting `enforce_mfa_for_admins` = YES on any company the user belongs to
+     *  (not the client-supplied `company` header, which could be spoofed to dodge enforcement). */
+    private function enforcedForAdmins($user): bool
+    {
+        if (config('security.mfa.enforce_for_admins')) {
+            return true;
+        }
+        foreach (\DB::table('user_company')->where('user_id', $user->id)->pluck('company_id') as $companyId) {
+            if (\Crater\Models\CompanySetting::getSetting('enforce_mfa_for_admins', $companyId) === 'YES') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function graceOver(): bool

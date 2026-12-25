@@ -28,12 +28,12 @@ class AvatarRequest extends FormRequest
             'admin_avatar' => [
                 'nullable',
                 'file',
-                'mimes:gif,jpg,png',
-                'max:20000'
+                'mimes:gif,jpg,jpeg,png',
+                'max:48' // KB: the hosting edge rejects request bodies above ~64 KB
             ],
             'avatar' => [
                 'nullable',
-                new Base64Mime(['gif', 'jpg', 'png'])
+                new Base64Mime(['gif', 'jpg', 'png'], 48 * 1024)
             ]
         ];
     }

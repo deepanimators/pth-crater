@@ -103,11 +103,13 @@ class BankAccountsController extends AccountingController
 
         $data = $request->validate($this->rules());
 
-        $trace = [];
-        DB::listen(function ($q) use (&$trace) {
-            $trace[] = substr(preg_replace('/\s+/', ' ', $q->sql), 0, 70);
-        });
-
+        // KNOWN ISSUE (audit F7 / P1-5, root cause NOT confirmed): on the pooled Neon (pgbouncer, transaction
+        // pooling) host, creating a bank account failed. Diagnostics (commits 780a622c..247de9a1, since removed)
+        // pointed at server-side prepared statements across statements inside one transaction (suspected
+        // `DEALLOCATE pdo_stmt_...` / prepared-statement name reuse behind pgbouncer) but no commit records a
+        // confirmed cause or fix. No PDO option was changed because that would affect every query; candidates
+        // to try on the Neon test branch: `PDO::ATTR_EMULATE_PREPARES => true` in the pgsql `options`, or run
+        // ledger writes on the unpooled host. See docs/enterprise-platform/00-enterprise-platform-master-plan.md P1-5.
         try {
             $account = $service->create($this->companyId(), $data);
         } catch (LedgerException $e) {
@@ -115,171 +117,6 @@ class BankAccountsController extends AccountingController
         } catch (\Throwable $e) {
             // Vercel keeps only the stack tail of an exception; one short line keeps the cause readable.
             error_log('bank-account create failed: '.get_class($e).': '.substr(preg_replace('/\s+/', ' ', $e->getMessage()), 0, 400).' @ '.basename($e->getFile()).':'.$e->getLine());
-            error_log('bank-account create trace (level '.DB::transactionLevel().'): '.implode(' | ', array_slice($trace, -8)));
-            $cid = (int) $request->header('company');
-            $steps = [
-                'plain-eq' => function () use ($cid) { return Account::where('company_id', $cid)->where('code', '1000')->count(); },
-                'plain-between-str' => function () use ($cid) { return Account::where('company_id', $cid)->whereBetween('code', ['1130', '1199'])->count(); },
-                'plain-between-int' => function () use ($cid) { return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); },
-                'tx-between-int' => function () use ($cid) { return DB::transaction(function () use ($cid) { return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); }); },
-                'tx-eq-then-between-int' => function () use ($cid) { return DB::transaction(function () use ($cid) { Account::where('company_id', $cid)->where('code', '1000')->first(); return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); }); },
-                'tx-id-then-between' => function () use ($cid) { return DB::transaction(function () use ($cid) { Account::where('company_id', $cid)->where('code', '1000')->value('id'); return Account::where('company_id', $cid)->whereBetween('code', [1130, 1199])->count(); }); },
-                'tx-star-then-select1' => function () use ($cid) { return DB::transaction(function () use ($cid) { Account::where('company_id', $cid)->where('code', '1000')->first(); return DB::selectOne('select 1 as one')->one; }); },
-                'tx-star-then-pdo' => function () use ($cid) {
-                    return DB::transaction(function () use ($cid) {
-                        $pdo = DB::getPdo();
-                        $st = $pdo->prepare('select * from accounts where company_id = ? and code = ? limit 1');
-                        $st->execute([$cid, '1000']);
-                        $n = count($st->fetchAll());
-                        $e1 = json_encode($st->errorInfo());
-                        $r = $pdo->query('select 1');
-                        $e2 = $r ? 'ok' : json_encode($pdo->errorInfo());
-
-                        return "rows $n err1 $e1 next $e2";
-                    });
-                },
-            ];
-            $variants = [
-                'v-star-limit-binds' => ['select * from accounts where company_id = ? and code = ? limit 1', [$cid, '1000']],
-                'v-star-limit-strbinds' => ['select * from accounts where company_id = ? and code = ? limit 1', [(string) $cid, '1000']],
-                'v-id-limit-binds' => ['select id from accounts where company_id = ? and code = ? limit 1', [$cid, '1000']],
-                'v-id-nolimit-binds' => ['select id from accounts where company_id = ? and code = ?', [$cid, '1000']],
-                'v-id-limit-company-only' => ['select id from accounts where company_id = ? limit 1', [$cid]],
-                'v-id-limit-nobinds' => ['select id from accounts limit 1', []],
-                'v-count-binds' => ['select count(*) from accounts where company_id = ? and code = ?', [$cid, '1000']],
-            ];
-            $two = function () {
-                return DB::transaction(function () {
-                    DB::select('select 1 as a');
-
-                    return DB::selectOne('select 2 as b')->b;
-                });
-            };
-            $steps['w-two-selects-as-is'] = $two;
-            $steps['w-two-selects-emulated'] = function () use ($two) {
-                $pdo = DB::getPdo();
-                $pdo->setAttribute(\PDO::ATTR_EMULATE_PREPARES, true);
-                try {
-                    return $two();
-                } finally {
-                    $pdo->setAttribute(\PDO::ATTR_EMULATE_PREPARES, false);
-                }
-            };
-            $steps['w-two-selects-after-reconnect'] = function () use ($two) {
-                DB::reconnect();
-
-                return $two();
-            };
-            $steps['w-two-raw-prepared'] = function () {
-                return DB::transaction(function () {
-                    $pdo = DB::getPdo();
-                    $a = $pdo->prepare('select 1 as a');
-                    $a->execute();
-                    $a->fetchAll();
-                    $b = $pdo->prepare('select 2 as b');
-                    $b->execute();
-
-                    return json_encode($b->fetchAll());
-                });
-            };
-            $steps['w-two-selects-again'] = $two;
-            $steps['w-two-selects-writepdo'] = function () {
-                return DB::transaction(function () {
-                    DB::select('select 1 as a', [], false);
-
-                    return DB::selectOne('select 2 as b', [], false)->b;
-                });
-            };
-            $steps['w-two-statements'] = function () {
-                return DB::transaction(function () {
-                    DB::statement('select 1');
-
-                    return DB::statement('select 2') ? 'ok' : 'no';
-                });
-            };
-            $steps['w-two-raw-fetchobj'] = function () {
-                return DB::transaction(function () {
-                    $pdo = DB::getPdo();
-                    $a = $pdo->prepare('select 1 as a');
-                    $a->setFetchMode(\PDO::FETCH_OBJ);
-                    $a->execute();
-                    $a->fetchAll();
-                    $b = $pdo->prepare('select 2 as b');
-                    $b->setFetchMode(\PDO::FETCH_OBJ);
-                    $b->execute();
-
-                    return json_encode($b->fetchAll());
-                });
-            };
-            $steps['w-laravel-then-rawquery'] = function () {
-                return DB::transaction(function () {
-                    DB::select('select 1 as a');
-                    $r = DB::getPdo()->query('select 2');
-
-                    return $r ? 'raw ok' : json_encode(DB::getPdo()->errorInfo());
-                });
-            };
-            $steps['h-two-selects-disable-prepares'] = function () use ($two) {
-                $pdo = DB::getPdo();
-                $pdo->setAttribute(\PDO::PGSQL_ATTR_DISABLE_PREPARES, true);
-                try {
-                    return $two();
-                } finally {
-                    $pdo->setAttribute(\PDO::PGSQL_ATTR_DISABLE_PREPARES, false);
-                }
-            };
-            $steps['h-raw-unset-then-query'] = function () {
-                return DB::transaction(function () {
-                    $pdo = DB::getPdo();
-                    $st = $pdo->prepare('select 1 as a');
-                    $st->execute();
-                    $st->fetchAll();
-                    unset($st);
-                    $r = $pdo->query('select 2');
-
-                    return $r ? 'ok' : json_encode($pdo->errorInfo());
-                });
-            };
-            $steps['h-deallocate-probe'] = function () {
-                $pdo = DB::getPdo();
-                $out = ['ver' => $pdo->query('show server_version')->fetchColumn()];
-                $out['before'] = $pdo->query('select count(*) from pg_prepared_statements')->fetchColumn();
-                try {
-                    $pdo->exec('DEALLOCATE pdo_stmt_00000001');
-                    $out['dealloc'] = 'ok';
-                } catch (\Throwable $e) {
-                    $out['dealloc'] = substr(preg_replace('/\s+/', ' ', $e->getMessage()), 0, 160);
-                }
-
-                return json_encode($out);
-            };
-            $steps['w-pdo-attrs'] = function () {
-                $pdo = DB::getPdo();
-
-                return json_encode([
-                    'emulate' => $pdo->getAttribute(\PDO::ATTR_EMULATE_PREPARES),
-                    'stringify' => $pdo->getAttribute(\PDO::ATTR_STRINGIFY_FETCHES),
-                    'errmode' => $pdo->getAttribute(\PDO::ATTR_ERRMODE),
-                    'same_read' => DB::connection()->getReadPdo() === $pdo,
-                    'ver' => $pdo->getAttribute(\PDO::ATTR_SERVER_VERSION),
-                ]);
-            };
-            foreach ($variants as $name => [$sql, $binds]) {
-                $steps['tx-'.$name] = function () use ($sql, $binds) {
-                    return DB::transaction(function () use ($sql, $binds) {
-                        DB::select($sql, $binds);
-
-                        return DB::selectOne('select 1 as one')->one;
-                    });
-                };
-            }
-            foreach ($steps as $name => $fn) {
-                try {
-                    error_log('bank-account diag '.$name.': ok '.$fn());
-                } catch (\Throwable $d) {
-                    error_log('bank-account diag '.$name.': FAIL '.substr(preg_replace('/\s+/', ' ', $d->getMessage()), 0, 300));
-                }
-            }
 
             return response()->json(['success' => false, 'error' => 'bank_account_create_failed', 'message' => 'The bank account could not be saved. Please try again; if it keeps failing contact support.'], 500);
         }

@@ -27,7 +27,7 @@ class UploadExpenseReceiptRequest extends FormRequest
         return [
             'attachment_receipt' => [
                 'nullable',
-                new Base64Mime(['gif', 'jpg', 'png'])
+                new Base64Mime(['gif', 'jpg', 'png', 'pdf'], 48 * 1024)
             ]
         ];
     }

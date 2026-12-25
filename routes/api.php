@@ -204,9 +204,6 @@ Route::prefix('/v1')->group(function () {
     });
 
 
-    // Plaid webhook (public by design; inert until Plaid is configured, see PlaidController::webhook)
-    Route::post('/accounting/plaid/webhook', [PlaidController::class, 'webhook']);
-
     // Marketplace -> platform webhooks (signed with the install secret; see MarketplaceWebhookController)
     Route::post('/marketplace/webhook', \Crater\Http\Controllers\V1\Admin\Modules\MarketplaceWebhookController::class)->middleware('throttle:60,1');
 
@@ -579,17 +576,21 @@ Route::prefix('/v1')->group(function () {
 
         Route::get('/check/update', CheckVersionController::class);
 
-        Route::post('/update/download', DownloadUpdateController::class);
+        // In-place update steps write into the code tree: only registered on a developer machine
+        // (UPDATES_ALLOW_IN_PLACE=true and APP_ENV=local). On production they do not exist (audit P2-4).
+        if (\Crater\Support\Updates\UpdatesGuard::inPlaceAllowed()) {
+            Route::post('/update/download', DownloadUpdateController::class);
 
-        Route::post('/update/unzip', UnzipUpdateController::class);
+            Route::post('/update/unzip', UnzipUpdateController::class);
 
-        Route::post('/update/copy', CopyFilesController::class);
+            Route::post('/update/copy', CopyFilesController::class);
 
-        Route::post('/update/delete', DeleteFilesController::class);
+            Route::post('/update/delete', DeleteFilesController::class);
 
-        Route::post('/update/migrate', MigrateUpdateController::class);
+            Route::post('/update/migrate', MigrateUpdateController::class);
 
-        Route::post('/update/finish', FinishUpdateController::class);
+            Route::post('/update/finish', FinishUpdateController::class);
+        }
 
         // Companies
         //-------------------------------------------------

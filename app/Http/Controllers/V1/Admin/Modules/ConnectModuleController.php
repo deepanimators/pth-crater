@@ -12,6 +12,7 @@ class ConnectModuleController extends Controller
     public function __invoke(Request $request, EntitlementService $entitlements)
     {
         $this->authorize('manage modules');
+        $this->authorize('platform admin');
 
         $request->validate(['api_token' => ['required', 'string', 'min:16', 'max:512']]);
 

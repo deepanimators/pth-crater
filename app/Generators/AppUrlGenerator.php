@@ -18,7 +18,18 @@ class AppUrlGenerator extends DefaultUrlGenerator
             return parent::getUrl();
         }
 
-        return url('/storage/'.$this->getPathRelativeToRoot());
+        $path = $this->getPathRelativeToRoot();
+
+        // Everything except the public `logo` collection gets a temporary signed URL (audit F6).
+        // Expiry is rounded up to the hour so the URL is stable (browser cache) within that hour.
+        if (isset($this->media) && ! in_array($this->media->collection_name, \Crater\Http\Controllers\V1\MediaController::PUBLIC_COLLECTIONS, true)) {
+            $ttl = max(5, (int) config('media-library.signed_url_ttl_minutes', 720));
+            $expires = now()->addMinutes($ttl)->startOfHour()->addHour();
+
+            return \Illuminate\Support\Facades\URL::temporarySignedRoute('media.storage', $expires, ['path' => $path]);
+        }
+
+        return url('/storage/'.$path);
     }
 
     /**
