@@ -451,6 +451,9 @@ Route::prefix('/v1')->group(function () {
 
             Route::get('/tally/export', \Crater\Http\Controllers\V1\Admin\Gst\TallyExportController::class);
 
+            // Enterprise modules (routes live next to their code; each gated by ->middleware('module:<slug>'))
+            require base_path('Modules/TallyImport/routes.php');
+
             Route::prefix('/tax')->group(function () {
                 Route::post('/sections/seed', [\Crater\Http\Controllers\V1\Admin\Tax\DeductionSectionsController::class, 'seed']);
                 Route::post('/sections/{kind}/calculate', [\Crater\Http\Controllers\V1\Admin\Tax\DeductionSectionsController::class, 'calculate'])->where('kind', 'tds|tcs');

@@ -130,6 +130,18 @@ class LedgerService
 
     protected function nextNumber(int $companyId): string
     {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            // sqlite (tests) has no regex operator
+            $max = 0;
+            foreach (DB::table('journal_entries')->where('company_id', $companyId)->pluck('number') as $number) {
+                if (preg_match('/^JE-(\d+)$/', $number, $m)) {
+                    $max = max($max, (int) $m[1]);
+                }
+            }
+
+            return 'JE-'.str_pad((string) ($max + 1), 6, '0', STR_PAD_LEFT);
+        }
+
         $max = DB::table('journal_entries')
             ->where('company_id', $companyId)
             ->whereRaw("number ~ '^JE-[0-9]+$'")
