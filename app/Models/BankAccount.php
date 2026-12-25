@@ -2,10 +2,12 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class BankAccount extends Model
 {
+    use BelongsToTenant;
     protected $guarded = ['id'];
 
     protected $hidden = ['access_token_encrypted', 'cursor'];

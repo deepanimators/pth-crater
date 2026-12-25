@@ -2,11 +2,13 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CustomField extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
 
     protected $guarded = [

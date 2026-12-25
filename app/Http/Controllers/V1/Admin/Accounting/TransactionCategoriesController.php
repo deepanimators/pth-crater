@@ -18,6 +18,11 @@ use Illuminate\Validation\Rule;
  */
 class TransactionCategoriesController extends AccountingController
 {
+    protected function module(): string
+    {
+        return 'banking';
+    }
+
     protected const PARENT = ['expense' => '5200', 'income' => '4000', 'liability' => '2000', 'equity' => '3000'];
     protected const START = ['expense' => 5330, 'income' => 4200, 'liability' => 2310, 'equity' => 3300];
     protected const END = ['expense' => 5890, 'income' => 4890, 'liability' => 2390, 'equity' => 3890];

@@ -207,7 +207,7 @@ Route::prefix('/v1')->group(function () {
     // Marketplace -> platform webhooks (signed with the install secret; see MarketplaceWebhookController)
     Route::post('/marketplace/webhook', \Crater\Http\Controllers\V1\Admin\Modules\MarketplaceWebhookController::class)->middleware('throttle:60,1');
 
-    Route::middleware(['auth:sanctum', 'mfa', 'company', 'idempotent'])->group(function () {
+    Route::middleware(['auth:sanctum', 'mfa', 'company', 'tenant', 'idempotent'])->group(function () {
         Route::middleware(['bouncer', 'read-only-role'])->group(function () {
 
             // Bootstrap

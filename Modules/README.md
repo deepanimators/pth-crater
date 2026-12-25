@@ -8,3 +8,6 @@ The five manifests here are currently *declared only* ("status": "declared"): th
 Licence gating already applies through the `module:<slug>` route middleware.
 
 See docs/modules/05-kernel-implementation.md.
+
+`Privacy/` (slug `privacy`) is the first module that ships real code under `Modules/` (provider, routes, models, services, migration);
+see docs/enterprise-platform/14-platform-security-features.md.

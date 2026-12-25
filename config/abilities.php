@@ -374,6 +374,31 @@ return [
             "model" => null,
         ],
 
+        // Granular module abilities (config/rbac.php): <action>-<module>
+        ["name" => "create accounting", "ability" => "create-accounting", "model" => null, "depends_on" => ['view-accounting']],
+        ["name" => "edit accounting", "ability" => "edit-accounting", "model" => null, "depends_on" => ['view-accounting']],
+        ["name" => "delete accounting", "ability" => "delete-accounting", "model" => null, "depends_on" => ['view-accounting']],
+        ["name" => "approve accounting", "ability" => "approve-accounting", "model" => null, "depends_on" => ['view-accounting']],
+        ["name" => "export accounting", "ability" => "export-accounting", "model" => null, "depends_on" => ['view-accounting']],
+        ["name" => "view purchases", "ability" => "view-purchases", "model" => null],
+        ["name" => "create purchases", "ability" => "create-purchases", "model" => null, "depends_on" => ['view-purchases']],
+        ["name" => "edit purchases", "ability" => "edit-purchases", "model" => null, "depends_on" => ['view-purchases']],
+        ["name" => "delete purchases", "ability" => "delete-purchases", "model" => null, "depends_on" => ['view-purchases']],
+        ["name" => "approve purchases", "ability" => "approve-purchases", "model" => null, "depends_on" => ['view-purchases']],
+        ["name" => "export purchases", "ability" => "export-purchases", "model" => null, "depends_on" => ['view-purchases']],
+        ["name" => "view banking", "ability" => "view-banking", "model" => null],
+        ["name" => "create banking", "ability" => "create-banking", "model" => null, "depends_on" => ['view-banking']],
+        ["name" => "edit banking", "ability" => "edit-banking", "model" => null, "depends_on" => ['view-banking']],
+        ["name" => "delete banking", "ability" => "delete-banking", "model" => null, "depends_on" => ['view-banking']],
+        ["name" => "approve banking", "ability" => "approve-banking", "model" => null, "depends_on" => ['view-banking']],
+        ["name" => "export banking", "ability" => "export-banking", "model" => null, "depends_on" => ['view-banking']],
+        ["name" => "export audit log", "ability" => "export-audit-log", "model" => null, "depends_on" => ['view-audit-log']],
+        ["name" => "view privacy", "ability" => "view-privacy", "model" => null],
+        ["name" => "create privacy", "ability" => "create-privacy", "model" => null, "depends_on" => ['view-privacy']],
+        ["name" => "edit privacy", "ability" => "edit-privacy", "model" => null, "depends_on" => ['view-privacy']],
+        ["name" => "approve privacy", "ability" => "approve-privacy", "model" => null, "depends_on" => ['view-privacy']],
+        ["name" => "export privacy", "ability" => "export-privacy", "model" => null, "depends_on" => ['view-privacy']],
+
         // Exchange Rate Provider
         [
             "name" => "view exchange rate provider",

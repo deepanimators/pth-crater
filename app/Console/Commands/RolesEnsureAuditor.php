@@ -41,6 +41,6 @@ class RolesEnsureAuditor extends Command
 
     private function isReadOnly(string $ability): bool
     {
-        return strpos($ability, 'view-') === 0 || $ability === 'dashboard';
+        return strpos($ability, 'view-') === 0 || strpos($ability, 'export-') === 0 || $ability === 'dashboard';
     }
 }

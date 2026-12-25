@@ -14,6 +14,11 @@ use Illuminate\Validation\Rule;
 
 class BankTransactionsController extends AccountingController
 {
+    protected function module(): string
+    {
+        return 'banking';
+    }
+
     protected const WITH = ['bankAccount:id,name', 'categoryAccount:id,code,name', 'suggestedAccount:id,code,name'];
 
     public function index(Request $request)

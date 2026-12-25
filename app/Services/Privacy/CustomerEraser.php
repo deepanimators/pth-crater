@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
 class CustomerEraser
 {
     /** @return array{customer:array,actions:array<string,int>} planned (dry run) or executed counts */
-    public function run(int $companyId, int $customerId, bool $execute, bool $dropGstin = false, string $reason = ''): array
+    public function run(int $companyId, int $customerId, bool $execute, bool $dropGstin = false, string $reason = '', bool $record = true): array
     {
         $customer = DB::table('customers')->where('company_id', $companyId)->where('id', $customerId)->first();
         if (! $customer) {
@@ -39,7 +39,7 @@ class CustomerEraser
             return ['customer' => $info, 'actions' => $actions, 'executed' => false];
         }
 
-        DB::transaction(function () use ($companyId, $customerId, $dropGstin, $reason, $customer, $actions) {
+        DB::transaction(function () use ($companyId, $customerId, $dropGstin, $reason, $customer, $actions, $record) {
             $update = [
                 'name' => 'Erased customer #'.$customerId,
                 'email' => null,
@@ -77,7 +77,7 @@ class CustomerEraser
 
             $this->emailLogQuery($customerId)->update(['to' => 'erased@invalid', 'body' => '[erased]', 'updated_at' => now()]);
 
-            if (Schema::hasTable('privacy_requests')) {
+            if ($record && Schema::hasTable('privacy_requests')) {
                 DB::table('privacy_requests')->insert([
                     'company_id' => $companyId, 'subject_type' => 'customer', 'subject_id' => $customerId, 'type' => 'ERASURE',
                     'status' => 'completed', 'summary' => json_encode(['reason' => $reason, 'actions' => $actions]),

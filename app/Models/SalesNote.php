@@ -2,6 +2,7 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class SalesNote extends Model
 {
+    use BelongsToTenant;
     public const TYPE_CREDIT = 'CREDIT';
     public const TYPE_DEBIT = 'DEBIT';
 

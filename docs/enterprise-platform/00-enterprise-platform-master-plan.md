@@ -90,6 +90,17 @@ Each fix turned a documented `BUG:` skip in `tests/Feature/{Api,SecurityExtra,Mo
 | Company slug | Done | `slug` unique validation in `CompanyRequest` (no DB unique index yet: existing duplicates would break the migration). |
 | Unscoped ids | Done | `BankImportService`, `CategorizationService`, `PostingService::replace`, `BankAccountsController` (destroy / foreign ledger id = 422 instead of 500) are now company scoped; Purchases controllers were already scoped. |
 
+### Status update 2026-12-27 (branch `worktree-agent-a547ca7e490a7b4e9`, not deployed): RLS, granular RBAC, DPDP module
+
+Details, rollout and test commands: `14-platform-security-features.md`. Status words: CODE-DONE = in repo and tested on sqlite, needs the Neon TEST branch or owner action before production.
+
+| ID | Status | What is in the repo | What is still needed |
+|---|---|---|---|
+| P2-3 tenant scope | CODE-DONE (off by default) | `BelongsToTenant` trait + `TenantScope` on 28 tenant-owned models, `tenant` middleware sets `TenantContext` from the authorised `company` header; env `TENANT_SCOPE` (default false) | Turn on in staging, watch for cross-company admin paths (ownership transfer, company switcher), then production |
+| P2-3 RLS | CODE-DONE (off by default, Postgres-only, UNVERIFIED on Postgres) | Inert policies migration (every `company_id` table except login-time ones), `RlsPostgresConnection` (`set_config(..., true)` after BEGIN, per-query short transaction when no transaction is open), `rls:apply status|enable|disable`, env `RLS_ENFORCE` (default false), `tenant-bypass` on `/internal/*` | Backup, Neon TEST branch dry run, least-privilege app role without BYPASSRLS, enable table by table (phase 1 = ledger + banking), audit_logs phase 1b needs the null-company chain bypass |
+| P2-3 RBAC | CODE-DONE | Abilities `view/create/edit/delete/approve/export-<module>` for accounting, purchases, banking, audit-log, privacy; templates Owner, Admin, Accountant, Viewer, Auditor, Sales (`roles:seed-templates`, also on company creation); Accounting/Banking/Purchases/Audit controllers use them, owners unchanged; role editor lists the abilities automatically (API driven) | Run `roles:seed-templates` per company after deploy; set `RBAC_LEGACY_FALLBACK=false` once old Auditor roles are refreshed; the Vue role editor groups the new abilities under "Common" (no front-end build was done) |
+| P2-5 DPDP | CODE-DONE (module `privacy`, not deployed) | Consent log, request workflow (access, correction, erasure, nominee) with SLA clock, breach register with 72 h clock, transfer register, retention settings + due report, tenant-scoped export, anonymising erasure, all audit-logged | Migration on the unpooled host after a backup; legal review of the clocks (configurable) and of the anonymisation scope; UI pages (API only); retention enforcement job; known gap: model observers write customer e-mail/phone into the append-only audit log |
+
 ## 4. Feature gaps vs market (from 07/08)
 
 Table-stakes, in order: (1) e-invoice IRN+QR via GSP; (2) e-way bill; (3) GSTR-2B/IMS + ITC reconciliation;

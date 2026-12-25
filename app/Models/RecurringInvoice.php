@@ -2,6 +2,7 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Carbon\Carbon;
 use Crater\Http\Requests\RecurringInvoiceRequest;
 use Crater\Services\SerialNumberFormatter;
@@ -13,6 +14,7 @@ use Vinkla\Hashids\Facades\Hashids;
 
 class RecurringInvoice extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
     use HasCustomFieldsTrait;
 

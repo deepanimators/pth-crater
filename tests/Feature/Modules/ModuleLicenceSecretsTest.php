@@ -135,7 +135,7 @@ class ModuleLicenceSecretsTest extends PlatformTestCase
     {
         $registry = new ModuleRegistry();
         $this->assertSame([], $registry->errors());
-        $this->assertEqualsCanonicalizing(['accounting', 'banking', 'purchases', 'audit-log', 'ai-assistant'], array_keys($registry->all()));
+        $this->assertEqualsCanonicalizing(['accounting', 'banking', 'purchases', 'audit-log', 'ai-assistant', 'privacy'], array_keys($registry->all()));
         foreach (glob(base_path('Modules/*/module.json')) as $file) {
             $j = json_decode(file_get_contents($file), true);
             $this->assertIsArray($j, $file.' is not valid JSON');

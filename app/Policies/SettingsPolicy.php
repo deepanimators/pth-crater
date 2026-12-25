@@ -5,6 +5,7 @@ namespace Crater\Policies;
 use Crater\Models\Company;
 use Crater\Models\User;
 use Crater\Support\PlatformAdmin;
+use Crater\Support\Rbac\Rbac;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Silber\Bouncer\BouncerFacade;
 
@@ -26,9 +27,10 @@ class SettingsPolicy
         return PlatformAdmin::check($user);
     }
 
+    /** Owner, or a member whose role grants edit-accounting (granular RBAC, config/rbac.php). */
     public function manageAccounting(User $user)
     {
-        return $user->isOwner();
+        return Rbac::allows($user, 'accounting', 'edit');
     }
 
     public function viewAccounting(User $user)
@@ -38,12 +40,17 @@ class SettingsPolicy
 
     public function managePurchases(User $user)
     {
-        return $user->isOwner();
+        return Rbac::allows($user, 'purchases', 'edit');
     }
 
     public function viewAuditLog(User $user)
     {
         return $user->isOwner() || BouncerFacade::can('view-audit-log');
+    }
+
+    public function exportAuditLog(User $user)
+    {
+        return Rbac::allows($user, 'audit-log', 'export');
     }
 
     public function manageFileDisk(User $user)

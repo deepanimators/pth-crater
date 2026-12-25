@@ -16,6 +16,11 @@ use Illuminate\Support\Facades\DB;
 
 class BankAccountsController extends AccountingController
 {
+    protected function module(): string
+    {
+        return 'banking';
+    }
+
     public function index(Request $request, BankReconciliationService $recon)
     {
         $this->guard();

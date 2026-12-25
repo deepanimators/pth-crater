@@ -2,6 +2,7 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Carbon\Carbon;
 use Crater\Notifications\CustomerMailResetPasswordNotification;
 use Crater\Traits\HasCustomFieldsTrait;
@@ -15,6 +16,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Customer extends Authenticatable implements HasMedia
 {
+    use BelongsToTenant;
     use HasApiTokens;
     use Notifiable;
     use InteractsWithMedia;

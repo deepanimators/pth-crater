@@ -30,13 +30,13 @@ use Illuminate\Support\Facades\Route;
 Route::get('/storage/{path}', \Crater\Http\Controllers\V1\MediaController::class)->where('path', '.*')->name('media.storage');
 
 // Licence refresh trigger for Vercel Cron (guarded by CRON_SECRET; 404 when unset)
-Route::get('/internal/modules/refresh', InternalRefreshController::class);
+Route::get('/internal/modules/refresh', InternalRefreshController::class)->middleware('tenant-bypass');
 
 // HTTP scheduler (recurring invoices, overdue sweeps, licence refresh, usage flush); same CRON_SECRET guard
-Route::match(['GET', 'POST'], '/internal/cron/run', \Crater\Http\Controllers\V1\Admin\InternalCronController::class);
+Route::match(['GET', 'POST'], '/internal/cron/run', \Crater\Http\Controllers\V1\Admin\InternalCronController::class)->middleware('tenant-bypass');
 
 // Scheduled encrypted DB backup trigger (external cron; guarded by BACKUP_CRON_SECRET, 404 when unset)
-Route::match(['GET', 'POST'], '/internal/cron/backup', \Crater\Http\Controllers\V1\Admin\InternalBackupController::class);
+Route::match(['GET', 'POST'], '/internal/cron/backup', \Crater\Http\Controllers\V1\Admin\InternalBackupController::class)->middleware('tenant-bypass');
 
 // Uptime probe: DB ping only, no secrets and no tenant data
 Route::get('/health', \Crater\Http\Controllers\HealthController::class);

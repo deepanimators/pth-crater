@@ -1,0 +1,59 @@
+{
+  "name": "Privacy",
+  "alias": "privacy",
+  "slug": "privacy",
+  "version": "1.0.0",
+  "description": "DPDP Act 2023 toolkit: consent log, data-principal requests with SLA clock, breach register with notification clock, cross-border transfer register, retention policies, tenant-scoped export and anonymising erasure.",
+  "keywords": [
+    "privacy",
+    "dpdp",
+    "compliance"
+  ],
+  "priority": 45,
+  "providers": [
+    "Modules\\Privacy\\Providers\\PrivacyServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": [],
+    "optional": [],
+    "category": "compliance",
+    "scope": "company",
+    "abilities": [
+      {
+        "name": "view privacy",
+        "title": "View privacy register",
+        "owner_only": false
+      }
+    ],
+    "menu": [],
+    "settings_tabs": [],
+    "frontend": {},
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": [
+        "privacy_consents",
+        "privacy_requests",
+        "privacy_breaches",
+        "privacy_transfers",
+        "privacy_retention_policies"
+      ]
+    },
+    "feature_flags": [],
+    "commerce": {
+      "sku": "tb-privacy",
+      "plans": [
+        "starter",
+        "pro"
+      ],
+      "trial_days": 14,
+      "meter": null
+    },
+    "on_disable": "readonly",
+    "export_always": true,
+    "status": "implemented"
+  }
+}

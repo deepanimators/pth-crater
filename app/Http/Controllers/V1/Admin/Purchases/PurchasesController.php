@@ -4,10 +4,11 @@ namespace Crater\Http\Controllers\V1\Admin\Purchases;
 
 use Crater\Http\Controllers\Controller;
 use Crater\Services\Purchases\PurchaseException;
+use Crater\Support\Rbac\Rbac;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Shared base for purchases & payables endpoints: owner-only, uniform JSON errors.
+ * Shared base for purchases & payables endpoints: module RBAC (owner always allowed), uniform JSON errors.
  */
 abstract class PurchasesController extends Controller
 {
@@ -16,9 +17,10 @@ abstract class PurchasesController extends Controller
         return (int) request()->header('company');
     }
 
-    protected function guard(): void
+    /** Granular RBAC: the owner always passes; others need <action>-purchases (action derived from the HTTP verb, or given). */
+    protected function guard(?string $action = null): void
     {
-        $this->authorize('manage purchases');
+        Rbac::authorize(request()->user(), 'purchases', $action ?? Rbac::actionFor(request()));
     }
 
     protected function fail(string $message, string $error = 'validation_failed', int $status = 422): JsonResponse

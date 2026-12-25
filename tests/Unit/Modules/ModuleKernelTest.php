@@ -555,7 +555,7 @@ class ModuleKernelTest extends TestCase
 
         $out = $catalogue->list(3);
         $this->assertFalse($out['meta']['connected']);
-        $this->assertCount(5, $out['data']);
+        $this->assertCount(6, $out['data']);
         $accounting = collect($out['data'])->firstWhere('slug', 'accounting');
         $this->assertSame('locked', $accounting['status']);
         $this->assertTrue($accounting['bundled']);
@@ -569,7 +569,7 @@ class ModuleKernelTest extends TestCase
         $out = app(\Crater\Support\Modules\ModuleCatalogue::class)->list(3);
         $this->assertTrue($out['meta']['connected']);
         $this->assertNotNull($out['meta']['error']);
-        $this->assertCount(5, $out['data']);
+        $this->assertCount(6, $out['data']);
 
         // connected and healthy → remote data merged (prices in major units, remote-only modules listed)
         Http::swap(new \Illuminate\Http\Client\Factory());
