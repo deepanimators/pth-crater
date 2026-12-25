@@ -111,6 +111,7 @@
 
         <div class="signature">Authorized Signature ___________________________</div>
     </div>
+@include('app.pdf.invoice.partials.einvoice')
 </body>
 
 </html>

@@ -446,6 +446,7 @@
             @endif
         </div>
     </div>
+@include('app.pdf.invoice.partials.einvoice')
 </body>
 
 </html>

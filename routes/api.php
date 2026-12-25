@@ -449,6 +449,9 @@ Route::prefix('/v1')->group(function () {
                 Route::get('/reports/{report}', [\Crater\Http\Controllers\V1\Admin\Gst\GstReportsController::class, 'show'])->where('report', 'gstr1|gstr3b');
             });
 
+            // GST compliance module (GSP: e-invoice, e-way bill, GSTR-2B/IMS, GSTR JSON export, TDS 26Q) - licensed, owner only
+            Route::prefix('/gst-compliance')->middleware('module:gst-compliance')->group(base_path('Modules/GstCompliance/Routes/api.php'));
+
             Route::get('/tally/export', \Crater\Http\Controllers\V1\Admin\Gst\TallyExportController::class);
 
             // Enterprise modules (routes live next to their code; each gated by ->middleware('module:<slug>'))

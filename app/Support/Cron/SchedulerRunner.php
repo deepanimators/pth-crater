@@ -110,6 +110,12 @@ class SchedulerRunner
 
                 return (new \Modules\PublicApi\Support\WebhookDispatcher())->drain(min(25, $this->timeLeft()));
             },
+            'gst_compliance' => function () {
+                // GSP outbox (e-invoice / e-way bill / IMS retries) + e-way bill expiry sweep; gated per company inside
+                return class_exists(\Modules\GstCompliance\Outbox\OutboxRunner::class)
+                    ? \Modules\GstCompliance\Outbox\OutboxRunner::run($this->timeLeft())
+                    : ['skipped' => 'module_missing'];
+            },
             'housekeeping' => function () {
                 return $this->housekeeping();
             },
