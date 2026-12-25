@@ -1,0 +1,127 @@
+# TUC Book — Enterprise Platform Master Plan
+
+Date: 2026-12-25. Synthesises docs 01–10 (and test reports 11a–11e when present). Nothing here has been
+implemented; every item is a proposal. Status of claims: findings cite file:line in the linked docs; two Critical
+tenant findings were re-verified by hand (see "Verified" below). Competitor/pricing facts are mostly third-party or
+background knowledge and must be re-checked before external use.
+
+## 1. Executive summary
+
+TUC Book is a capable India-focused invoicing/accounting SaaS with a real module kernel, GL, banking, purchases,
+AI assistant and a hash-chained audit log. It is **not yet enterprise-grade**. Blockers are, in order:
+
+1. **Tenant isolation holes** (cross-tenant user management and bulk deletes) — data-integrity and breach risk.
+2. **No safety net**: no automated backups, no restore drill, every `master` commit deploys to production on Hobby
+   with no rollback/staging, no error tracking or alerting.
+3. **Controls that probably do nothing in production**: rate limits/login lockout on a per-instance/array cache,
+   MFA optional, unauthenticated `/storage/{path}`, platform-global settings editable by any tenant owner.
+4. **End-of-life stack and 156 composer advisories** (Laravel 8, PHP 8.1).
+5. **Missing table-stakes India features**: e-invoice (IRN), e-way bill, GSTR-2B/ITC reconciliation, Tally import,
+   inventory/COGS, approval workflows, public API/webhooks.
+6. **Platform limits**: Vercel Hobby (non-commercial terms, no queues/cron, 4.5 MB / 64 KB), no India data residency.
+
+Differentiators to keep: audit-logged AI that understands GST/TDS, per-customer Bill of Supply, per-module
+licensing marketplace, minor-unit money, tamper-evident audit log.
+
+## 2. Verified by hand (this session)
+
+- `app/Http/Requests/UserRequest.php:43-48`: `companies.*.id` rule is only `required` — no `exists`/ownership check.
+- `app/Models/Invoice.php:774-786`: `deleteInvoices($ids)` loops `self::find($id)` with no company scope.
+Everything else below is agent-reported and unverified unless noted.
+
+## 3. Prioritised findings (cross-doc)
+
+| ID | Sev | Area | Finding | Source |
+|---|---|---|---|---|
+| P0-1 | Critical | Tenancy | Any owner can list/edit/delete any user and attach users to any company/role | 01 F1 |
+| P0-2 | Critical | Tenancy | Bulk deletes (invoices, customers, payments, recurring, users, items, estimates, expenses) unscoped by company | 01 F2 |
+| P0-3 | Critical | Backup/DR | No scheduled backup, no off-site copy, restore depends on `APP_KEY`, no drill, PITR unverified | 06 |
+| P0-4 | Critical | Deploy | Every master commit → prod, no rollback/staging, CI not gating | 06 |
+| P0-5 | Critical | Mobile | MFA absent from mobile login; tokens never expire | 04, 05 |
+| P1-1 | High | Platform-global | `file_disks`, whole-DB backup, `GET /mail/config` SMTP password, global `POST /settings`, marketplace token gated by tenant owner | 01 F3, 05 |
+| P1-2 | High | AuthZ | Customer/Note/Role policies lack tenant checks (verify on test branch) | 01 F4 |
+| P1-3 | High | Throttle | Rate limit/lockout depend on cache; `.env` has `CACHE_DRIVER=array` (check Vercel env) | 01 F5, 05 |
+| P1-4 | High | Data exposure | `/storage/{path}` unauthenticated; guessable receipt/PDF paths | 01 F6, 05 |
+| P1-5 | High | Code hygiene | ~180-line diagnostic harness in `BankAccountsController::store` (lines 100-284); bank-account creation broken on pooled Neon host (likely pgbouncer prepared statements) | 01 F7 |
+| P1-6 | High | Supply chain | `composer audit`: 156 advisories/25 packages incl. criticals (laravel/framework, dompdf, jmespath, php-svg-lib) | 01 F8 |
+| P1-7 | High | Observability | No error tracker, uptime probe or alerting | 06 |
+| P1-8 | High | Sessions | No `SESSION_SECURE_COOKIE`, no HSTS, cookie sessions not revocable | 05 |
+| P1-9 | High | Licensing | Hobby plan is non-commercial; move to Pro before paying tenants | 06, 09 |
+| P2-1 | Med | Ledger | Posting best-effort, no retry, no hard period lock, reposts hard-delete entries, GST account chosen by tax-type name | 01 F10 |
+| P2-2 | Med | Modules | Observers not gated by `ModuleGate` despite AGENTS.md | 01 F11 |
+| P2-3 | Med | RBAC | Single owner-only gate; hand-written `whereCompany()`; `CompanyMiddleware` silently swaps mismatched company header | 05 |
+| P2-4 | Med | Surface | Legacy self-update/installer routes, Plaid stub, weak upload validation | 05 |
+| P2-5 | Med | Compliance | No DPDP consent log, DSR workflow, breach clock, cross-border record | 05 |
+| P2-6 | Med | Frontend | No axios interceptor (fragile `statusText==='Unauthorized'` logout), 27 MB `public/build`, 8.5 MB vendor x2, no chunk splitting, unreproducible build | 03 |
+| P2-7 | Med | Mobile | Expo 42/RN 0.63 fails store requirements; no tests/CI/crash reporting | 04 |
+| P3 | Low | Tests | No tests for ledger, banking, purchases, audit, backup services (being addressed by test agents) | 01 F19 |
+| P3 | Low | Docs | `file-disks.md`, throttle doc, AGENTS.md contradict code; `ai-enterprise/01` baseline stale | 01 §6, 07 |
+
+## 4. Feature gaps vs market (from 07/08)
+
+Table-stakes, in order: (1) e-invoice IRN+QR via GSP; (2) e-way bill; (3) GSTR-2B/IMS + ITC reconciliation;
+(4) Tally import; (5) inventory + COGS posting; (6) approval workflows; (7) public API with keys + signed webhooks;
+(8) Razorpay/UPI payment links with auto-reconcile; (9) GSTR JSON export then GSP filing; (10) TDS 26Q/challan/Form 16A.
+Defer/skip: becoming a GSP, full payroll, manufacturing/POS, consolidation, low-code scripting.
+Prerequisite for 1–3, 7–9: async/retry infrastructure (external cron trigger now; queues on container tier).
+
+## 5. Target architecture (summary of 09/10)
+
+- Hosting: Vercel Pro now (SME tier); AWS ap-south-1 container tier (ECS, Aurora, KMS, SQS) for enterprise/data residency. No Node rewrite.
+- Tenancy: shared schema + Postgres RLS (`SET LOCAL`), tenant directory for future DB-per-tenant silo.
+- Ledger: keep journal tables; add DB immutability triggers, hard period close, outbox.
+- Async: DB queue + schedule-triggered endpoints → SQS/Redis workers on container tier.
+- API: REST + generated OpenAPI, hashed scoped API keys, idempotency keys, signed webhooks from outbox.
+- Integrations: adapter interfaces, two GSP vendors, Razorpay first, bank feeds via partner (not own AA FIU).
+- Upgrade: incremental Laravel 8 → 13 on PHP 8.4. Note PHP 8.2 security support reportedly ends 2026-12-31 (verify).
+- Observability: Sentry week 1, then OpenTelemetry + SLOs (99.5% SME / 99.9% enterprise — proposal).
+
+## 6. Phased roadmap
+
+Gates are exit criteria, not dates; sizing is rough (S ≤1 wk, M 2–4 wk, L 1–3 mo).
+
+**Phase 0 — Stop the bleeding (S–M).** P0-1, P0-2 (scope every `find`/`whereIn` by company; validate
+`companies.*.id` ownership; add real cross-tenant tests with non-empty bodies), P1-4 (authenticate media route or
+signed URLs), P1-1 (gate global admin to a platform-admin role; stop returning SMTP password), P1-8 (secure cookie,
+HSTS), P1-5 (remove diagnostic harness; fix pgbouncer prepared-statement issue), confirm Vercel env
+`CACHE_DRIVER` (P1-3), nightly encrypted backup to separate bucket + one restore drill (P0-3), Sentry + uptime probe (P1-7).
+Gate: cross-tenant test suite green on Neon test branch; restore drill documented; alerting live.
+
+**Phase 1 — Safe delivery (M).** Move off auto-deploy-to-prod: PR checks (php -l, tests, composer audit blocking for
+criticals), staging project, Vercel Pro (P0-4, P1-9). Enforce MFA for owners/admins; token expiry + mobile MFA (P0-5).
+Redis/Upstash or DB-backed cache for throttle. Remove legacy installer/update routes (P2-4).
+Gate: deploys gated by CI; rollback procedure proven.
+
+**Phase 2 — Platform hardening (M–L).** Laravel/PHP upgrade path, clearing composer advisories (P1-6); global
+tenant scope + Postgres RLS (P2-3); granular RBAC; ledger hardening — retry, period lock, immutability triggers,
+outbox (P2-1); `ModuleGate` on observers (P2-2); DPDP programme (P2-5).
+Gate: `composer audit` clean of criticals; RLS on; period lock enforced in DB.
+
+**Phase 3 — India table-stakes (L).** Async infra (queue + scheduled triggers), GSP adapter → e-invoice, e-way bill,
+GSTR-2B/ITC recon, Tally import, public API + webhooks, Razorpay links, approval workflows, TDS returns.
+Gate: e-invoice in sandbox then pilot tenants.
+
+**Phase 4 — Scale and differentiate (L).** Inventory/COGS, AWS India tier, read replica + summary tables, CA workspace,
+WhatsApp collections, AI cost/guardrail tuning, mobile upgrade or rebuild (P2-7), web bundle splitting and toolchain
+upgrade (P2-6).
+
+## 7. Testing
+
+Test strategy and reports: 11a (unit), 11b (API feature), 11c (modules + security), 11d (frontend/mobile),
+11e (E2E). Tests run on sqlite `:memory:` (PHP) or isolated local DBs; never production Neon. sqlite does not
+reproduce Postgres behaviour (booleans, `FOR UPDATE`, `like_op`, jsonb) — validate those on the Neon test branch.
+Tests that expose bugs above are kept as `skip('BUG: …')` so the suite stays green; un-skip as each fix lands.
+No claim of "100% coverage" is made; each report lists what is not covered.
+
+## 8. Open questions for the owner
+
+1. Is Vercel env `CACHE_DRIVER` really `array`? Is PITR enabled on Neon and what retention?
+2. Is the legacy `crmapp` domain still required (affects session/cookie scoping)?
+3. Target SLOs and RPO/RTO — the numbers here are proposals.
+4. Which GSP vendor, and is a paid Vercel Pro / AWS budget approved?
+5. Should the stray docs commit `21b9e154` be kept as is?
+
+## 9. Document index
+
+00 this plan · 01 backend audit · 02 data model · 03 frontend · 04 mobile · 05 security/compliance ·
+06 infra/ops · 07 competitors · 08 feature matrix · 09 architecture options · 10 target architecture · 11a–e tests.
