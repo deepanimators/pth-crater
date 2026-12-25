@@ -82,7 +82,7 @@ class PlatformInvariantsTest extends TestCase
         }
         $this->assertSame($slugs, array_unique($slugs));
         $this->assertSame($skus, array_unique($skus));
-        $this->assertCount(5, $slugs);
+        $this->assertCount(count(glob(base_path('Modules').'/*/module.json')), $slugs, 'every Modules/*/module.json is registered');
     }
 
     public function test_marketplace_https_only_and_token_never_in_default_config()
