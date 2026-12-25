@@ -19,3 +19,7 @@ Homestead.yaml
 .DS_Store
 .vercel
 # NOTE: public/build is intentionally tracked (Vercel deploys from Git; the Vite build is committed)
+
+# test harness dependencies (tests/frontend and tests/mobile-jest have their own package.json)
+/tests/frontend/node_modules
+/tests/mobile-jest/node_modules
