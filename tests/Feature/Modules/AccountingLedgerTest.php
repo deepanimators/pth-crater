@@ -189,15 +189,32 @@ class AccountingLedgerTest extends PlatformTestCase
         $this->ledger->reverse($e);
     }
 
-    public function test_replace_for_source_is_idempotent_and_null_removes()
+    public function test_replace_for_source_keeps_history_reposts_by_reversal_and_is_idempotent()
     {
         $data = ['date' => '2026-04-10', 'lines' => [['account_code' => '1200', 'debit' => 700], ['account_code' => '4100', 'credit' => 700]]];
         $this->ledger->replaceForSource(1, 'invoice', 77, $data);
         $this->ledger->replaceForSource(1, 'invoice', 77, $data);
-        $this->assertSame(1, JournalEntry::where('source_type', 'invoice')->where('source_id', 77)->count());
+        $this->assertSame(1, JournalEntry::where('source_id', 77)->count(), 'identical retry writes nothing (no reversal churn)');
         $this->assertSame(2, JournalLine::count());
+
+        // changed content: old entry is reversed (never deleted), a new one is posted; the net effect is the new amount
+        $data2 = ['date' => '2026-04-10', 'lines' => [['account_code' => '1200', 'debit' => 900], ['account_code' => '4100', 'credit' => 900]]];
+        $this->ledger->replaceForSource(1, 'invoice', 77, $data2);
+        $this->assertGreaterThanOrEqual(3, JournalEntry::count(), 'history must be kept');
+        $tb = collect((new ReportService(1))->trialBalance(Carbon::parse('2026-12-31'))['rows'])->keyBy('code');
+        $this->assertSame(900, $tb['1200']['debit']);
+        $this->assertSame(900, $tb['4100']['credit']);
+
+        // null (draft / deleted document): only a reversal, books return to zero, nothing physically deleted
+        $before = JournalEntry::count();
         $this->ledger->replaceForSource(1, 'invoice', 77, null);
-        $this->assertSame(0, JournalEntry::count());
+        $this->assertGreaterThan($before, JournalEntry::count());
+        $tb = (new ReportService(1))->trialBalance(Carbon::parse('2026-12-31'));
+        $this->assertSame(0, array_sum(array_column($tb['rows'], 'debit')));
+        $this->assertSame(0, array_sum(array_column($tb['rows'], 'credit')));
+        foreach (JournalEntry::all() as $je) {
+            $this->assertSame((int) JournalLine::where('journal_entry_id', $je->id)->sum('debit'), (int) JournalLine::where('journal_entry_id', $je->id)->sum('credit'));
+        }
     }
 
     public function test_replace_for_source_never_touches_another_company_with_same_source_id()
@@ -206,7 +223,131 @@ class AccountingLedgerTest extends PlatformTestCase
         $this->ledger->replaceForSource(1, 'invoice', 5, $data);
         $this->ledger->replaceForSource(2, 'invoice', 5, $data);
         $this->ledger->replaceForSource(2, 'invoice', 5, null);
-        $this->assertSame(1, JournalEntry::where('company_id', 1)->count());
+        $tb1 = (new ReportService(1))->trialBalance(Carbon::parse('2026-12-31'));
+        $this->assertSame(700, $tb1['total_debit'], 'company 1 books untouched by company 2 re-post');
+        $this->assertSame(0, (new ReportService(2))->trialBalance(Carbon::parse('2026-12-31'))['total_debit']);
+    }
+
+    // ---------------------------------------------------------------- period lock
+
+    protected function lock(string $key, string $date, int $company = 1): void
+    {
+        \Crater\Models\CompanySetting::setSettings([$key => $date], $company);
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->resetModules();
+    }
+
+    protected function skipWithoutPeriodLock(): void
+    {
+        if (! class_exists(\Crater\Services\Accounting\PeriodLock::class)) {
+            $this->markTestSkipped('GAP: PeriodLock not present in this source (no accounting period lock/close).');
+        }
+    }
+
+    public function test_period_lock_blocks_post_void_and_replace_in_closed_periods_only_for_that_company()
+    {
+        $this->skipWithoutPeriodLock();
+        $old = $this->jpost([['account_code' => '1110', 'debit' => 500], ['account_code' => '4100', 'credit' => 500]], 1, '2026-03-15');
+        $this->lock('accounting_lock_date', '2026-03-31');
+
+        foreach (['2026-03-31', '2026-01-01'] as $d) {
+            try {
+                $this->jpost([['account_code' => '1110', 'debit' => 100], ['account_code' => '4100', 'credit' => 100]], 1, $d);
+                $this->fail("post into locked day $d accepted");
+            } catch (\Crater\Services\Accounting\PeriodLockedException $e) {
+                $this->assertInstanceOf(LedgerException::class, $e);
+                $this->assertStringContainsString('31/03/2026', $e->getMessage());
+            }
+        }
+        $this->assertNotNull($this->jpost([['account_code' => '1110', 'debit' => 100], ['account_code' => '4100', 'credit' => 100]], 1, '2026-04-01'), 'first open day posts');
+
+        try {
+            $this->ledger->void($old);
+            $this->fail('void inside locked period accepted');
+        } catch (\Crater\Services\Accounting\PeriodLockedException $e) {
+            $this->assertSame('posted', $old->fresh()->status);
+        }
+        try {
+            $this->ledger->reverse($old, '2026-03-20');
+            $this->fail('reversal dated inside locked period accepted');
+        } catch (\Crater\Services\Accounting\PeriodLockedException $e) {
+            $this->assertTrue(true);
+        }
+        // a reversal dated in the open period is the sanctioned way to correct a closed period
+        $rev = $this->ledger->reverse($old, '2026-04-02');
+        $this->assertSame($old->id, (int) $rev->reverses_entry_id);
+
+        $before = JournalEntry::count();
+        try {
+            $this->ledger->replaceForSource(1, 'invoice', 9, ['date' => '2026-02-01', 'lines' => [['account_code' => '1200', 'debit' => 1], ['account_code' => '4100', 'credit' => 1]]]);
+            $this->fail('replaceForSource into locked period accepted');
+        } catch (\Crater\Services\Accounting\PeriodLockedException $e) {
+            $this->assertSame($before, JournalEntry::count(), 'a rejected change leaves nothing behind');
+        }
+
+        // company 2 has no lock
+        $this->assertNotNull($this->jpost([['account_code' => '1110', 'debit' => 100], ['account_code' => '4100', 'credit' => 100]], 2, '2026-01-01'));
+    }
+
+    public function test_period_lock_hard_date_wins_and_garbage_dates_are_ignored()
+    {
+        $this->skipWithoutPeriodLock();
+        $this->lock('accounting_lock_date', 'not-a-date');
+        $this->assertNull(\Crater\Services\Accounting\PeriodLock::lockedUntil(1));
+        $this->lock('accounting_lock_date', '2026-01-31');
+        $this->lock('accounting_hard_lock_date', '2026-03-31');
+        $this->assertSame('2026-03-31', \Crater\Services\Accounting\PeriodLock::lockedUntil(1), 'the later of soft/hard lock applies');
+        $this->assertTrue(\Crater\Services\Accounting\PeriodLock::isLocked(1, '2026-03-31 23:59:59'));
+        $this->assertFalse(\Crater\Services\Accounting\PeriodLock::isLocked(1, '2026-04-01'));
+        $this->assertFalse(\Crater\Services\Accounting\PeriodLock::isLocked(2, '2026-01-01'));
+        $this->assertFalse(\Crater\Services\Accounting\PeriodLock::isLocked(1, null));
+    }
+
+    public function test_period_lock_is_enforced_through_the_journal_api()
+    {
+        $this->skipWithoutPeriodLock();
+        $this->grandfather([1, 2]);
+        $this->lock('accounting_lock_date', '2026-03-31');
+        $body = ['entry_date' => '2026-03-01', 'lines' => [['account_id' => $this->acct('1110')->id, 'debit' => 100], ['account_id' => $this->acct('4100')->id, 'credit' => 100]]];
+        $res = $this->apiAs($this->userA, 1, 'POST', '/api/v1/accounting/journal-entries', $body);
+        $this->assertSame(422, $res->getStatusCode(), $res->getContent());
+        $this->assertSame(0, JournalEntry::count());
+        $body['entry_date'] = '2026-04-05';
+        $this->assertContains($this->apiAs($this->userA, 1, 'POST', '/api/v1/accounting/journal-entries', $body)->getStatusCode(), [200, 201]);
+    }
+
+    public function test_BUG_hard_lock_date_can_be_lowered_by_the_tenant_owner_through_the_generic_settings_api()
+    {
+        $this->skipWithoutPeriodLock();
+        $this->grandfather([1]);
+        $this->lock('accounting_hard_lock_date', '2026-03-31');
+        $this->apiAs($this->userA, 1, 'POST', '/api/v1/company/settings', ['settings' => ['accounting_hard_lock_date' => '2000-01-01', 'accounting_lock_date' => '2000-01-01']]);
+        \Crater\Services\Accounting\PeriodLock::lockedUntil(1);
+        $until = \Crater\Services\Accounting\PeriodLock::lockedUntil(1);
+        if ($until === null || $until < '2026-03-31') {
+            $this->markTestSkipped('GAP (needs product decision): "accounting_hard_lock_date" is an ordinary company setting, so the tenant owner can lower or clear it with POST /company/settings; a hard lock should be raise-only (or platform-admin only) and audited.');
+        }
+        $this->assertGreaterThanOrEqual('2026-03-31', $until);
+    }
+
+    public function test_posting_queue_does_not_post_for_a_company_without_the_accounting_licence()
+    {
+        if (! method_exists(\Crater\Services\Accounting\PostingQueue::class, 'moduleAllows')) {
+            $this->markTestSkipped('GAP: posting observers are not module-gated in this source.');
+        }
+        $cust1 = \Crater\Models\Customer::factory()->create(['company_id' => 1]);
+        $cust2 = \Crater\Models\Customer::factory()->create(['company_id' => 2]);
+        foreach ([[1, $cust1], [2, $cust2]] as [$co, $c]) {
+            \Crater\Models\Invoice::factory()->create(['company_id' => $co, 'customer_id' => $c->id, 'status' => 'SENT', 'invoice_date' => '2026-04-10', 'sub_total' => 1000, 'total' => 1000, 'tax' => 0, 'discount_val' => 0,
+                'due_amount' => 1000, 'exchange_rate' => 1, 'base_sub_total' => 1000, 'base_total' => 1000, 'base_discount_val' => 0, 'base_tax' => 0, 'base_due_amount' => 1000]);
+        }
+        $this->resetModules();
+        \Crater\Services\Accounting\PostingQueue::reset();
+        \Crater\Services\Accounting\PostingQueue::touch('invoice', 1, 1);
+        \Crater\Services\Accounting\PostingQueue::touch('invoice', 2, 2);
+        \Crater\Services\Accounting\PostingQueue::flush();
+        $this->assertGreaterThan(0, JournalEntry::where('company_id', 1)->count(), 'grandfathered company posts');
+        $this->assertSame(0, JournalEntry::where('company_id', 2)->count(), 'unlicensed company 2 must not post to the ledger');
     }
 
     // ---------------------------------------------------------------- reports
@@ -284,12 +425,6 @@ class AccountingLedgerTest extends PlatformTestCase
         $this->seedBooks();
         $tb = (new ReportService(2))->trialBalance(Carbon::parse('2026-12-31'));
         $this->assertSame(999999, $tb['total_debit']);
-    }
-
-    public function test_BUG_NOT_IMPLEMENTED_period_lock_blocks_posting_into_closed_period()
-    {
-        // grep for period/lock_date/closing in app|database|routes finds nothing: a posted/GST-filed month can still be changed.
-        $this->markTestSkipped('BUG/GAP: no accounting period lock/close exists (no lock date column, setting or check in LedgerService::post/void/reverse or SalesNote/Bill posting).');
     }
 
     public function test_BUG_posted_lines_are_mutable_through_the_model_layer()

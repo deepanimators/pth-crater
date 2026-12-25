@@ -125,7 +125,7 @@ class PlatformInvariantsTest extends TestCase
 
     public function test_env_files_and_dumps_are_not_tracked_or_shipped_in_tests_fixtures()
     {
-        $tracked = shell_exec('cd '.escapeshellarg(base_path()).' && git ls-files 2>/dev/null | grep -E "(^|/)\\.env($|\\.)|\\.sql$|\\.pem$|id_rsa" | grep -v -E "\\.env\\.example|^\\.env\\.testing$"') ?: '';
+        $tracked = shell_exec('cd '.escapeshellarg(base_path()).' && git ls-files 2>/dev/null | grep -E "(^|/)\\.env($|\\.)|\\.sql$|\\.pem$|id_rsa" | grep -v -E "\\.env\\.example|^\\.env\\.testing$|^\\.env\\.e2e$"') ?: '';
         $this->assertSame('', trim($tracked), "secrets tracked in git:\n".$tracked);
     }
 

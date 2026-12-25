@@ -163,7 +163,7 @@ class UploadsStorageSecretsTest extends PlatformTestCase
         $res = $this->apiAs($this->userA, 1, 'POST', '/api/v1/company/upload-logo', ['company_logo' => $this->b64('logo.html')]);
         $stored = \DB::table('media')->where('model_id', 1)->value('file_name');
         $this->bugIf($res->getStatusCode() === 200 && $stored === 'logo.html',
-            'Base64Mime validates the decoded bytes (png) but CompanyController::uploadCompanyLogo/uploadAvatar/UploadReceiptController store it under the client supplied name ("logo.html"); combined with the inline /storage route an HTML/GIF polyglot becomes active content. Derive the extension from the detected mime.');
+            'Base64Mime validates the decoded bytes (png) but CompanyController::uploadCompanyLogo/uploadAvatar/UploadReceiptController store it under the client supplied name ("logo.html"); safe_upload_name() (app/Space/helpers.php:228) only strips characters, it keeps the \"html\" extension; non-logo media now needs a signed URL, so impact is reduced, but the extension should be derived from the detected mime.');
     }
 
     public function test_expense_receipt_upload_is_tenant_scoped()
