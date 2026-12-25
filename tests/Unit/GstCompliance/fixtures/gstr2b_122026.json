@@ -1,0 +1,57 @@
+{
+  "_note": "Synthetic GSTR-2B document written from the public GSTR-2B JSON layout; NOT downloaded from the GST portal. Tokens @OWN@, @S1@, @S2@ are replaced by valid test GSTINs.",
+  "data": {
+    "gstin": "@OWN@",
+    "rtnprd": "122026",
+    "version": "1.0",
+    "gendt": "14-01-2027",
+    "docdata": {
+      "b2b": [
+        {
+          "ctin": "@S1@",
+          "trdnm": "Sigma Supplies",
+          "supfildt": "11-01-2027",
+          "supprd": "122026",
+          "inv": [
+            {"inum": "A/001", "dt": "02-12-2026", "val": 1180.00, "pos": "33", "rev": "N", "itcavl": "Y", "rsn": "", "diffprcnt": 1,
+             "items": [{"num": 1, "rt": 18, "txval": 1000.00, "igst": 0, "cgst": 90.00, "sgst": 90.00, "cess": 0}]},
+            {"inum": "A/002", "dt": "03-12-2026", "val": 2360.00, "pos": "33", "rev": "N", "itcavl": "Y",
+             "items": [{"num": 1, "rt": 18, "txval": 2000.00, "igst": 0, "cgst": 180.00, "sgst": 180.00, "cess": 0}]},
+            {"inum": "SI-00045", "dt": "04-12-2026", "val": 590.00, "pos": "33", "rev": "N", "itcavl": "Y",
+             "items": [{"num": 1, "rt": 18, "txval": 500.00, "igst": 0, "cgst": 45.00, "sgst": 45.00, "cess": 0}]},
+            {"inum": "A/005", "dt": "05-12-2026", "val": 5900.00, "pos": "33", "rev": "N", "itcavl": "Y",
+             "items": [{"num": 1, "rt": 18, "txval": 5000.00, "igst": 0, "cgst": 450.00, "sgst": 450.00, "cess": 0}]},
+            {"inum": "A/006", "dt": "06-12-2026", "val": 1180.00, "pos": "33", "rev": "N", "itcavl": "Y",
+             "items": [{"num": 1, "rt": 18, "txval": 1000.00, "igst": 0, "cgst": 90.00, "sgst": 90.00, "cess": 0}]}
+          ]
+        },
+        {
+          "ctin": "@S2@",
+          "trdnm": "Sigma Exports",
+          "supfildt": "11-01-2027",
+          "supprd": "122026",
+          "inv": [
+            {"inum": "X-9", "dt": "07-12-2026", "val": 1180.00, "pos": "33", "rev": "N", "itcavl": "N", "rsn": "POS",
+             "txval": 1000.00, "igst": 180.00, "cgst": 0, "sgst": 0, "cess": 0},
+            {"inum": "X-11", "dt": "08-12-2026", "val": 1180.00, "pos": "33", "rev": "Y", "itcavl": "Y",
+             "txval": 1000.00, "igst": 180.00, "cgst": 0, "sgst": 0, "cess": 0},
+            {"inum": "X-10", "dt": "09-12-2026", "val": 2360.00, "pos": "33", "rev": "N", "itcavl": "Y",
+             "txval": 2000.00, "igst": 360.00, "cgst": 0, "sgst": 0, "cess": 0}
+          ]
+        }
+      ],
+      "cdnr": [
+        {
+          "ctin": "@S1@",
+          "trdnm": "Sigma Supplies",
+          "nt": [
+            {"ntnum": "CN-1", "typ": "C", "dt": "10-12-2026", "val": 118.00, "pos": "33", "rev": "N", "itcavl": "Y",
+             "txval": 100.00, "igst": 0, "cgst": 9.00, "sgst": 9.00, "cess": 0}
+          ]
+        }
+      ],
+      "isd": [{"ctin": "@S1@", "docs": []}],
+      "impg": [{"refdt": "01-12-2026", "boenum": "1", "txval": 10, "igst": 1}]
+    }
+  }
+}

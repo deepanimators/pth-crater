@@ -97,6 +97,12 @@ class SchedulerRunner
             'usage_flush' => function () {
                 return app(UsageReporter::class)->flush($this->timeLeft());
             },
+            'gst_compliance' => function () {
+                // GSP outbox (e-invoice / e-way bill / IMS retries) + e-way bill expiry sweep; gated per company inside
+                return class_exists(\Modules\GstCompliance\Outbox\OutboxRunner::class)
+                    ? \Modules\GstCompliance\Outbox\OutboxRunner::run($this->timeLeft())
+                    : ['skipped' => 'module_missing'];
+            },
             'housekeeping' => function () {
                 return $this->housekeeping();
             },

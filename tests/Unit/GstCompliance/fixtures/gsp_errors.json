@@ -1,0 +1,21 @@
+{
+  "_note": "Synthetic vendor/IRP error shapes (NIC style ErrorCode/ErrorMessage, and plain HTTP failures). Real vendor catalogues must replace these after sandbox certification.",
+  "cases": [
+    {"http": 200, "body": {"ErrorCode": "2150", "ErrorMessage": "Duplicate IRN"}, "kind": "duplicate"},
+    {"http": 200, "body": {"ErrorDetails": [{"ErrorCode": "1005", "ErrorMessage": "Invalid Token"}]}, "kind": "auth"},
+    {"http": 200, "body": {"ErrorCode": "2283", "ErrorMessage": "Supplier GSTIN mismatch"}, "kind": "validation"},
+    {"http": 200, "body": {"ErrorCode": "9999", "ErrorMessage": "Unknown business rule"}, "kind": "validation"},
+    {"http": 401, "body": {"message": "Unauthorized"}, "kind": "auth"},
+    {"http": 403, "body": null, "kind": "auth"},
+    {"http": 404, "body": {"message": "Not found"}, "kind": "not_found"},
+    {"http": 409, "body": {"message": "exists"}, "kind": "duplicate"},
+    {"http": 400, "body": {"error": "bad payload"}, "kind": "validation"},
+    {"http": 422, "body": {"error_message": "HSN invalid"}, "kind": "validation"},
+    {"http": 429, "body": {"message": "slow down"}, "kind": "rate_limit", "retry_after": "7", "expect_retry_after": 7},
+    {"http": 500, "body": null, "kind": "transient"},
+    {"http": 503, "body": {"message": "IRP down"}, "kind": "transient"},
+    {"http": 408, "body": null, "kind": "transient"},
+    {"http": 0, "body": null, "kind": "transient"},
+    {"http": 418, "body": null, "kind": "permanent"}
+  ]
+}

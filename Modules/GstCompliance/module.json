@@ -1,0 +1,65 @@
+{
+  "name": "GstCompliance",
+  "alias": "gst-compliance",
+  "slug": "gst-compliance",
+  "version": "1.0.0",
+  "description": "India GST compliance through a GSP: e-invoice (IRN + QR), e-way bill, GSTR-2B reconciliation with IMS actions, GSTR-1/3B offline JSON and TDS 26Q data. The existing GSTR-1/3B reports stay free.",
+  "keywords": [
+    "gst",
+    "e-invoice",
+    "e-way bill",
+    "tds"
+  ],
+  "priority": 40,
+  "providers": [
+    "Modules\\GstCompliance\\Providers\\GstComplianceServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": [],
+    "optional": [
+      "accounting",
+      "purchases"
+    ],
+    "category": "finance",
+    "scope": "company",
+    "abilities": [
+      {
+        "name": "manage accounting",
+        "title": "Manage GST compliance",
+        "owner_only": true
+      }
+    ],
+    "menu": [],
+    "settings_tabs": [],
+    "frontend": {},
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": [
+        "gst_gsp_credentials",
+        "gst_outbox",
+        "gst_einvoices",
+        "gst_ewaybills",
+        "gst_gstr2b_imports",
+        "gst_gstr2b_entries",
+        "tds_challans",
+        "tds_deductions"
+      ]
+    },
+    "feature_flags": [],
+    "commerce": {
+      "sku": "tb-gst-compliance",
+      "plans": [
+        "pro"
+      ],
+      "trial_days": 14,
+      "meter": null
+    },
+    "on_disable": "readonly",
+    "export_always": true,
+    "status": "declared"
+  }
+}
