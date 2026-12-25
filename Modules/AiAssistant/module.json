@@ -9,7 +9,7 @@
     "assistant"
   ],
   "priority": 50,
-  "providers": [],
+  "providers": ["Modules\\AiAssistant\\Providers\\AiAssistantServiceProvider"],
   "aliases": {},
   "files": [],
   "requires": [],
@@ -30,14 +30,10 @@
     ],
     "menu": [],
     "settings_tabs": [],
-    "frontend": {
-      "entry": "Resources/scripts/index.js",
-      "chunk": "ai-assistant",
-      "i18n": "Resources/lang"
-    },
+    "frontend": {},
     "migrations": {
       "path": "Database/Migrations",
-      "tables": []
+      "tables": ["ai_settings", "ai_usage", "ai_proposals"]
     },
     "feature_flags": [],
     "commerce": {
@@ -51,6 +47,6 @@
     },
     "on_disable": "readonly",
     "export_always": false,
-    "status": "declared"
+    "status": "active"
   }
 }

@@ -492,6 +492,8 @@ Route::prefix('/v1')->group(function () {
 
             Route::prefix('/inventory')->middleware('module:inventory')->group(base_path('Modules/Inventory/Routes/api.php'));
 
+            Route::prefix('/ai')->middleware('module:ai-assistant')->group(base_path('Modules/AiAssistant/Routes/api.php'));
+
 
             // Backup & Disk
             //----------------------------------
