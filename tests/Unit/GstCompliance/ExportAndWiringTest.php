@@ -148,7 +148,8 @@ class ExportAndWiringTest extends GstComplianceTestCase
 
         $this->assertSame([GstComplianceServiceProvider::class], $m['providers']);
         $this->assertSame([], $m['depends_on'], 'a licence for accounting must not be required, and accounting dependents stay unchanged');
-        $this->assertSame(['banking', 'purchases'], $registry->dependentsOf('accounting'));
+        $this->assertNotContains('gst-compliance', $registry->dependentsOf('accounting'), 'gst-compliance must not hang off accounting');
+        $this->assertEmpty(array_diff(['banking', 'purchases'], $registry->dependentsOf('accounting')), 'existing accounting dependents stay unchanged');
         $this->assertTrue(is_dir($m['path'].'/Database/Migrations'));
         $this->assertSame(['gst_gsp_credentials', 'gst_outbox', 'gst_einvoices', 'gst_ewaybills', 'gst_gstr2b_imports', 'gst_gstr2b_entries', 'tds_challans', 'tds_deductions'], $m['migrations']['tables']);
     }

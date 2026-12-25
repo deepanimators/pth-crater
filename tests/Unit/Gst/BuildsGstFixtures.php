@@ -124,6 +124,7 @@ trait BuildsGstFixtures
             $t->integer('invoice_id')->nullable();
             $t->integer('invoice_item_id')->nullable();
             $t->integer('company_id')->nullable();
+            $t->integer('tax_type_id')->nullable(); // real schema has it (NOT NULL); PostingService selects it for tax-account mapping
             $t->string('name');
             $t->decimal('percent', 5, 2)->default(0);
             $t->bigInteger('amount')->default(0);
