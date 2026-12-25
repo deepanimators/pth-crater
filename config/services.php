@@ -75,4 +75,9 @@ return [
         'webhook' => env('PLAID_WEBHOOK_URL'),
     ],
 
+    // Error tracking (optional): reporting is a no-op unless this DSN is set and sentry/sentry-laravel is installed.
+    'sentry' => [
+        'dsn' => env('SENTRY_LARAVEL_DSN'),
+    ],
+
 ];

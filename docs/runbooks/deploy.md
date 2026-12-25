@@ -51,3 +51,36 @@ PRODUCTION. Treat `git commit` on `master` as `deploy`. (See [rollback](rollback
 
 * Whether Vercel Hobby offers promote-previous-deployment from the dashboard: CLAUDE.md states "no rollback"; treat that as
   authoritative until the owner confirms otherwise.
+
+## CI gate and the composer audit policy (P0-4)
+
+`.github/workflows/ci.yml` runs on every push to `master` and every pull request: `php -l` on all PHP, Pest on a Postgres service container,
+PHPUnit on sqlite `:memory:` (`tests/Unit/Generated`, `tests/Unit/Ledger`), i18n completeness, committed-build consistency, and frontend/mobile
+tests when spec files exist. A pull request template (`.github/pull_request_template.md`) carries the production-safety checklist.
+
+`composer audit` prints the full advisory list but **fails the build only for advisories rated `critical`**. Reason: the Laravel 8 stack carries
+known lower-severity advisories (ADR 0001) and a gate that is always red is ignored. Advisories without a severity are treated as non-critical,
+so read the log. Tighten to `high` once the upgrade path (ADR 0001) lands.
+
+## Owner steps: deploy only from a protected branch (cannot be done from the repo)
+
+Today `master` is both the working branch and production. Target: production deploys only from `production`, which only accepts merges of
+green pull requests. Nothing below can be changed by an agent; it needs the GitHub and Vercel owners.
+
+1. **Create the branch**: `git branch production master && git push origin production` (done once, from an up-to-date `master`).
+2. **GitHub > Settings > Branches > Add rule** for `production`: require a pull request before merging (1 approval if there is a second person),
+   require status checks to pass (`PHP 8.1`, `Unit tests (sqlite :memory:)`, `i18n check (web + mobile)`, `Committed build consistency`),
+   require branches to be up to date, block force pushes and deletions, include administrators. Also add a lighter rule on `master`
+   (required checks, no force push).
+3. **Vercel > Project > Settings > Git > Production Branch**: change `master` to `production`. From then on every other branch (including `master`)
+   gets a *preview* deployment only. Preview deployments use the same environment variables unless you scope them: set **Preview**-scoped
+   env vars to the Neon TEST branch (`DATABASE_URL` / `DATABASE_URL_UNPOOLED`) so previews can never write to production data, and leave
+   `BACKUP_*`, `CRON_SECRET`, `BACKUP_CRON_SECRET` unset for Preview.
+4. **Release flow**: work on `master`/feature branches -> pull request into `production` -> CI green -> merge = production deploy. A bad deploy is still
+   rolled forward (see [rollback](rollback.md)), but it now needs a reviewed PR to get there, and a preview URL exists for the smoke test before merge.
+5. **Update docs**: replace "every commit on `master` deploys to production" in `CLAUDE.md` / `AGENTS.md` with the branch rule, and
+   change the "Deploy" section above (push `production`, not `master`).
+6. Verify: push a trivial commit to `master`, confirm Vercel shows a *Preview* deployment, then merge a PR to `production` and confirm *Production*.
+   Also point the uptime probe (`GET /health`, see [observability](observability.md)) at the primary domain.
+
+Until step 3 is done, the old rule stays in force: treat every commit on `master` as a production deploy.

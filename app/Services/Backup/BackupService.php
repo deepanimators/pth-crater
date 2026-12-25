@@ -26,10 +26,46 @@ class BackupService
     public const DIRECTORY = 'backups';
     public const MAGIC = 'CRBK1';
     public const KEEP = 30;
+    public const MIN_KEEP = 7;
+
+    /** Disk name backups are written to: BACKUP_DISK when set (separate private bucket), else the media disk. */
+    public static function diskName(): string
+    {
+        return (string) (config('backup.scheduled.disk') ?: config('media-library.disk_name', 'local'));
+    }
 
     public function disk(): Filesystem
     {
-        return Storage::disk(config('media-library.disk_name', 'local'));
+        return Storage::disk(self::diskName());
+    }
+
+    /**
+     * A backup disk is acceptable only if it is configured, is not the media disk and cannot be public:
+     * no public visibility, no public `url`, and (local driver) not inside the public paths.
+     */
+    public static function isPrivateBackupDisk(?string $name): bool
+    {
+        if (! $name || $name === config('media-library.disk_name', 'local') || in_array($name, ['public', 'media'], true)) {
+            return false;
+        }
+
+        $cfg = config('filesystems.disks.'.$name);
+
+        if (! is_array($cfg) || empty($cfg['driver'])) {
+            return false;
+        }
+
+        if (($cfg['visibility'] ?? 'private') === 'public' || ! empty($cfg['url'])) {
+            return false;
+        }
+
+        if ($cfg['driver'] === 'local') {
+            $root = rtrim((string) ($cfg['root'] ?? ''), '/');
+
+            return $root !== '' && strpos($root, rtrim(public_path(), '/')) !== 0 && strpos($root, storage_path('app/public')) !== 0;
+        }
+
+        return true;
     }
 
     public static function isValidPath(string $path): bool
@@ -82,9 +118,34 @@ class BackupService
 
     public function prune(): void
     {
-        foreach (array_slice($this->list(), self::KEEP) as $old) {
-            $this->disk()->delete($old['path']);
+        $keep = (int) config('backup.scheduled.keep', self::KEEP) ?: self::KEEP;
+        $days = (int) config('backup.scheduled.retain_days', 0);
+
+        foreach (self::pruneCandidates($this->list(), $keep, $days, time()) as $path) {
+            $this->disk()->delete($path);
         }
+    }
+
+    /**
+     * Pure retention policy. $backups is newest first (as list() returns). Only the newest $keep files
+     * stay. With $retainDays > 0 a file older than that many days also goes, but the newest MIN_KEEP
+     * are never removed, so a long outage of the trigger cannot empty the bucket.
+     *
+     * @return array<int,string> paths to delete
+     */
+    public static function pruneCandidates(array $backups, int $keep, int $retainDays, int $now): array
+    {
+        $out = [];
+
+        foreach (array_values($backups) as $i => $b) {
+            $age = $now - strtotime((string) $b['created_at']);
+
+            if ($i >= $keep || ($retainDays > 0 && $i >= self::MIN_KEEP && $age > $retainDays * 86400)) {
+                $out[] = $b['path'];
+            }
+        }
+
+        return $out;
     }
 
     public static function humanSize(int $bytes): string

@@ -24,11 +24,14 @@ class AccountingServiceProvider extends ServiceProvider
 
     public function boot()
     {
+        // touch(..., true) = removal event: never gated by the module licence (see PostingQueue docblock)
         $invoice = function ($model) {
             PostingQueue::touch('invoice', $model->id, $model->company_id);
         };
         Invoice::saved($invoice);
-        Invoice::deleted($invoice);
+        Invoice::deleted(function ($model) {
+            PostingQueue::touch('invoice', $model->id, $model->company_id, true);
+        });
 
         // credit that was applied to a deleted invoice goes back to the customer's account
         Invoice::deleted(function ($model) {
@@ -49,12 +52,16 @@ class AccountingServiceProvider extends ServiceProvider
             PostingQueue::touch('payment', $model->id, $model->company_id);
         };
         Payment::saved($payment);
-        Payment::deleted($payment);
+        Payment::deleted(function ($model) {
+            PostingQueue::touch('payment', $model->id, $model->company_id, true);
+        });
 
         $expense = function ($model) {
             PostingQueue::touch('expense', $model->id, $model->company_id);
         };
         Expense::saved($expense);
-        Expense::deleted($expense);
+        Expense::deleted(function ($model) {
+            PostingQueue::touch('expense', $model->id, $model->company_id, true);
+        });
     }
 }

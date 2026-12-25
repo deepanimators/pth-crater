@@ -35,6 +35,12 @@ Route::get('/internal/modules/refresh', InternalRefreshController::class);
 // HTTP scheduler (recurring invoices, overdue sweeps, licence refresh, usage flush); same CRON_SECRET guard
 Route::match(['GET', 'POST'], '/internal/cron/run', \Crater\Http\Controllers\V1\Admin\InternalCronController::class);
 
+// Scheduled encrypted DB backup trigger (external cron; guarded by BACKUP_CRON_SECRET, 404 when unset)
+Route::match(['GET', 'POST'], '/internal/cron/backup', \Crater\Http\Controllers\V1\Admin\InternalBackupController::class);
+
+// Uptime probe: DB ping only, no secrets and no tenant data
+Route::get('/health', \Crater\Http\Controllers\HealthController::class);
+
 Route::get('/modules/styles/{style}', StyleController::class);
 
 Route::get('/modules/scripts/{script}', ScriptController::class);

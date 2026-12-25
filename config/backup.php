@@ -238,4 +238,21 @@ return [
         'name' => env('BACKUP_QUEUE_NAME', 'backup'),
     ],
 
+    // Scheduled (externally triggered) encrypted database backups: app/Services/Backup/ScheduledBackup.php.
+    // The disk MUST be a private bucket that is NOT the media bucket (see docs/runbooks/restore.md).
+    'scheduled' => [
+        // Name of a disk in config/filesystems.php (e.g. `r2_backup`). Empty = scheduled backups refuse to run
+        // and the in-app Backup page keeps using the media disk.
+        'disk' => env('BACKUP_DISK'),
+
+        // Shared secret for GET|POST /internal/cron/backup (header X-Backup-Secret). Empty = the route answers 404.
+        'secret' => env('BACKUP_CRON_SECRET'),
+
+        // Retention: keep at most the newest `keep` files (default 30)...
+        'keep' => (int) env('BACKUP_KEEP', 30),
+
+        // ...and additionally drop files older than this many days (0 = off), never going below the newest 7.
+        'retain_days' => (int) env('BACKUP_RETAIN_DAYS', 0),
+    ],
+
 ];

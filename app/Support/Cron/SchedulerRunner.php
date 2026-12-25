@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  * C2 — the scheduler for hosts without `schedule:run` (Vercel: QUEUE=sync, no cron daemon).
  * Triggered over HTTP (GET|POST /internal/cron/run, guarded by CRON_SECRET), it runs, in order:
  *   1. due recurring invoices   2. overdue invoices   3. expired estimates
- *   4. marketplace licence refresh   5. usage spool flush   6. housekeeping (expired idempotency keys / old inbox rows)
+ *   4. marketplace licence refresh   5. usage spool flush   6. ledger posting outbox retry   7. housekeeping (expired idempotency keys / old inbox rows)
  *
  * Guarantees
  *  - locked   : a TTL lease (CronLease) so two triggers never overlap; a busy run answers `busy`
@@ -96,6 +96,11 @@ class SchedulerRunner
             },
             'usage_flush' => function () {
                 return app(UsageReporter::class)->flush($this->timeLeft());
+            },
+            'posting_outbox' => function () {
+                $r = app(\Crater\Services\Accounting\PostingOutbox::class)->drain(min(20, max(1, $this->timeLeft() - 5)));
+
+                return $r;
             },
             'housekeeping' => function () {
                 return $this->housekeeping();

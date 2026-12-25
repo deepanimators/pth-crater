@@ -50,14 +50,28 @@ class AccountingBackfillAp extends Command
                 // journals whose source row no longer exists
                 $orphans = 0;
                 foreach (['bill' => 'bills', 'bill_payment' => 'bill_payments', 'vendor_opening' => 'vendors'] as $type => $table) {
-                    $orphans += DB::table('journal_entries')->where('company_id', $companyId)->where('source_type', $type)
+                    // reversal entries instead of hard deletes (history stays; locked periods are skipped)
+                    $ids = DB::table('journal_entries')->where('company_id', $companyId)->where('source_type', $type)->where('status', 'posted')
                         ->whereNotExists(function ($q) use ($table) {
                             $q->select(DB::raw(1))->from($table)->whereColumn($table.'.id', 'journal_entries.source_id');
-                        })->delete();
+                        })
+                        ->whereNotExists(function ($q) {
+                            $q->select(DB::raw(1))->from('journal_entries as r')
+                                ->whereColumn('r.reverses_entry_id', 'journal_entries.id')->where('r.status', 'posted');
+                        })->distinct()->pluck('source_id');
+
+                    foreach ($ids as $sourceId) {
+                        try {
+                            app(\Crater\Services\Accounting\LedgerService::class)->replaceForSource($companyId, $type, (int) $sourceId, null);
+                            $orphans++;
+                        } catch (\Crater\Services\Accounting\PeriodLockedException $e) {
+                            // locked period: left for the owner
+                        }
+                    }
                 }
 
                 $report = $aging->report($companyId);
-                $this->line('posted: '.json_encode($counts).", orphan journals removed: {$orphans}");
+                $this->line('posted: '.json_encode($counts).", orphan journals reversed: {$orphans}");
                 $this->line(sprintf(
                     'AP ledger %.2f | bills outstanding %.2f + vendor opening %.2f | difference %.2f',
                     $report['ledger_ap_balance'] / 100,

@@ -47,7 +47,7 @@ class SalesNotePostingService
             if ($amount === 0) {
                 continue;
             }
-            $code = $posting->taxAccountCode((string) $tax->name);
+            $code = $posting->taxAccountCode((string) $tax->name, (int) ($note->company_id ?? 0), $tax->tax_type_id ?? null, $tax->gst_component ?? null);
             $taxByCode[$code] = ($taxByCode[$code] ?? 0) + $amount;
             $taxSum += $amount;
         }
@@ -135,7 +135,7 @@ class SalesNotePostingService
             return 'removed';
         }
 
-        $taxRows = DB::table('sales_note_taxes')->where('sales_note_id', $id)->get(['name', 'amount']);
+        $taxRows = DB::table('sales_note_taxes')->where('sales_note_id', $id)->get(['name', 'amount', 'tax_type_id', 'gst_component']);
         $entry = $this->buildNoteEntry($note, $taxRows);
         app(LedgerService::class)->replaceForSource((int) $note->company_id, self::SOURCE_NOTE, $id, $entry);
 
