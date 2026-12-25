@@ -20,5 +20,7 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         'login',
+        // Browsers POST CSP violation reports without a CSRF token (unauthenticated, throttled, always 204).
+        'api/v1/csp-report',
     ];
 }
