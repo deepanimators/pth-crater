@@ -60,10 +60,23 @@ jobs:
       - name: Install dependencies from lock
         run: composer install --no-interaction --no-progress --prefer-dist
 
-      - name: Composer audit
-        # Known advisories on the Laravel 8 stack are tracked in docs/adr/0001; fail only on new/high ones once triaged.
-        run: composer audit --locked --no-interaction
-        continue-on-error: true
+      - name: Composer audit (fails on CRITICAL advisories only)
+        # The Laravel 8 stack carries known non-critical advisories tracked in docs/adr/0001, so a plain
+        # `composer audit` would never be green. We print the full report, then fail only when an advisory is
+        # rated critical (advisories without a severity count as non-critical). Policy: docs/runbooks/deploy.md.
+        run: |
+          composer audit --locked --no-interaction --format=json > audit.json || true
+          python3 - <<'PY'
+          import json
+          d = json.load(open('audit.json'))
+          adv = d.get('advisories', {})
+          rows = [(pkg, a.get('advisoryId'), (a.get('severity') or 'unknown').lower(), a.get('title'))
+                  for pkg, lst in (adv.items() if isinstance(adv, dict) else []) for a in lst]
+          for r in sorted(rows, key=lambda r: r[2]): print('%-9s %s %s %s' % (r[2], r[0], r[1], r[3]))
+          crit = [r for r in rows if r[2] == 'critical']
+          print('%d advisories, %d critical' % (len(rows), len(crit)))
+          raise SystemExit(1 if crit else 0)
+          PY
 
       - name: Lint every PHP file (php -l)
         run: |
@@ -79,7 +92,60 @@ jobs:
           php artisan key:generate --ansi || true
 
       - name: Pest (Postgres)
-        run: ./vendor/bin/pest
+        # tests/Unit/Generated and tests/Unit/Ledger extend SqliteTestCase (hard-refuse any non-sqlite DB); they run in
+        # the `sqlite-unit` job below.
+        run: |
+          rm -rf tests/Unit/Generated tests/Unit/Ledger
+          ./vendor/bin/pest
+
+  sqlite-unit:
+    name: Unit tests (sqlite :memory:)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: mbstring, xml, curl, zip, gd, exif, pdo_sqlite, sqlite3, bcmath
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies from lock
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Prepare test environment
+        run: |
+          cp .env.testing .env
+          php artisan key:generate --ansi || true
+      - name: PHPUnit on sqlite (never touches a real database)
+        # phpunit.xml pins DB_CONNECTION=sqlite / :memory: and SqliteTestCase aborts otherwise.
+        run: |
+          dirs=""
+          for d in tests/Unit/Generated tests/Unit/Ledger; do [ -d "$d" ] && dirs="$dirs $d"; done
+          test -n "$dirs" || { echo 'no sqlite test directories present'; exit 0; }
+          php vendor/bin/phpunit $dirs
+
+  js-tests:
+    name: Frontend / mobile tests (only if present)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '16' }
+      - name: Detect test suites
+        id: detect
+        run: |
+          web=$(find resources/scripts tests -type f \( -name '*.spec.*' -o -name '*.test.*' \) -not -path '*/node_modules/*' 2>/dev/null | head -1)
+          mob=$(find mobile/src mobile/__tests__ -type f \( -name '*.spec.*' -o -name '*.test.*' \) -not -path '*/node_modules/*' 2>/dev/null | head -1)
+          echo "web=${web:+yes}" >> "$GITHUB_OUTPUT"
+          echo "mobile=${mob:+yes}" >> "$GITHUB_OUTPUT"
+      - name: Frontend tests
+        if: steps.detect.outputs.web == 'yes'
+        run: npm ci --ignore-scripts && npm test --if-present
+      - name: Mobile tests
+        if: steps.detect.outputs.mobile == 'yes'
+        working-directory: mobile
+        run: yarn install --frozen-lockfile && yarn test --watchAll=false
 
   i18n:
     name: i18n check (web + mobile)
