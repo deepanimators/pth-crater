@@ -70,6 +70,11 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception)
     {
+        // Public API (module public-api): one JSON error envelope for everything under /api/public/*.
+        if ($request->is('api/public/*') && class_exists(\Modules\PublicApi\Support\ErrorEnvelope::class)) {
+            return \Modules\PublicApi\Support\ErrorEnvelope::render($request, $exception);
+        }
+
         return parent::render($request, $exception);
     }
 }
