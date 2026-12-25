@@ -228,3 +228,13 @@ for ~8 weeks, otherwise the observation window will be full of control failures.
    compliance claims (MCA audit trail, GST, DPDP).
 5. AI features are specified in the other documents in `docs/ai-enterprise/`; they depend on the same foundations (audit log,
    per-tenant isolation, queue, secrets, data-processing agreements with model vendors).
+
+---
+
+## 7. Implementation status (enterprise platform)
+
+| Item | Status |
+|---|---|
+| Tally import (masters + vouchers, dry-run, idempotent) | Backend done (`Modules/TallyImport`), no UI. See `docs/enterprise-platform/17-imports-payments-approvals.md` |
+| Razorpay links/UPI/webhooks/reconcile (D3) | Backend done (`Modules/PaymentLinks`, fake gateway + tests); needs owner keys and one test-mode payment; no UI |
+| Approvals / maker-checker (A6, document gating part) | Backend done (`Modules/Approvals`); granular RBAC and UI still open |

@@ -41,14 +41,22 @@ class JournalEntriesController extends AccountingController
     {
         $this->guard();
 
+        $data = [
+            'date' => $request->entry_date,
+            'memo' => $request->memo,
+            'source_type' => 'manual',
+            'creator_id' => $request->user()->id,
+            'lines' => $request->lines,
+        ];
+
         try {
-            $entry = $ledger->post($this->companyId(), [
-                'date' => $request->entry_date,
-                'memo' => $request->memo,
-                'source_type' => 'manual',
-                'creator_id' => $request->user()->id,
-                'lines' => $request->lines,
-            ]);
+            // Approvals module: a matching rule parks the entry until it is approved (then posted)
+            $held = \Modules\Approvals\Services\ApprovalGate::holdJournal($this->companyId(), (int) $request->user()->id, $data);
+            if ($held !== null) {
+                return response()->json(['pending_approval' => true, 'approval_request_id' => $held, 'message' => 'This journal entry needs approval before it is posted.'], 202);
+            }
+
+            $entry = $ledger->post($this->companyId(), $data);
         } catch (LedgerException $e) {
             return $this->fail($e->getMessage(), 'unbalanced_or_invalid');
         }

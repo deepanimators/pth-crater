@@ -1,0 +1,34 @@
+{
+  "name": "Approvals",
+  "alias": "approvals",
+  "slug": "approvals",
+  "version": "1.0.0",
+  "description": "Amount-based multi-step approval workflows for bills, expenses, vendor payments and journal entries.",
+  "keywords": ["approvals", "workflow", "controls"],
+  "priority": 80,
+  "providers": [],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": ["accounting"],
+    "optional": ["purchases"],
+    "category": "finance",
+    "scope": "company",
+    "abilities": [
+      { "name": "manage accounting", "title": "Manage approval rules", "owner_only": true }
+    ],
+    "menu": [],
+    "settings_tabs": [],
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": ["approval_rules", "approval_rule_steps", "approval_requests", "approval_actions", "approval_delegations"]
+    },
+    "feature_flags": [],
+    "commerce": { "sku": "tb-approvals", "plans": ["pro"], "trial_days": 14, "meter": null },
+    "on_disable": "readonly",
+    "export_always": true,
+    "status": "bundled"
+  }
+}

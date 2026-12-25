@@ -199,7 +199,7 @@ class ModuleKernelTest extends TestCase
         }
         $this->assertLessThan(array_search('banking', $slugs), array_search('accounting', $slugs));
         $this->assertSame(['accounting'], $registry->get('banking')['depends_on']);
-        $this->assertSame(['banking', 'purchases'], $registry->dependentsOf('accounting'));
+        $this->assertEqualsCanonicalizing(['banking', 'purchases', 'tally-import', 'payment-links', 'approvals'], $registry->dependentsOf('accounting'));
     }
 
     public function test_registry_rejects_bad_manifests_cycles_and_missing_dependencies()
@@ -555,7 +555,7 @@ class ModuleKernelTest extends TestCase
 
         $out = $catalogue->list(3);
         $this->assertFalse($out['meta']['connected']);
-        $this->assertCount(6, $out['data']);
+        $this->assertCount(count(glob(base_path('Modules').'/*/module.json')), $out['data']);   // every bundled module is listed
         $accounting = collect($out['data'])->firstWhere('slug', 'accounting');
         $this->assertSame('locked', $accounting['status']);
         $this->assertTrue($accounting['bundled']);
@@ -569,7 +569,7 @@ class ModuleKernelTest extends TestCase
         $out = app(\Crater\Support\Modules\ModuleCatalogue::class)->list(3);
         $this->assertTrue($out['meta']['connected']);
         $this->assertNotNull($out['meta']['error']);
-        $this->assertCount(6, $out['data']);
+        $this->assertCount(count(glob(base_path('Modules').'/*/module.json')), $out['data']);   // every bundled module is listed
 
         // connected and healthy → remote data merged (prices in major units, remote-only modules listed)
         Http::swap(new \Illuminate\Http\Client\Factory());
