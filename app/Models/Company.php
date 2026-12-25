@@ -220,6 +220,13 @@ class Company extends Model implements HasMedia
         foreach (config('abilities.abilities') as $ability) {
             BouncerFacade::allow($super_admin)->to($ability['ability'], $ability['model']);
         }
+
+        // Granular RBAC role templates (Owner, Admin, Accountant, Viewer, Auditor, Sales); additive, never blocks company creation
+        try {
+            \Crater\Support\Rbac\RoleTemplates::seed((int) $this->id);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public function setupDefaultPaymentMethods()

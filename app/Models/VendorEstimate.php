@@ -2,12 +2,14 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 /** "Estimates (Received)": a quotation a vendor sent us; can be converted into a bill. */
 class VendorEstimate extends Model
 {
+    use BelongsToTenant;
     public const STATUS_DRAFT = 'DRAFT';
     public const STATUS_RECEIVED = 'RECEIVED';
     public const STATUS_ACCEPTED = 'ACCEPTED';

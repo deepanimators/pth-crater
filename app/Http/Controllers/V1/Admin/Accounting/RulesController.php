@@ -11,6 +11,11 @@ use Illuminate\Validation\ValidationException;
 
 class RulesController extends AccountingController
 {
+    protected function module(): string
+    {
+        return 'banking';
+    }
+
     public function index(Request $request)
     {
         $this->guard();

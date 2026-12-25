@@ -2,6 +2,7 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PaymentAdvance extends Model
 {
+    use BelongsToTenant;
     protected $guarded = ['id'];
 
     protected $casts = ['amount' => 'integer', 'settled_amount' => 'integer'];

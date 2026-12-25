@@ -4,10 +4,11 @@ namespace Crater\Http\Controllers\V1\Admin\Accounting;
 
 use Crater\Http\Controllers\Controller;
 use Crater\Models\CompanySetting;
+use Crater\Support\Rbac\Rbac;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Shared base for the accounting endpoints: owner-only, per-company feature flag, uniform errors.
+ * Shared base for the accounting endpoints: module RBAC (owner always allowed), per-company feature flag, uniform errors.
  */
 abstract class AccountingController extends Controller
 {
@@ -16,12 +17,19 @@ abstract class AccountingController extends Controller
         return (int) request()->header('company');
     }
 
-    protected function guard(): void
+    /** RBAC module this controller belongs to (config/rbac.php); the banking controllers override it. */
+    protected function module(): string
     {
-        // B12: the read-only Auditor role (ability view-accounting) may use the safe (read) endpoints; everything else is owner only
-        if (! (request()->isMethodSafe() && \Illuminate\Support\Facades\Gate::allows('view accounting'))) {
-            $this->authorize('manage accounting');
-        }
+        return 'accounting';
+    }
+
+    /**
+     * Granular RBAC: the owner always passes; others need <action>-<module> (action derived from the HTTP verb, or given).
+     * Legacy: the read-only Auditor role (view-accounting) keeps its read access via config rbac.legacy_fallback.
+     */
+    protected function guard(?string $action = null): void
+    {
+        Rbac::authorize(request()->user(), $this->module(), $action ?? Rbac::actionFor(request()));
 
         if (CompanySetting::getSetting('accounting_enabled', $this->companyId()) === 'NO') {
             abort(response()->json([

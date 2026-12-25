@@ -2,10 +2,12 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class Account extends Model
 {
+    use BelongsToTenant;
     public const TYPES = ['asset', 'liability', 'equity', 'income', 'expense'];
 
     protected $guarded = ['id'];

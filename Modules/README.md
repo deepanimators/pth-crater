@@ -11,3 +11,6 @@ Licence gating already applies through the `module:<slug>` route middleware.
 docs/enterprise-platform/15-public-api.md.
 
 See docs/modules/05-kernel-implementation.md.
+
+`Privacy/` (slug `privacy`) is the first module that ships real code under `Modules/` (provider, routes, models, services, migration);
+see docs/enterprise-platform/14-platform-security-features.md.

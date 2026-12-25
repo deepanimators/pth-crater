@@ -2,11 +2,13 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 class BillPayment extends Model
 {
+    use BelongsToTenant;
     protected $guarded = ['id'];
 
     protected $casts = [

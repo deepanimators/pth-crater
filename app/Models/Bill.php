@@ -2,6 +2,7 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
@@ -13,6 +14,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  */
 class Bill extends Model implements HasMedia
 {
+    use BelongsToTenant;
     use InteractsWithMedia;
 
     public const STATUS_DRAFT = 'DRAFT';

@@ -2,11 +2,13 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\BelongsToTenant;
 use Crater\Models\Concerns\ImmutableRecords;
 use Illuminate\Database\Eloquent\Model;
 
 class JournalLine extends Model
 {
+    use BelongsToTenant;
     use ImmutableRecords;
 
     protected $guarded = ['id'];

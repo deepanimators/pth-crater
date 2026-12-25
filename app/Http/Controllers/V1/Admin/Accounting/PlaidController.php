@@ -18,6 +18,11 @@ use Illuminate\Support\Facades\Crypt;
  */
 class PlaidController extends AccountingController
 {
+    protected function module(): string
+    {
+        return 'banking';
+    }
+
     protected function notConfigured()
     {
         return response()->json(['success' => false, 'error' => 'plaid_not_configured', 'message' => 'Plaid not configured'], 501);

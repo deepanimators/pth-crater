@@ -210,7 +210,7 @@ Route::prefix('/v1')->group(function () {
     // Payment links: signed public pay page + provider webhook (tenant = owner of the link / webhook key)
     require base_path('Modules/PaymentLinks/routes_public.php');
 
-    Route::middleware(['auth:sanctum', 'mfa', 'company', 'idempotent'])->group(function () {
+    Route::middleware(['auth:sanctum', 'mfa', 'company', 'tenant', 'idempotent'])->group(function () {
         Route::middleware(['bouncer', 'read-only-role'])->group(function () {
 
             // Bootstrap

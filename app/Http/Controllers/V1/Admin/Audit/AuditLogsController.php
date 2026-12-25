@@ -65,7 +65,7 @@ class AuditLogsController extends Controller
 
     public function export(Request $request)
     {
-        $this->authorize('view audit log');
+        $this->authorize('export audit log');
 
         $query = AuditLog::whereCompany()
             ->applyFilters($request->all())
