@@ -83,14 +83,14 @@ return [
             'visibility' => 'private',
         ],
 
-        // Separate PRIVATE bucket for encrypted database backups (BACKUP_DISK=r2_backup). Deliberately has no `url`
+        // PRIVATE disk for encrypted database backups (BACKUP_DISK=r2_backup). Own bucket via R2_BACKUP_*, or the media bucket with a separate R2_BACKUP_ROOT (e.g. `backup`). Deliberately has no `url`
         // and private visibility: backups must never be reachable through /storage/{path} or a public domain.
         'r2_backup' => [
             'driver' => 's3',
-            'key' => env('R2_BACKUP_ACCESS_KEY_ID'),
-            'secret' => env('R2_BACKUP_SECRET_ACCESS_KEY'),
+            'key' => env('R2_BACKUP_ACCESS_KEY_ID', env('R2_ACCESS_KEY_ID')),
+            'secret' => env('R2_BACKUP_SECRET_ACCESS_KEY', env('R2_SECRET_ACCESS_KEY')),
             'region' => env('R2_BACKUP_REGION', 'auto'),
-            'bucket' => env('R2_BACKUP_BUCKET'),
+            'bucket' => env('R2_BACKUP_BUCKET', env('R2_BUCKET')),
             'root' => env('R2_BACKUP_ROOT'),
             'endpoint' => env('R2_BACKUP_ENDPOINT', env('R2_ENDPOINT', env('AWS_ENDPOINT'))),
             'use_path_style_endpoint' => (bool) env('R2_BACKUP_USE_PATH_STYLE_ENDPOINT', true),
