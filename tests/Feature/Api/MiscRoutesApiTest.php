@@ -222,6 +222,7 @@ class MiscRoutesApiTest extends ApiTestCase
 
     public function test_disks_list_drivers_and_validation(): void
     {
+        config(['platform.admin_emails' => ['admin@tucnow.in']]);
         $h = $this->h();
         $h->getJson('api/v1/disks')->assertOk();
         $h->getJson('api/v1/disk/drivers')->assertOk()->assertJsonStructure(['drivers']);
@@ -232,6 +233,7 @@ class MiscRoutesApiTest extends ApiTestCase
     public function test_backup_create_queues_job_and_validates(): void
     {
         Queue::fake();
+        config(['platform.admin_emails' => ['admin@tucnow.in']]);
         $h = $this->h();
         $h->postJson('api/v1/backups', [])->assertStatus(422);
         $disk = \Crater\Models\FileDisk::factory()->create();
@@ -245,16 +247,17 @@ class MiscRoutesApiTest extends ApiTestCase
     }
 
     // ------------------------------------------------------------ updater / installer
-    public function test_updater_is_disabled_410_for_admin_and_401_for_guest(): void
+    public function test_in_place_updater_routes_are_not_registered_outside_local(): void
     {
-        $this->postJson('api/v1/update/download', [])->assertStatus(401);
-        $this->postJson('api/v1/update/migrate', [])->assertStatus(401);
-        $this->getJson('api/v1/check/update')->assertStatus(401);
+        // routes/api.php registers update/* only when UpdatesGuard::inPlaceAllowed() (APP_ENV=local + UPDATES_ALLOW_IN_PLACE); audit P2-4
+        $this->assertFalse(\Crater\Support\Updates\UpdatesGuard::inPlaceAllowed());
+        $this->assertContains($this->postJson('api/v1/update/download', [])->status(), [401, 404]);
         $h = $this->h();
         foreach (['download', 'unzip', 'copy', 'delete', 'migrate', 'finish'] as $step) {
-            $h->postJson("api/v1/update/$step", [])->assertStatus(410)->assertJsonPath('error', 'updates_are_deployed');
+            $this->assertContains($h->postJson("api/v1/update/$step", [])->status(), [404, 405, 410], "update/$step must not be reachable");
         }
-        $h->getJson('api/v1/check/update')->assertOk()->assertJsonStructure(['is_available', 'current']);
+        $this->guest()->getJson('api/v1/check/update')->assertStatus(401);
+        $this->h()->getJson('api/v1/check/update')->assertOk()->assertJsonStructure(['is_available', 'current']);
     }
 
     public function test_installer_routes_are_closed_once_installed(): void

@@ -61,8 +61,9 @@ class SettingsAndMiscApiTest extends ApiTestCase
         $a = $this->h()->getJson('api/v1/company/settings?settings[]=payment_details')->json('payment_details');
         $this->assertSame('A-ONLY-DETAILS', $a);
         // foreign company header must not read B settings
-        $leak = $this->h()->withHeaders(['company' => $this->cb->id])->getJson('api/v1/company/settings?settings[]=payment_details')->json('payment_details');
-        $this->assertSame('A-ONLY-DETAILS', $leak);
+        $r = $this->h()->withHeaders(['company' => $this->cb->id])->getJson('api/v1/company/settings?settings[]=payment_details');
+        $this->assertContains($r->status(), [200, 403], 'foreign company header');
+        $this->assertStringNotContainsString('B-ONLY-DETAILS', $r->getContent());
     }
 
     public function test_company_currency_cannot_change_after_transactions(): void
@@ -76,8 +77,28 @@ class SettingsAndMiscApiTest extends ApiTestCase
         $this->assertSame((string) $this->companyCurrency($this->ca), (string) CompanySetting::getSetting('currency', $this->ca->id));
     }
 
+    /** Platform-level settings (global settings, mail transport, disks, backups) are default-deny: only config('platform.admin_emails'). */
+    private function platformAdmin(): void
+    {
+        config(['platform.admin_emails' => ['admin@tucnow.in']]);
+    }
+
+    public function test_platform_level_endpoints_are_forbidden_for_ordinary_company_owners(): void
+    {
+        config(['platform.admin_emails' => []]);
+        $h = $this->h();
+        $h->postJson('api/v1/settings', ['settings' => ['x' => '1']])->assertStatus(403);
+        $h->getJson('api/v1/mail/config')->assertStatus(403);
+        // (POST mail/config|test with an empty body 500s in FormRequest validation before authorisation: see the mail config bug)
+        $h->getJson('api/v1/disks')->assertStatus(403);
+        $h->getJson('api/v1/backups')->assertStatus(403);
+        // a second company owner is not a platform admin either
+        $this->actAs($this->b, $this->cb)->getJson('api/v1/backups')->assertStatus(403);
+    }
+
     public function test_global_settings_endpoint_blocks_marketplace_keys_and_requires_ability(): void
     {
+        $this->platformAdmin();
         $h = $this->h();
         $h->postJson('api/v1/settings', [])->assertStatus(422);
         $h->postJson('api/v1/settings', ['settings' => ['some_flag' => '1']])->assertOk();
@@ -86,6 +107,7 @@ class SettingsAndMiscApiTest extends ApiTestCase
 
     public function test_mail_config_endpoints(): void
     {
+        $this->platformAdmin();
         $h = $this->h();
         $h->getJson('api/v1/company/mail/config')->assertOk();
         $h->getJson('api/v1/mail/drivers')->assertOk();

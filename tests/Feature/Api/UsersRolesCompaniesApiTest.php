@@ -167,7 +167,8 @@ class UsersRolesCompaniesApiTest extends ApiTestCase
             $r = $call();
             $this->assertContains($r->status(), [403, 404, 422], "roles $op => ".$r->status());
             $this->assertStringNotContainsString('b-secret-role', $op === 'show' ? $r->getContent() : '');
-            $this->assertSame('b-secret-role', optional(Role::find($idB))->name);
+            // Bouncer's Role model is scope-filtered: read the raw row
+            $this->assertSame('b-secret-role', \DB::table('roles')->where('id', $idB)->value('name'));
         });
     }
 
