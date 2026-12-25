@@ -1,0 +1,58 @@
+{
+  "name": "PaymentLinks",
+  "alias": "payment-links",
+  "slug": "payment-links",
+  "version": "1.0.0",
+  "description": "Razorpay UPI / payment links on invoices with signed webhooks, auto-reconciliation, partial payments and refund status.",
+  "keywords": [
+    "payments",
+    "razorpay",
+    "upi"
+  ],
+  "priority": 70,
+  "providers": [
+    "Modules\\PaymentLinks\\PaymentLinksServiceProvider"
+  ],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": [
+      "accounting"
+    ],
+    "optional": [],
+    "category": "finance",
+    "scope": "company",
+    "abilities": [
+      {
+        "name": "manage accounting",
+        "title": "Manage payment links",
+        "owner_only": true
+      }
+    ],
+    "menu": [],
+    "settings_tabs": [],
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": [
+        "payment_gateway_credentials",
+        "payment_links",
+        "payment_link_payments"
+      ]
+    },
+    "feature_flags": [],
+    "commerce": {
+      "sku": "tb-payment-links",
+      "plans": [
+        "starter",
+        "pro"
+      ],
+      "trial_days": 14,
+      "meter": null
+    },
+    "on_disable": "readonly",
+    "export_always": true,
+    "status": "bundled"
+  }
+}

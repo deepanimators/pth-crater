@@ -210,6 +210,9 @@ Route::prefix('/v1')->group(function () {
     // Marketplace -> platform webhooks (signed with the install secret; see MarketplaceWebhookController)
     Route::post('/marketplace/webhook', \Crater\Http\Controllers\V1\Admin\Modules\MarketplaceWebhookController::class)->middleware('throttle:60,1');
 
+    // Payment links: signed public pay page + provider webhook (tenant = owner of the link / webhook key)
+    require base_path('Modules/PaymentLinks/routes_public.php');
+
     Route::middleware(['auth:sanctum', 'mfa', 'company', 'idempotent'])->group(function () {
         Route::middleware(['bouncer', 'read-only-role'])->group(function () {
 
@@ -453,6 +456,7 @@ Route::prefix('/v1')->group(function () {
 
             // Enterprise modules (routes live next to their code; each gated by ->middleware('module:<slug>'))
             require base_path('Modules/TallyImport/routes.php');
+            require base_path('Modules/PaymentLinks/routes.php');
 
             Route::prefix('/tax')->group(function () {
                 Route::post('/sections/seed', [\Crater\Http\Controllers\V1\Admin\Tax\DeductionSectionsController::class, 'seed']);
