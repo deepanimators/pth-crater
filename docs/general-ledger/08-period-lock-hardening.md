@@ -1,4 +1,4 @@
-# 08 - Period lock hardening (spec for B12, not yet implemented)
+# 08 - Period lock hardening (spec for B12; service-level enforcement is in [09](09-ledger-hardening.md), settings UI, audit events and document-side pre-checks are still open)
 
 Context: `04-design.md` section 4 specifies a reversible `accounting_lock_date`; as of this writing **no code enforces it** (no reference to `accounting_lock_date` exists in `app/`). Until it ships, an owner can still post, edit or void entries in a closed period, so "audit-ready period close" is not met. The read-only Auditor role (`docs/ai-enterprise/06-india-compliance-implementation.md`) is independent of this.
 

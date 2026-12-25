@@ -27,6 +27,9 @@ class PostingService
     /** @var array<int, array> */
     protected $methodMapCache = [];
 
+    /** @var array<int, array> */
+    protected $taxMapCache = [];
+
     public function enabled(int $companyId): bool
     {
         return CompanySetting::getSetting('accounting_enabled', $companyId) !== 'NO';
@@ -58,7 +61,7 @@ class PostingService
             if ($amount === 0) {
                 continue;
             }
-            $code = $this->taxAccountCode((string) $tax->name);
+            $code = $this->taxAccountCode((string) $tax->name, (int) ($inv->company_id ?? 0), $tax->tax_type_id ?? null);
             $taxByAccount[$code] = ($taxByAccount[$code] ?? 0) + $amount;
             $taxSum += $amount;
 
@@ -296,7 +299,7 @@ class PostingService
                 ->where(function ($q) use ($chunk) {
                     $q->whereIn('taxes.invoice_id', $chunk)->orWhereIn('invoice_items.invoice_id', $chunk);
                 })
-                ->get(['taxes.name', 'taxes.amount', 'taxes.base_amount', DB::raw('coalesce(taxes.invoice_id, invoice_items.invoice_id) as owner_invoice_id')]));
+                ->get(['taxes.name', 'taxes.tax_type_id', 'taxes.amount', 'taxes.base_amount', DB::raw('coalesce(taxes.invoice_id, invoice_items.invoice_id) as owner_invoice_id')]));
         }
 
         return $rows->groupBy('owner_invoice_id');
@@ -308,23 +311,50 @@ class PostingService
      * Replace the journals of many sources in one go (few queries): used by the backfill. Each item is
      * ['source_type','source_id','entry'=>array|null]. Returns number of entries posted.
      */
-    public function bulkReplace(int $companyId, array $items, bool $lock = true): int
+    public function bulkReplace(int $companyId, array $items, bool $lock = true, bool $ignoreLock = false): int
     {
-        return DB::transaction(function () use ($companyId, $items, $lock) {
+        return DB::transaction(function () use ($companyId, $items, $lock, $ignoreLock) {
             if ($lock) {
                 // serialises JE numbering; the maintenance backfill runs without it (no concurrent writers)
                 DB::table('companies')->where('id', $companyId)->lockForUpdate()->value('id');
             }
 
-            // delete previous postings for those sources
+            // Maintenance rebuild (the only remaining hard delete): replaces previous postings of those sources
+            // together with the reversal entries that pointed at them, so no orphan reversal skews the books.
+            // Locked periods are refused unless $ignoreLock (owner-confirmed backfill). On Postgres the
+            // immutability triggers (migration 2026_12_27_100000) accept this only with the maintenance flag.
+            if (DB::connection()->getDriverName() === 'pgsql') {
+                DB::select("select set_config('app.ledger_maintenance', 'on', true)");
+            }
+
             $bySource = [];
             foreach ($items as $it) {
                 $bySource[$it['source_type']][] = $it['source_id'];
             }
             foreach ($bySource as $type => $ids) {
                 foreach (array_chunk($ids, 500) as $chunk) {
-                    DB::table('journal_entries')->where('company_id', $companyId)
-                        ->where('source_type', $type)->whereIn('source_id', $chunk)->delete();
+                    $old = DB::table('journal_entries')->where('company_id', $companyId)
+                        ->where('source_type', $type)->whereIn('source_id', $chunk);
+
+                    if (! $ignoreLock && ($lockedUntil = PeriodLock::lockedUntil($companyId))) {
+                        if ((clone $old)->where('entry_date', '<=', $lockedUntil)->exists()) {
+                            throw new PeriodLockedException($lockedUntil);
+                        }
+                    }
+
+                    $oldIds = (clone $old)->pluck('id')->all();
+                    if ($oldIds) {
+                        DB::table('journal_entries')->where('company_id', $companyId)->whereIn('reverses_entry_id', $oldIds)->delete();
+                        DB::table('journal_entries')->whereIn('id', $oldIds)->delete();
+                    }
+                }
+            }
+
+            if (! $ignoreLock && ($lockedUntil = PeriodLock::lockedUntil($companyId))) {
+                foreach ($items as $it) {
+                    if (! empty($it['entry']) && PeriodLock::isLockedAgainst($lockedUntil, (string) $it['entry']['date'])) {
+                        throw new PeriodLockedException($lockedUntil);
+                    }
                 }
             }
 
@@ -407,14 +437,32 @@ class PostingService
     public function purgeOrphans(int $companyId): int
     {
         $n = 0;
+        $ledger = app(LedgerService::class);
+
         foreach (['invoice' => 'invoices', 'payment' => 'payments', 'expense' => 'expenses'] as $type => $table) {
-            $n += DB::table('journal_entries')
+            $ids = DB::table('journal_entries')
                 ->where('company_id', $companyId)
                 ->where('source_type', $type)
+                ->where('status', 'posted')
                 ->whereNotExists(function ($q) use ($table) {
                     $q->select(DB::raw(1))->from($table)->whereColumn($table.'.id', 'journal_entries.source_id');
                 })
-                ->delete();
+                ->whereNotExists(function ($q) {
+                    // already neutralised by a posted reversal: nothing left to do for this entry
+                    $q->select(DB::raw(1))->from('journal_entries as r')
+                        ->whereColumn('r.reverses_entry_id', 'journal_entries.id')->where('r.status', 'posted');
+                })
+                ->distinct()->pluck('source_id');
+
+            // reversal entries (not deletes): history stays; a locked period leaves that source for the owner
+            foreach ($ids as $sourceId) {
+                try {
+                    $ledger->replaceForSource($companyId, $type, (int) $sourceId, null);
+                    $n++;
+                } catch (PeriodLockedException $e) {
+                    // skipped on purpose
+                }
+            }
         }
 
         return $n;
@@ -422,8 +470,29 @@ class PostingService
 
     // ---------------------------------------------------------------- account mapping
 
-    public function taxAccountCode(string $name): string
+    /**
+     * Account code of a tax line. Resolution order:
+     *  1. explicit mapping: company setting `accounting_tax_account_map` = {"<tax_type_id>": "<account code>"};
+     *  2. the row's own GST component (sales_note_taxes.gst_component: CGST|SGST|IGST|CESS|OTHER);
+     *  3. legacy fallback by tax-type NAME (kept only so unmapped existing types post as before);
+     *  4. 2240 Other Taxes Payable.
+     * A combined "GST 18%" type has no component, so map it (or split it into CGST/SGST types) to reach the GSTR-3B accounts.
+     */
+    public function taxAccountCode(string $name, ?int $companyId = null, $taxTypeId = null, ?string $component = null): string
     {
+        if ($companyId && $taxTypeId) {
+            $map = $this->taxMapCache[$companyId] ?? $this->taxMapCache[$companyId] = (json_decode((string) CompanySetting::getSetting('accounting_tax_account_map', $companyId), true) ?: []);
+
+            if (! empty($map[$taxTypeId])) {
+                return (string) $map[$taxTypeId];
+            }
+        }
+
+        $byComponent = ['CGST' => '2200', 'SGST' => '2210', 'UTGST' => '2210', 'IGST' => '2220'][strtoupper((string) $component)] ?? null;
+        if ($byComponent) {
+            return $byComponent;
+        }
+
         $n = strtoupper($name);
 
         if (strpos($n, 'CGST') !== false) {

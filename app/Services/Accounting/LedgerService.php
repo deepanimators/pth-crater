@@ -20,7 +20,10 @@ class LedgerService
      */
     public function post(int $companyId, array $data): JournalEntry
     {
-        return DB::transaction(function () use ($companyId, $data) {
+        $entryDate = $data['date'] ?? $data['entry_date'] ?? now()->toDateString();
+        PeriodLock::assertOpen($companyId, (string) $entryDate);
+
+        return DB::transaction(function () use ($companyId, $data, $entryDate) {
             // serialise numbering per company
             DB::table('companies')->where('id', $companyId)->lockForUpdate()->value('id');
 
@@ -29,7 +32,7 @@ class LedgerService
 
             $entry = JournalEntry::create([
                 'company_id' => $companyId,
-                'entry_date' => $data['date'] ?? $data['entry_date'] ?? now()->toDateString(),
+                'entry_date' => $entryDate,
                 'number' => $this->nextNumber($companyId),
                 'memo' => $data['memo'] ?? null,
                 'source_type' => $data['source_type'] ?? null,
@@ -59,18 +62,32 @@ class LedgerService
     }
 
     /**
-     * Idempotently (re)post the journal of a source document: any previous posting for the same
-     * source is deleted first; passing null for $entryData just removes it (e.g. draft/deleted invoice).
+     * Idempotently (re)post the journal of a source document. History is never deleted: the live entry
+     * of the source is neutralised by a REVERSAL entry (dated like the original, linked through
+     * reverses_entry_id) and, if $entryData is given, a fresh entry is posted. Passing null only
+     * reverses (draft / deleted document). If the live entry already has the same date, memo and lines
+     * nothing is written, so retries and backfills do not create reversal churn. A locked period
+     * (old or new date) raises PeriodLockedException and changes nothing.
      */
     public function replaceForSource(int $companyId, string $sourceType, int $sourceId, ?array $entryData): ?JournalEntry
     {
         return DB::transaction(function () use ($companyId, $sourceType, $sourceId, $entryData) {
             DB::table('companies')->where('id', $companyId)->lockForUpdate()->value('id');
 
-            JournalEntry::where('company_id', $companyId)
-                ->where('source_type', $sourceType)
-                ->where('source_id', $sourceId)
-                ->delete();
+            $live = $this->liveEntries($companyId, $sourceType, $sourceId);
+
+            if ($entryData !== null && $live->count() === 1) {
+                $lines = $this->normaliseLines($companyId, $entryData['lines'] ?? [], (int) ($entryData['rounding_tolerance'] ?? 0));
+                $date = (string) ($entryData['date'] ?? $entryData['entry_date'] ?? now()->toDateString());
+
+                if ($this->sameContent($live->first(), $date, $entryData['memo'] ?? null, $lines)) {
+                    return $live->first()->load('lines.account');
+                }
+            }
+
+            foreach ($live as $old) {
+                $this->reverse($old, $this->entryDate($old));
+            }
 
             if ($entryData === null) {
                 return null;
@@ -83,11 +100,59 @@ class LedgerService
         });
     }
 
+    /** Posted entries of a source that no posted reversal has neutralised yet. */
+    public function liveEntries(int $companyId, string $sourceType, int $sourceId)
+    {
+        $posted = JournalEntry::where('company_id', $companyId)
+            ->where('source_type', $sourceType)
+            ->where('source_id', $sourceId)
+            ->where('status', 'posted')
+            ->get();
+
+        if ($posted->isEmpty()) {
+            return $posted;
+        }
+
+        $reversed = JournalEntry::where('company_id', $companyId)
+            ->whereIn('reverses_entry_id', $posted->pluck('id')->all())
+            ->where('status', 'posted')
+            ->pluck('reverses_entry_id')
+            ->all();
+
+        return $posted->reject(function ($e) use ($reversed) {
+            return in_array($e->id, $reversed);
+        })->values();
+    }
+
+    protected function entryDate(JournalEntry $entry): string
+    {
+        return substr((string) $entry->getRawOriginal('entry_date'), 0, 10);
+    }
+
+    protected function sameContent(JournalEntry $entry, string $date, ?string $memo, array $lines): bool
+    {
+        if ($this->entryDate($entry) !== substr($date, 0, 10) || (string) $entry->memo !== (string) $memo) {
+            return false;
+        }
+
+        $sig = function ($l) {
+            return implode('|', [(int) $l['account_id'], (int) $l['debit'], (int) $l['credit'], (int) ($l['customer_id'] ?? 0)]);
+        };
+
+        $old = $entry->lines()->get()->map($sig)->sort()->values()->all();
+        $new = array_map($sig, $lines);
+        sort($new);
+
+        return $old === $new;
+    }
+
     public function void(JournalEntry $entry): JournalEntry
     {
         if ($entry->status === 'void') {
             throw new LedgerException('This journal entry is already void.');
         }
+
+        PeriodLock::assertOpen((int) $entry->company_id, $this->entryDate($entry));
 
         $entry->update(['status' => 'void']);
 
@@ -130,6 +195,16 @@ class LedgerService
 
     protected function nextNumber(int $companyId): string
     {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            // portable path (sqlite unit tests): the Postgres regex below is not available there
+            $max = DB::table('journal_entries')->where('company_id', $companyId)->where('number', 'like', 'JE-%')->pluck('number')
+                ->map(function ($n) {
+                    return ctype_digit(substr($n, 3)) ? (int) substr($n, 3) : 0;
+                })->max();
+
+            return 'JE-'.str_pad((string) ((int) $max + 1), 6, '0', STR_PAD_LEFT);
+        }
+
         $max = DB::table('journal_entries')
             ->where('company_id', $companyId)
             ->whereRaw("number ~ '^JE-[0-9]+$'")
