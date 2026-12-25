@@ -27,6 +27,28 @@ class Handler extends ExceptionHandler
     ];
 
     /**
+     * Error tracking hook (P1-7). No-op unless SENTRY_LARAVEL_DSN is set AND the `sentry/sentry-laravel`
+     * package is installed (it binds `sentry` in the container). Nothing here can throw into the request.
+     * Package step and scrubbing rules: docs/runbooks/observability.md.
+     */
+    public function register()
+    {
+        $this->reportable(function (Throwable $e) {
+            if (! config('services.sentry.dsn') ||! $this->shouldReport($e)) {
+                return;
+            }
+
+            try {
+                if (app()->bound('sentry')) {
+                    app('sentry')->captureException($e);
+                }
+            } catch (Throwable $ignored) {
+                // observability must never break a request
+            }
+        });
+    }
+
+    /**
      * Report or log an exception.
      *
      * This is a great spot to send exceptions to Sentry, Bugsnag, etc.
