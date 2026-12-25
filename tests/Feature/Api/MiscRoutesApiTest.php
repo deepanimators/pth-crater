@@ -142,9 +142,6 @@ class MiscRoutesApiTest extends ApiTestCase
     {
         $this->invoice($this->h(), $this->ca, 'Acme', 'INV-000001/12/2026'); // warms Bouncer scope (see next test)
         $r = $this->h()->get("reports/sales/customers/{$this->ca->unique_hash}");
-        if ($r->getStatusCode() === 500) {
-            $this->markTestSkipped('BUG: app/Http/Controllers/V1/Admin/Report/*ReportController (e.g. CustomerSalesReportController.php:33) Carbon::createFromFormat on missing from_date/to_date, no validation -> 500 "Not enough data available to satisfy format" instead of 422.');
-        }
         $this->assertSame(422, $r->getStatusCode());
     }
 
@@ -352,9 +349,6 @@ class MiscRoutesApiTest extends ApiTestCase
             $status = $r->status();
         } catch (\Illuminate\Contracts\Container\BindingResolutionException $e) {
             $status = 500;
-        }
-        if ($status === 500) {
-            $this->markTestSkipped('BUG: app/Providers/BroadcastServiceProvider.php:18 registers Broadcast::routes with middleware "api.auth", which is not defined in Kernel -> every POST/GET broadcasting/auth is a 500 BindingResolutionException (should be 401/403).');
         }
         $this->assertSame(401, $status);
     }

@@ -2,6 +2,7 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\ImmutableRecords;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,9 +11,16 @@ use Illuminate\Database\Eloquent\Model;
  */
 class AuditLog extends Model
 {
+    use ImmutableRecords;
+
     public $timestamps = false;
 
     protected $guarded = ['id'];
+
+    protected function violatesImmutability(?array $dirty, array $original): ?string
+    {
+        return 'audit rows can never be changed or deleted.';
+    }
 
     protected $casts = [
         'old_values' => 'array',

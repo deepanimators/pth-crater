@@ -14,8 +14,8 @@ class BroadcastServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        Broadcast::routes();
-        Broadcast::routes(["middleware" => 'api.auth']);
+        // "api.auth" was never defined in the Kernel (every call 500'd); channel auth needs a Sanctum user.
+        Broadcast::routes(['middleware' => ['auth:sanctum']]);
         require base_path('routes/channels.php');
     }
 }

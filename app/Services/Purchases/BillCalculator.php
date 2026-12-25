@@ -109,11 +109,9 @@ class BillCalculator
         $out = [];
         $nonCompoundSum = 0;
 
-        // non-compound first, then compound
-        usort($requested, function ($a, $b) {
-            return (int) ! empty($a['compound_tax']) <=> (int) ! empty($b['compound_tax']);
-        });
-
+        // Resolve the tax type of THIS company first: whether a tax is compound follows the tax config
+        // (tax type) as well as the request flag, and that decides the order (non-compound first).
+        $resolved = [];
         foreach ($requested as $tax) {
             $type = null;
             if (! empty($tax['tax_type_id'])) {
@@ -126,9 +124,16 @@ class BillCalculator
                     })->first();
             }
 
+            $resolved[] = [$tax, $type, ! empty($tax['compound_tax']) || ($type && $type->compound_tax)];
+        }
+
+        usort($resolved, function ($a, $b) {
+            return (int) $a[2] <=> (int) $b[2]; // stable: keeps the requested order within each group
+        });
+
+        foreach ($resolved as [$tax, $type, $compound]) {
             $percent = (float) ($type ? $type->percent : ($tax['percent'] ?? 0));
             $name = $type ? $type->name : (string) ($tax['name'] ?? 'Tax');
-            $compound = ! empty($tax['compound_tax']) || ($type && $type->compound_tax);
             $taxBase = $compound ? $base + $nonCompoundSum : $base;
             $amount = (int) round($taxBase * $percent / 100);
 

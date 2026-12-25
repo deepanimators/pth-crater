@@ -27,6 +27,8 @@ class CustomerSalesReportController extends Controller
 
         $this->authorize('view report', $company);
 
+        $this->validateReportDates($request);
+
         $locale = CompanySetting::getSetting('language',  $company->id);
 
         App::setLocale($locale);

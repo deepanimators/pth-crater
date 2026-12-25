@@ -20,7 +20,7 @@ class MfaController extends Controller
         return response()->json([
             'enabled' => (bool) config('security.mfa.enabled'),
             'enrolled' => (bool) ($mfa && $mfa->confirmed_at),
-            'verified' => (int) $request->session()->get(EnforceMfa::SESSION_KEY) === (int) $request->user()->id,
+            'verified' => $request->hasSession() && (int) $request->session()->get(EnforceMfa::SESSION_KEY) === (int) $request->user()->id,
             'recovery_codes_left' => $mfa && $mfa->confirmed_at ? $mfa->recoveryCodesLeft() : 0,
         ]);
     }
@@ -82,7 +82,9 @@ class MfaController extends Controller
     public function disable(Request $request)
     {
         $this->reauthenticate($request)->delete();
-        $request->session()->forget(EnforceMfa::SESSION_KEY);
+        if ($request->hasSession()) {
+            $request->session()->forget(EnforceMfa::SESSION_KEY);
+        }
 
         return response()->json(['success' => true]);
     }

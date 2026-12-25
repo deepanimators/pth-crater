@@ -229,9 +229,6 @@ class AuditLogTest extends PlatformTestCase
         } catch (\Throwable $e) {
             $saved = false;
         }
-        if ($saved) {
-            $this->markTestSkipped('GAP (defence in depth): Crater\\Models\\AuditLog has no updating/deleting guard, so only the Postgres trigger (not exercised on sqlite) stops Eloquent ->save()/->delete(). Add model events that throw.');
-        }
         $this->assertFalse($saved);
     }
 

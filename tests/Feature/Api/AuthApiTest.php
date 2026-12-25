@@ -106,7 +106,6 @@ class AuthApiTest extends ApiTestCase
     {
         $this->getJson('api/v1/mfa/status')->assertStatus(401);
         $u = User::find(1);
-        $this->markTestSkipped('BUG: MfaController.php:23 calls $request->session() with no session store for token (Bearer/mobile) clients -> 500 when security.mfa.enabled=false/no stateful session.');
         $this->actAs($u, $u->companies()->first())->getJson('api/v1/mfa/status')->assertOk();
     }
 

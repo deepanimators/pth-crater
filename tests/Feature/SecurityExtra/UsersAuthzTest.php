@@ -157,7 +157,7 @@ class UsersAuthzTest extends PlatformTestCase
 
     public function test_company_update_cannot_change_owner_or_slug_through_the_body()
     {
-        $res = $this->apiAs($this->userB, 2, 'PUT', '/api/v1/company', ['name' => 'Tenant B 2', 'owner_id' => 1, 'slug' => 'xyz', 'id' => 1, 'address' => ['country_id' => 1]]);
+        $res = $this->apiAs($this->userB, 2, 'PUT', '/api/v1/company', ['name' => 'Tenant B 2', 'owner_id' => 1, 'slug' => 'tenant-b-new', 'id' => 1, 'address' => ['country_id' => 1]]);
         $this->assertLessThan(500, $res->getStatusCode(), $res->getContent());
         $this->assertSame($this->userB->id, (int) \DB::table('companies')->where('id', 2)->value('owner_id'));
         $this->assertSame('xyz', \DB::table('companies')->where('id', 1)->value('slug'));

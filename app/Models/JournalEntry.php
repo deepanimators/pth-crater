@@ -2,11 +2,33 @@
 
 namespace Crater\Models;
 
+use Crater\Models\Concerns\ImmutableRecords;
 use Illuminate\Database\Eloquent\Model;
 
 class JournalEntry extends Model
 {
+    use ImmutableRecords;
+
     protected $guarded = ['id'];
+
+    /** Same rules as the journal_entries_guard trigger: no delete; only status posted -> void, memo and updated_at may change. */
+    protected function violatesImmutability(?array $dirty, array $original): ?string
+    {
+        if ($dirty === null) {
+            return 'journal entries cannot be deleted; post a reversal entry instead.';
+        }
+
+        $frozen = ['company_id', 'entry_date', 'number', 'source_type', 'source_id', 'reverses_entry_id', 'creator_id', 'total_debit', 'total_credit'];
+        if ($changed = array_intersect($frozen, array_keys($dirty))) {
+            return 'column(s) '.implode(', ', $changed).' are frozen once posted.';
+        }
+
+        if (array_key_exists('status', $dirty) && ! (($original['status'] ?? null) === 'posted' && $dirty['status'] === 'void')) {
+            return 'status may only move posted -> void.';
+        }
+
+        return null;
+    }
 
     protected $casts = [
         'entry_date' => 'date:Y-m-d',

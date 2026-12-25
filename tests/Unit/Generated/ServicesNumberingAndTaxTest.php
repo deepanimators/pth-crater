@@ -162,6 +162,19 @@ class ServicesNumberingAndTaxTest extends SqliteTestCase
         $this->assertSame('NO', $empty['tax_per_item']);
     }
 
+    public function test_bill_calculator_orders_compound_by_tax_config_not_only_request_flag(): void
+    {
+        $comp = $this->row('tax_types', ['company_id' => 1, 'name' => 'CfgComp', 'percent' => 10, 'compound_tax' => 1]);
+        $base = $this->row('tax_types', ['company_id' => 1, 'name' => 'CfgBase', 'percent' => 10, 'compound_tax' => 0]);
+        // request carries no compound flag; the tax type of the first row is configured compound
+        $t = BillCalculator::taxes(1, [['tax_type_id' => $comp], ['tax_type_id' => $base]], 1000);
+        $this->assertSame('CfgBase', $t[0]['name']);
+        $this->assertSame(100, $t[0]['amount']);
+        $this->assertSame('CfgComp', $t[1]['name']);
+        $this->assertSame(1, $t[1]['compound_tax']);
+        $this->assertSame(110, $t[1]['amount']);
+    }
+
     public function test_bill_calculator_ignores_other_company_tax_type(): void
     {
         $other = $this->row('tax_types', ['company_id' => 2, 'name' => 'Secret', 'percent' => 40]);

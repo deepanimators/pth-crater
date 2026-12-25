@@ -30,7 +30,9 @@ class CompanyRequest extends FormRequest
                 Rule::unique('companies')->ignore($this->header('company'), 'id'),
             ],
             'slug' => [
-                'nullable'
+                'nullable',
+                // the slug is part of the public customer-portal URL: it must identify one company only
+                Rule::unique('companies', 'slug')->ignore($this->header('company'), 'id'),
             ],
             'address.country_id' => [
                 'required',

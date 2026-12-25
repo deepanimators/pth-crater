@@ -56,6 +56,9 @@ function get_page_title($company_id)
 
         return $pageTitle ? $pageTitle : $defaultPageTitle;
     }
+
+    // not installed yet: never return null into the <title> tag
+    return $defaultPageTitle;
 }
 
 /**

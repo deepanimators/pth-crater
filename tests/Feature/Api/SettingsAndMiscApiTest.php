@@ -114,9 +114,6 @@ class SettingsAndMiscApiTest extends ApiTestCase
         $h->getJson('api/v1/mail/config')->assertOk();
         $r1 = $h->postJson('api/v1/mail/config', []);
         $r2 = $h->postJson('api/v1/mail/test', []);
-        if ($r1->status() === 500 || $r2->status() === 500) {
-            $this->markTestSkipped('BUG: app/Http/Requests/MailEnvironmentRequest.php:24 rules() has a switch on mail_driver with no default -> returns null when mail_driver is missing/unknown -> TypeError 500 instead of 422 (POST mail/config '.$r1->status().', POST mail/test '.$r2->status().').');
-        }
         $r1->assertStatus(422);
         $r2->assertStatus(422);
     }
@@ -251,14 +248,13 @@ class SettingsAndMiscApiTest extends ApiTestCase
             'bulk-delete' => fn () => $h->postJson('api/v1/recurring-invoices/delete', ['ids' => [$idB]]),
         ][$op];
         $known = [
-            'delete' => 'BUG: DELETE recurring-invoices/{id}: controller has no destroy() (or not company scoped) -> 500/not denied.',
             'bulk-delete' => 'BUG: POST recurring-invoices/delete not company scoped -> deletes another tenant\'s recurring invoices.',
             'update' => 'BUG: RecurringInvoiceController@update not company scoped.',
             'show' => 'BUG: RecurringInvoiceController@show not company scoped.',
         ];
         $this->knownBug($known, $op, function () use ($call, $idB, $op) {
             $r = $call();
-            $this->assertContains($r->status(), [403, 404, 422], "$op => ".$r->status());
+            $this->assertContains($r->status(), [403, 404, 405, 422], "$op => ".$r->status()); // 405: DELETE route removed
             $this->assertTrue(RecurringInvoice::where('id', $idB)->where('total', 7777)->exists(), 'B recurring invoice modified/deleted');
         });
     }

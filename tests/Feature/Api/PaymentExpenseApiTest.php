@@ -143,7 +143,6 @@ class PaymentExpenseApiTest extends ApiTestCase
 
     private const KNOWN_PAY = [
         'bulk-delete' => 'BUG: POST payments/delete (Payment::deletePayments) not company scoped -> deletes another tenant\'s payments.',
-        'delete' => 'BUG: DELETE payments/{id}: PaymentsController has no destroy() -> 500 BadMethodCallException.',
     ];
 
     /** @dataProvider paymentOps */
@@ -164,7 +163,7 @@ class PaymentExpenseApiTest extends ApiTestCase
         ][$op];
         $this->knownBug(self::KNOWN_PAY, $op, function () use ($call, $op, $idB) {
             $r = $call();
-            $this->assertContains($r->status(), [403, 404, 422], "$op as A on B's payment returned ".$r->status());
+            $this->assertContains($r->status(), [403, 404, 405, 422], "$op as A on B's payment returned ".$r->status()); // 405: DELETE route removed
             $this->assertStringNotContainsString('PAY-B-SECRET-1', $r->getContent());
             $this->assertTrue(Payment::where('id', $idB)->where('payment_number', 'PAY-B-SECRET-1')->where('amount', 700)->exists(), 'B payment modified/deleted');
         });
@@ -227,7 +226,6 @@ class PaymentExpenseApiTest extends ApiTestCase
 
     private const KNOWN_EXP = [
         'bulk-delete' => 'BUG: POST expenses/delete (Expense::destroy(ids)) not company scoped -> deletes another tenant\'s expenses.',
-        'delete' => 'BUG: DELETE expenses/{id}: ExpensesController has no destroy() -> 500 BadMethodCallException.',
     ];
 
     /** @dataProvider expenseOps */
@@ -247,7 +245,7 @@ class PaymentExpenseApiTest extends ApiTestCase
         ][$op];
         $this->knownBug(self::KNOWN_EXP, $op, function () use ($call, $op, $idB) {
             $r = $call();
-            $this->assertContains($r->status(), [403, 404, 422], "$op as A on B's expense returned ".$r->status());
+            $this->assertContains($r->status(), [403, 404, 405, 422], "$op as A on B's expense returned ".$r->status()); // 405: DELETE route removed
             $this->assertStringNotContainsString('B-SECRET-EXPENSE', $r->getContent());
             $this->assertTrue(Expense::where('id', $idB)->where('notes', 'B-SECRET-EXPENSE')->where('amount', 777)->exists(), 'B expense modified/deleted');
         });

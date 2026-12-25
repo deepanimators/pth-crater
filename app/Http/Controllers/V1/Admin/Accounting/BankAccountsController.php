@@ -103,6 +103,11 @@ class BankAccountsController extends AccountingController
 
         $data = $request->validate($this->rules());
 
+        // A ledger account of another company (or a non-existent one) is a client error, not a 500.
+        if (! empty($data['account_id']) && ! Account::where('company_id', $this->companyId())->whereKey($data['account_id'])->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['account_id' => ['The selected ledger account is invalid.']]);
+        }
+
         // KNOWN ISSUE (audit F7 / P1-5, root cause NOT confirmed): on the pooled Neon (pgbouncer, transaction
         // pooling) host, creating a bank account failed. Diagnostics (commits 780a622c..247de9a1, since removed)
         // pointed at server-side prepared statements across statements inside one transaction (suspected

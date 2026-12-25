@@ -23,10 +23,7 @@ class RouteIntegrityTest extends ApiTestCase
                 $missing[] = $route->methods()[0].' '.$route->uri().' -> '.$action;
             }
         }
-        if ($missing) {
-            $this->markTestSkipped("BUG: routes bound to controller methods that do not exist (hit -> 500 BadMethodCallException). routes/api.php apiResource() registers destroy for these:\n".implode("\n", $missing));
-        }
-        $this->assertEmpty($missing);
+        $this->assertEmpty($missing, "routes bound to controller methods that do not exist:\n".implode("\n", $missing));
     }
 
     public function test_every_authenticated_api_route_rejects_guests_with_401(): void
