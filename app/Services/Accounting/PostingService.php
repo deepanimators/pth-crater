@@ -269,6 +269,13 @@ class PostingService
             return 'removed';
         }
 
+        // Approvals module: an unapproved expense stays out of the ledger (no-op unless a rule matches)
+        if (! \Modules\Approvals\Services\ApprovalGate::allowsPosting((int) $expense->company_id, 'expense', $id, (int) $expense->amount, ! empty($expense->creator_id) ? (int) $expense->creator_id : null)) {
+            app(LedgerService::class)->replaceForSource((int) $expense->company_id, 'expense', $id, null);
+
+            return 'pending_approval';
+        }
+
         $entry = $this->buildExpenseEntry($expense, $this->expenseTaxRows([(int) $id])->get((int) $id));
         app(LedgerService::class)->replaceForSource((int) $expense->company_id, 'expense', $id, $entry);
 

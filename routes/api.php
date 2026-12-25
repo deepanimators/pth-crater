@@ -457,6 +457,7 @@ Route::prefix('/v1')->group(function () {
             // Enterprise modules (routes live next to their code; each gated by ->middleware('module:<slug>'))
             require base_path('Modules/TallyImport/routes.php');
             require base_path('Modules/PaymentLinks/routes.php');
+            require base_path('Modules/Approvals/routes.php');
 
             Route::prefix('/tax')->group(function () {
                 Route::post('/sections/seed', [\Crater\Http\Controllers\V1\Admin\Tax\DeductionSectionsController::class, 'seed']);

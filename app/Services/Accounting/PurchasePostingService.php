@@ -166,7 +166,7 @@ class PurchasePostingService
 
     // ---------------------------------------------------------------- per-document sync
 
-    /** @return string posted|removed */
+    /** @return string posted|removed|pending_approval */
     public function syncBill(int $id, int $companyId, ?array &$notes = null): string
     {
         $bill = DB::table('bills')
@@ -179,6 +179,13 @@ class PurchasePostingService
             app(LedgerService::class)->replaceForSource($bill ? (int) $bill->company_id : $companyId, self::SOURCE_BILL, $id, null);
 
             return 'removed';
+        }
+
+        // Approvals module: an unapproved bill stays out of the ledger (no-op unless a rule matches)
+        if (! \Modules\Approvals\Services\ApprovalGate::allowsPosting((int) $bill->company_id, 'bill', $id, (int) $bill->total, $bill->creator_id ? (int) $bill->creator_id : null)) {
+            app(LedgerService::class)->replaceForSource((int) $bill->company_id, self::SOURCE_BILL, $id, null);
+
+            return 'pending_approval';
         }
 
         $items = DB::table('bill_items')
@@ -210,6 +217,13 @@ class PurchasePostingService
             app(LedgerService::class)->replaceForSource($companyId, self::SOURCE_BILL_PAYMENT, $id, null);
 
             return 'removed';
+        }
+
+        // Approvals module: an unapproved vendor payment stays out of the ledger
+        if (! \Modules\Approvals\Services\ApprovalGate::allowsPosting((int) $payment->company_id, 'bill_payment', $id, (int) $payment->amount, $payment->creator_id ? (int) $payment->creator_id : null)) {
+            app(LedgerService::class)->replaceForSource((int) $payment->company_id, self::SOURCE_BILL_PAYMENT, $id, null);
+
+            return 'pending_approval';
         }
 
         $entry = $this->buildBillPaymentEntry($payment);

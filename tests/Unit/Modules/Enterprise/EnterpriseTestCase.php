@@ -27,6 +27,9 @@ abstract class EnterpriseTestCase extends TestCase
         parent::setUp();
 
         $this->assertSame('sqlite', config('database.default'), 'tests must run on sqlite');
+        // never let a test reach a real SMTP server, whatever the local .env says
+        config(['mail.default' => 'array', 'mail.driver' => 'array']);
+        \Illuminate\Support\Facades\Mail::fake();
         config(['marketplace.grandfathered_company_ids' => [1, 2], 'marketplace.allow_local_grants' => false]);
         putenv('AUDIT_ENABLED=false');
         $_ENV['AUDIT_ENABLED'] = 'false';
@@ -250,7 +253,9 @@ abstract class EnterpriseTestCase extends TestCase
 
     protected function balanceOf(int $companyId): array
     {
-        $row = DB::table('journal_lines')->where('company_id', $companyId)->selectRaw('sum(debit) d, sum(credit) c')->first();
+        // join: sqlite fixtures have no ON DELETE CASCADE, so lines of replaced entries would linger
+        $row = DB::table('journal_lines')->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
+            ->where('journal_lines.company_id', $companyId)->selectRaw('sum(journal_lines.debit) d, sum(journal_lines.credit) c')->first();
 
         return [(int) $row->d, (int) $row->c];
     }
