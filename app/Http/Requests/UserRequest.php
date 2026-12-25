@@ -45,9 +45,18 @@ class UserRequest extends FormRequest
             ],
             'companies.*.id' => [
                 'required',
+                Rule::exists('companies', 'id')->where('owner_id', optional($this->user())->id),
             ],
             'companies.*.role' => [
                 'required',
+                function ($attribute, $value, $fail) {
+                    $index = explode('.', $attribute)[1] ?? null;
+                    $companyId = $this->input("companies.$index.id");
+
+                    if (! \Silber\Bouncer\Database\Role::where('scope', $companyId)->where('name', $value)->exists()) {
+                        $fail('The selected role is not valid for this company.');
+                    }
+                },
             ],
         ];
 

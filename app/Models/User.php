@@ -171,6 +171,55 @@ class User extends Authenticatable implements HasMedia
         $this->notify(new MailResetPasswordNotification($token));
     }
 
+    /**
+     * Users that belong to the given company (default: the current request's company header).
+     */
+    public function scopeWhereCompanyMember($query, $companyId = null)
+    {
+        $companyId = $companyId ?? request()->header('company');
+
+        return $query->whereIn('users.id', function ($q) use ($companyId) {
+            $q->select('user_id')->from('user_company')->where('company_id', $companyId ?: 0);
+        });
+    }
+
+    /**
+     * Ids of the companies this user owns (and so may administer users of).
+     */
+    public function ownedCompanyIds(): array
+    {
+        return Company::where('owner_id', $this->id)->pluck('id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    /**
+     * Attach/detach this user to the posted companies, touching only companies the acting user owns,
+     * so memberships in companies the actor does not administer are never added or removed.
+     */
+    protected function syncCompaniesFromRequest(UserRequest $request, bool $detach)
+    {
+        $companies = collect($request->companies);
+        $actor = $request->user();
+        $owned = $actor ? $actor->ownedCompanyIds() : [];
+
+        $ids = $companies->pluck('id')->map(fn ($id) => (int) $id)->intersect($owned)->all();
+
+        $keep = $detach
+            ? $this->companies()->pluck('companies.id')->map(fn ($id) => (int) $id)->diff($owned)->all()
+            : $this->companies()->pluck('companies.id')->map(fn ($id) => (int) $id)->all();
+
+        $this->companies()->sync(array_values(array_unique(array_merge($keep, $ids))));
+
+        foreach ($companies as $company) {
+            if (! in_array((int) $company['id'], $owned, true)) {
+                continue;
+            }
+
+            BouncerFacade::scope()->to($company['id']);
+
+            BouncerFacade::sync($this)->roles([$company['role']]);
+        }
+    }
+
     public function scopeWhereOrder($query, $orderByField, $orderBy)
     {
         $query->orderBy($orderByField, $orderBy);
@@ -341,14 +390,7 @@ class User extends Authenticatable implements HasMedia
             'language' => CompanySetting::getSetting('language', $request->header('company')),
         ]);
 
-        $companies = collect($request->companies);
-        $user->companies()->sync($companies->pluck('id'));
-
-        foreach ($companies as $company) {
-            BouncerFacade::scope()->to($company['id']);
-
-            BouncerFacade::sync($user)->roles([$company['role']]);
-        }
+        $user->syncCompaniesFromRequest($request, false);
 
         return $user;
     }
@@ -357,14 +399,7 @@ class User extends Authenticatable implements HasMedia
     {
         $this->update($request->getUserPayload());
 
-        $companies = collect($request->companies);
-        $this->companies()->sync($companies->pluck('id'));
-
-        foreach ($companies as $company) {
-            BouncerFacade::scope()->to($company['id']);
-
-            BouncerFacade::sync($this)->roles([$company['role']]);
-        }
+        $this->syncCompaniesFromRequest($request, true);
 
         return $this;
     }
@@ -393,7 +428,11 @@ class User extends Authenticatable implements HasMedia
     public static function deleteUsers($ids)
     {
         foreach ($ids as $id) {
-            $user = self::find($id);
+            $user = self::whereCompanyMember()->find($id);
+
+            if (! $user) {
+                continue; // foreign/unknown id: ignored (tenant isolation)
+            }
 
             if ($user->invoices()->exists()) {
                 $user->invoices()->update(['creator_id' => null]);

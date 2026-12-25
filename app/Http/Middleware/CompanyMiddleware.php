@@ -20,8 +20,16 @@ class CompanyMiddleware
         if (Schema::hasTable('user_company')) {
             $user = $request->user();
 
-            if ((! $request->header('company')) || (! $user->hasCompany($request->header('company')))) {
-                $request->headers->set('company', $user->companies()->first()->id);
+            if (! $request->header('company')) {
+                $first = $user->companies()->first();
+
+                if (! $first) {
+                    abort(403, 'No company access.');
+                }
+
+                $request->headers->set('company', $first->id);
+            } elseif (! $user->hasCompany($request->header('company'))) {
+                abort(403, 'You do not have access to this company.');
             }
         }
 

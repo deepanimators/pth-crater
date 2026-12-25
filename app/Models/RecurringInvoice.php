@@ -415,7 +415,11 @@ class RecurringInvoice extends Model
     public static function deleteRecurringInvoice($ids)
     {
         foreach ($ids as $id) {
-            $recurringInvoice = self::find($id);
+            $recurringInvoice = self::whereCompany()->find($id);
+
+            if (! $recurringInvoice) {
+                continue; // foreign/unknown id: ignored (tenant isolation)
+            }
 
             if ($recurringInvoice->invoices()->exists()) {
                 $recurringInvoice->invoices()->update(['recurring_invoice_id' => null]);

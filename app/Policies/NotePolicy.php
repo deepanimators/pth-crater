@@ -28,4 +28,19 @@ class NotePolicy
 
         return false;
     }
+
+    public function view(User $user, Note $note)
+    {
+        return BouncerFacade::can('view-all-notes', Note::class) && $user->hasCompany($note->company_id);
+    }
+
+    public function update(User $user, Note $note)
+    {
+        return BouncerFacade::can('manage-all-notes', Note::class) && $user->hasCompany($note->company_id);
+    }
+
+    public function delete(User $user, Note $note)
+    {
+        return $this->update($user, $note);
+    }
 }

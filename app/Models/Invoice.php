@@ -774,7 +774,11 @@ class Invoice extends Model implements HasMedia
     public static function deleteInvoices($ids)
     {
         foreach ($ids as $id) {
-            $invoice = self::find($id);
+            $invoice = self::whereCompany()->find($id);
+
+            if (! $invoice) {
+                continue; // foreign/unknown id: ignored (tenant isolation)
+            }
 
             if ($invoice->transactions()->exists()) {
                 $invoice->transactions()->delete();

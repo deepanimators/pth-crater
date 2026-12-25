@@ -88,7 +88,7 @@ class ExpensesController extends Controller
     {
         $this->authorize('delete multiple expenses');
 
-        Expense::destroy($request->ids);
+        Expense::whereCompany()->whereIn('id', $request->ids)->get()->each->delete();
 
         return response()->json([
             'success' => true,

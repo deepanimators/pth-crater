@@ -34,7 +34,7 @@ class RolePolicy
      */
     public function view(User $user, Role $role)
     {
-        if ($user->isOwner()) {
+        if ($user->isOwner() && $role->scope !== null && (string) $role->scope === (string) request()->header('company')) {
             return true;
         }
 
@@ -65,7 +65,7 @@ class RolePolicy
      */
     public function update(User $user, Role $role)
     {
-        if ($user->isOwner()) {
+        if ($user->isOwner() && $role->scope !== null && (string) $role->scope === (string) request()->header('company')) {
             return true;
         }
 
@@ -81,7 +81,7 @@ class RolePolicy
      */
     public function delete(User $user, Role $role)
     {
-        if ($user->isOwner()) {
+        if ($user->isOwner() && $role->scope !== null && (string) $role->scope === (string) request()->header('company')) {
             return true;
         }
 
@@ -97,7 +97,7 @@ class RolePolicy
      */
     public function restore(User $user, Role $role)
     {
-        if ($user->isOwner()) {
+        if ($user->isOwner() && $role->scope !== null && (string) $role->scope === (string) request()->header('company')) {
             return true;
         }
 
@@ -113,7 +113,7 @@ class RolePolicy
      */
     public function forceDelete(User $user, Role $role)
     {
-        if ($user->isOwner()) {
+        if ($user->isOwner() && $role->scope !== null && (string) $role->scope === (string) request()->header('company')) {
             return true;
         }
 
