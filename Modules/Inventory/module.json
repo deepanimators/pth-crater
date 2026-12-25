@@ -1,0 +1,40 @@
+{
+  "name": "Inventory",
+  "alias": "inventory",
+  "slug": "inventory",
+  "version": "1.0.0",
+  "description": "Warehouses, stock items, stock movements, FIFO / weighted-average valuation and COGS posting to the ledger.",
+  "keywords": ["inventory", "stock", "cogs"],
+  "priority": 60,
+  "providers": ["Modules\\Inventory\\Providers\\InventoryServiceProvider"],
+  "aliases": {},
+  "files": [],
+  "requires": [],
+  "tucbook": {
+    "requires_platform": "^1.0",
+    "depends_on": ["accounting"],
+    "optional": ["purchases"],
+    "category": "operations",
+    "scope": "company",
+    "abilities": [
+      { "name": "manage inventory", "title": "Manage inventory" }
+    ],
+    "menu": [],
+    "settings_tabs": [],
+    "frontend": {},
+    "migrations": {
+      "path": "Database/Migrations",
+      "tables": ["inventory_warehouses", "inventory_items", "inventory_batches", "inventory_serials", "inventory_balances", "inventory_layers", "inventory_layer_uses", "inventory_movements"]
+    },
+    "feature_flags": [],
+    "commerce": {
+      "sku": "tb-inventory",
+      "plans": ["pro"],
+      "trial_days": 14,
+      "meter": null
+    },
+    "on_disable": "readonly",
+    "export_always": true,
+    "status": "active"
+  }
+}

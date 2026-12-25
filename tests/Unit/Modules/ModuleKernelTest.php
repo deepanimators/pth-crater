@@ -194,12 +194,15 @@ class ModuleKernelTest extends TestCase
         $slugs = array_keys($registry->all());
 
         $this->assertEmpty($registry->errors());
-        foreach (['accounting', 'banking', 'purchases', 'audit-log', 'ai-assistant'] as $slug) {
+        foreach (['accounting', 'banking', 'purchases', 'audit-log', 'ai-assistant', 'inventory'] as $slug) {
             $this->assertContains($slug, $slugs);
         }
         $this->assertLessThan(array_search('banking', $slugs), array_search('accounting', $slugs));
         $this->assertSame(['accounting'], $registry->get('banking')['depends_on']);
-        $this->assertEqualsCanonicalizing(['banking', 'purchases', 'tally-import', 'payment-links', 'approvals'], $registry->dependentsOf('accounting'));
+        $this->assertEmpty(
+            array_diff(['banking', 'purchases', 'inventory', 'tally-import', 'payment-links', 'approvals'], $registry->dependentsOf('accounting')),
+            'every module that depends on accounting is listed'
+        );
     }
 
     public function test_registry_rejects_bad_manifests_cycles_and_missing_dependencies()

@@ -492,6 +492,14 @@ Route::prefix('/v1')->group(function () {
             });
 
 
+            // Inventory + AI assistant modules (routes live next to the module code; licence-gated by `module:<slug>`)
+            //----------------------------------
+
+            Route::prefix('/inventory')->middleware('module:inventory')->group(base_path('Modules/Inventory/Routes/api.php'));
+
+            Route::prefix('/ai')->middleware('module:ai-assistant')->group(base_path('Modules/AiAssistant/Routes/api.php'));
+
+
             // Backup & Disk
             //----------------------------------
 
