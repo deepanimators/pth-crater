@@ -59,6 +59,12 @@ export const useAuthStore = (useWindow = false) => {
               resolve(response)
             })
             .catch((err) => {
+              // 401/419: the session is already gone, so the user is effectively logged out
+              if ([401, 419].includes(err?.response?.status)) {
+                window.router.push('/login')
+                resolve(err.response)
+                return
+              }
               handleError(err)
               window.router.push('/')
               reject(err)
