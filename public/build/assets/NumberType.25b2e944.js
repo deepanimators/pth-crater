@@ -1,1 +1,4 @@
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="d65c1e21-b1d9-4f46-b7e2-7686b21187d3",e._sentryDebugIdIdentifier="sentry-dbid-d65c1e21-b1d9-4f46-b7e2-7686b21187d3")}catch(e){}}();
 import{c as p,f as m,o as r,m as d,u as c,y as f}from"./vendor.8ea8642f.js";const i={props:{modelValue:{type:[String,Number],default:null}},emits:["update:modelValue"],setup(l,{emit:u}){const a=l,e=p({get:()=>a.modelValue,set:o=>{u("update:modelValue",o)}});return(o,t)=>{const n=m("BaseInput");return r(),d(n,{modelValue:c(e),"onUpdate:modelValue":t[0]||(t[0]=s=>f(e)?e.value=s:null),type:"number"},null,8,["modelValue"])}}};export{i as default};
+
+//# debugId=d65c1e21-b1d9-4f46-b7e2-7686b21187d3

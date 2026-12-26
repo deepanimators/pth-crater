@@ -1,1 +1,4 @@
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="c73d2297-b056-4b86-a0a2-96b87023cb9a",e._sentryDebugIdIdentifier="sentry-dbid-c73d2297-b056-4b86-a0a2-96b87023cb9a")}catch(e){}}();
 import{c as m,f as p,o as r,m as d,u as c,y as V}from"./vendor.8ea8642f.js";const f={props:{modelValue:{type:[String,Number,Boolean],default:null}},emits:["update:modelValue"],setup(a,{emit:u}){const o=a,e=m({get:()=>o.modelValue===1||o.modelValue===!0,set:t=>{u("update:modelValue",t?1:0)}});return(t,l)=>{const n=p("BaseSwitch");return r(),d(n,{modelValue:c(e),"onUpdate:modelValue":l[0]||(l[0]=s=>V(e)?e.value=s:null)},null,8,["modelValue"])}}};export{f as default};
+
+//# debugId=c73d2297-b056-4b86-a0a2-96b87023cb9a

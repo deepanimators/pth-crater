@@ -84,6 +84,7 @@
 
         window.sentry_dsn = @json(config('services.sentry.frontend_dsn'));
         window.sentry_environment = @json(config('app.env'));
+        window.sentry_release = @json(\Crater\Support\Observability\FrontendRelease::current());
 
         @endif
 

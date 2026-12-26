@@ -1,1 +1,4 @@
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="54acb6f1-d976-4175-8ce2-98996d68bb6b",e._sentryDebugIdIdentifier="sentry-dbid-54acb6f1-d976-4175-8ce2-98996d68bb6b")}catch(e){}}();
 import{c as p,f as m,o as r,m as d,u as c,y as f}from"./vendor.8ea8642f.js";const i={props:{modelValue:{type:String,default:null}},emits:["update:modelValue"],setup(t,{emit:u}){const a=t,e=p({get:()=>a.modelValue,set:l=>{u("update:modelValue",l)}});return(l,o)=>{const n=m("BaseInput");return r(),d(n,{modelValue:c(e),"onUpdate:modelValue":o[0]||(o[0]=s=>f(e)?e.value=s:null),type:"url"},null,8,["modelValue"])}}};export{i as default};
+
+//# debugId=54acb6f1-d976-4175-8ce2-98996d68bb6b

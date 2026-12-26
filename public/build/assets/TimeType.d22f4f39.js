@@ -1,1 +1,4 @@
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="ce36a609-939f-469b-8cac-6b9c7444293f",e._sentryDebugIdIdentifier="sentry-dbid-ce36a609-939f-469b-8cac-6b9c7444293f")}catch(e){}}();
 import{I as n,c as r,f as d,o as p,m as c,u as f,y as i}from"./vendor.8ea8642f.js";const k={props:{modelValue:{type:[String,Date,Object],default:n().format("YYYY-MM-DD")}},emits:["update:modelValue"],setup(t,{emit:l}){const s=t,e=r({get:()=>s.modelValue,set:o=>{l("update:modelValue",o)}});return(o,a)=>{const u=d("BaseTimePicker");return p(),c(u,{modelValue:f(e),"onUpdate:modelValue":a[0]||(a[0]=m=>i(e)?e.value=m:null)},null,8,["modelValue"])}}};export{k as default};
+
+//# debugId=ce36a609-939f-469b-8cac-6b9c7444293f

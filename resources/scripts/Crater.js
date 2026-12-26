@@ -65,8 +65,11 @@ export default class Crater {
         app,
         dsn: window.sentry_dsn,
         environment: window.sentry_environment || 'production',
+        release: window.sentry_release || undefined,
         tracesSampleRate: 0.1,
         sendDefaultPii: false,
+        // third-party scripts injected into the page (browser extensions, the Vercel preview toolbar) are not our bugs
+        denyUrls: [/^chrome-extension:\/\//i, /^moz-extension:\/\//i, /^safari-extension:\/\//i, /vercel\.live/i],
       })
     }
 

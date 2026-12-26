@@ -1,1 +1,4 @@
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="e447214a-fb4c-4477-8fba-d2629b0b282b",e._sentryDebugIdIdentifier="sentry-dbid-e447214a-fb4c-4477-8fba-d2629b0b282b")}catch(e){}}();
 import{I as r,c as m,f as d,o as p,m as c,u as f,y as i}from"./vendor.8ea8642f.js";const k={props:{modelValue:{type:[String,Date],default:r().format("YYYY-MM-DD")}},emits:["update:modelValue"],setup(t,{emit:l}){const s=t,e=m({get:()=>s.modelValue,set:o=>{l("update:modelValue",o)}});return(o,a)=>{const u=d("BaseDatePicker");return p(),c(u,{modelValue:f(e),"onUpdate:modelValue":a[0]||(a[0]=n=>i(e)?e.value=n:null)},null,8,["modelValue"])}}};export{k as default};
+
+//# debugId=e447214a-fb4c-4477-8fba-d2629b0b282b
