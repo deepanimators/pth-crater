@@ -52,6 +52,7 @@ class TallyReferenceTest extends TestCase
         parent::setUp();
         $this->assertSame('sqlite', config('database.default'));
         $this->buildSchema();
+        $this->buildNoteSchema();
         Schema::create('tax_types', function ($t) {
             $t->increments('id');
             $t->string('name');
@@ -278,10 +279,37 @@ class TallyReferenceTest extends TestCase
             $this->markTestSkipped('tax-inclusive input is a feature the app does not have');
         }
         if (! empty($c['note_type'])) {
-            // GSTR-1 of the app has no credit/debit note tables (CDNR / CDNUR): documented gap
-            $d = $this->buildNoteGapProbe();
-            $this->record('gstr1', $c, false, 'credit/debit notes (CDNR/CDNUR) are not in the GSTR-1 builder');
-            $this->assertContains('credit_debit_notes', $d['not_included']);
+            // G4: the note reverses the invoice; it must land in CDNR (registered) / CDNUR (B2CL original) with the exact split
+            [$invoiceId] = $this->buildInvoice($c);
+            $e = $c['expected'];
+            $items = [];
+            foreach ($e['lines'] as $i => $l) {
+                $taxes = [];
+                foreach ($l['components'] as $comp) {
+                    $taxes[] = [$comp['name'].' '.$comp['percent'].'%', $comp['percent'], $l['taxes'][$comp['name']]];
+                }
+                $items[] = ['L'.$i, 1, $l['line_total'], '8471', $taxes];
+            }
+            $this->note(1, 'CN-000001/12/2026', $c['date'], 101, $invoiceId, 'CREDIT', $items);
+            $r = (new Gstr1Service(GstContext::for(1)))->build(substr($c['date'], 0, 8).'01', substr($c['date'], 0, 8).'31');
+            $sec = $c['gstr1']['section'];
+
+            $note = $sec === 'cdnr' ? array_values($r['cdnr'])[0][0] : $r['cdnur'][0];
+            $sum = function (string $n) use ($e) {
+                $s = 0;
+                foreach ($e['lines'] as $l) {
+                    $s += $l['taxes'][$n] ?? 0;
+                }
+
+                return $s;
+            };
+            $got = [$note['total'], array_sum(array_column($note['lines'], 'taxable')), array_sum(array_column($note['lines'], 'camt')), array_sum(array_column($note['lines'], 'samt')), array_sum(array_column($note['lines'], 'iamt')), $note['note_type'], $note['original_number']];
+            $want = [$e['total'], $e['sub_total'] - $e['discount_val'], $sum('CGST'), $sum('SGST'), $sum('IGST'), 'C', 'INV-000001/12/2026'];
+            $this->record('gstr1', $c, $got === $want, $got === $want ? '' : json_encode(['got' => $got, 'want' => $want, 'section' => $sec]));
+            $this->assertSame($want, $got, $c['id'].' section '.$sec);
+            $this->assertSame($sec === 'cdnr', $r['cdnr'] !== [], 'CDNR only for the registered recipient');
+            $this->assertSame($sec === 'cdnur', $r['cdnur'] !== [], 'CDNUR only for the B2CL original');
+            $this->assertSame([], $r['b2cs'], 'a note of a B2CL / B2B invoice never touches B2CS');
 
             return;
         }
@@ -334,12 +362,5 @@ class TallyReferenceTest extends TestCase
         $ok = $got === $want;
         $this->record('gstr1', $c, $ok, $ok ? '' : json_encode(['got' => $got, 'want' => $want, 'section' => $sec]));
         $this->assertSame($want, $got, $c['id'].' section '.$sec);
-    }
-
-    private function buildNoteGapProbe(): array
-    {
-        $this->customer(1, 'Probe', ['gst_treatment' => 'UNREGISTERED']);
-
-        return (new Gstr1Service(GstContext::for(1)))->build('2026-12-01', '2026-12-31');
     }
 }

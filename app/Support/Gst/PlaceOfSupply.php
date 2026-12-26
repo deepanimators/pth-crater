@@ -81,11 +81,11 @@ class PlaceOfSupply
     public static function components(string $supply, float $rate): array
     {
         if ($supply === self::INTRA) {
-            return ['CGST' => round($rate / 2, 2), 'SGST' => round($rate / 2, 2)];
+            return ['CGST' => round($rate / 2, 3), 'SGST' => round($rate / 2, 3)]; // 0.25% -> 0.125 + 0.125 (needs decimal(7,3) columns, G3)
         }
 
         if ($supply === self::INTER || $supply === self::EXPORT) {
-            return ['IGST' => round($rate, 2)];
+            return ['IGST' => round($rate, 3)];
         }
 
         return [];

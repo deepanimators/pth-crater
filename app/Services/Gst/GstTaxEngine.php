@@ -46,7 +46,7 @@ class GstTaxEngine
             if ($type) {
                 $found[] = ['component' => $name, 'tax_type_id' => (int) $type->id, 'name' => $type->name, 'percent' => (float) $type->percent];
             } else {
-                $missing[] = ['component' => $name, 'percent' => $percent, 'suggested_name' => $name.' '.rtrim(rtrim(number_format($percent, 2, '.', ''), '0'), '.').'%'];
+                $missing[] = ['component' => $name, 'percent' => $percent, 'suggested_name' => $name.' '.rtrim(rtrim(number_format($percent, 3, '.', ''), '0'), '.').'%'];
             }
         }
 

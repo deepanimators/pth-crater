@@ -2092,6 +2092,7 @@
     "treatment_composition": "Skema komposisi",
     "treatment_overseas": "Luar negeri (ekspor)",
     "treatment_consumer": "Konsumen",
-    "invalid_gstin": "Masukkan GSTIN yang valid"
+    "invalid_gstin": "Masukkan GSTIN yang valid",
+    "hsn_min_digits": "Kode HSN/SAC kurang dari {digits} digit. GST mewajibkan minimal {digits} digit untuk omzet Anda."
   }
 }

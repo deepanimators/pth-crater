@@ -7,6 +7,16 @@ export const useItemStore = (useWindow = false) => {
   const defineStoreFunc = useWindow ? window.pinia.defineStore : defineStore
   const { global } = window.i18n
 
+  // G5: the server answers `warnings` (non-blocking) when the HSN/SAC has fewer digits than the turnover band requires
+  const showHsnWarnings = (response, notificationStore) => {
+    ;(response.data.warnings || []).forEach((w) => {
+      notificationStore.showNotification({
+        type: 'info',
+        message: global.t(w.message_key || 'gst.hsn_min_digits', w.params || {}),
+      })
+    })
+  }
+
   return defineStoreFunc({
     id: 'item',
     state: () => ({
@@ -90,6 +100,7 @@ export const useItemStore = (useWindow = false) => {
                 type: 'success',
                 message: global.t('items.created_message'),
               })
+              showHsnWarnings(response, notificationStore)
 
               resolve(response)
             })
@@ -118,6 +129,7 @@ export const useItemStore = (useWindow = false) => {
                   type: 'success',
                   message: global.t('items.updated_message'),
                 })
+                showHsnWarnings(response, notificationStore)
               }
 
               resolve(response)

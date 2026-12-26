@@ -211,11 +211,16 @@ class Estimate extends Model implements HasMedia
     {
         $data = $request->getEstimatePayload();
 
+        // G1: server-side recompute of the totals (mode off | warn | enforce, see DocumentTotalsRecomputer)
+        $check = self::recomputeTotals($request, $data, (int) $data['company_id']);
+        $data = $check['data'];
+
         if ($request->has('estimateSend')) {
             $data['status'] = self::STATUS_SENT;
         }
 
         $estimate = self::create($data);
+        \Crater\Services\Documents\DocumentTotalsRecomputer::report($check, $estimate, (int) $estimate->company_id);
         $estimate->unique_hash = Hashids::connection(Estimate::class)->encode($estimate->id);
         $serial = (new SerialNumberFormatter())
             ->setModel($estimate)
@@ -248,9 +253,37 @@ class Estimate extends Model implements HasMedia
         return $estimate;
     }
 
+    /**
+     * Recompute and, in enforce mode, push the server items/taxes back into the request so createItems/createTaxes save them.
+     */
+    protected static function recomputeTotals($request, array $data, int $companyId): array
+    {
+        $check = \Crater\Services\Documents\DocumentTotalsRecomputer::apply(
+            'estimate',
+            $companyId,
+            $data + ['customer_id' => $request->customer_id],
+            (array) $request->items,
+            (array) $request->taxes,
+            ['source' => $request->attributes->get('totals_source', 'web')]
+        );
+        $check['data'] = array_intersect_key($check['data'], $data);
+
+        if ($check['mode'] === \Crater\Services\Documents\DocumentTotalsRecomputer::ENFORCE) {
+            $request->merge(['items' => $check['items']]);
+            if ($request->has('taxes')) {
+                $request->merge(['taxes' => $check['taxes']]);
+            }
+        }
+
+        return $check;
+    }
+
     public function updateEstimate($request)
     {
         $data = $request->getEstimatePayload();
+
+        $check = self::recomputeTotals($request, $data, (int) $this->company_id);
+        $data = $check['data'];
 
         $serial = (new SerialNumberFormatter())
             ->setModel($this)
@@ -262,6 +295,7 @@ class Estimate extends Model implements HasMedia
         $data['customer_sequence_number'] = $serial->nextCustomerSequenceNumber;
 
         $this->update($data);
+        \Crater\Services\Documents\DocumentTotalsRecomputer::report($check, $this, (int) $this->company_id);
 
         $company_currency = CompanySetting::getSetting('currency', $request->header('company'));
 

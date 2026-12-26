@@ -2092,6 +2092,7 @@
     "treatment_composition": "Schemă de compoziție",
     "treatment_overseas": "Străinătate (export)",
     "treatment_consumer": "Consumator",
-    "invalid_gstin": "Introduceți un GSTIN valid"
+    "invalid_gstin": "Introduceți un GSTIN valid",
+    "hsn_min_digits": "Codul HSN/SAC are mai puțin de {digits} cifre. GST cere cel puțin {digits} cifre pentru cifra dvs. de afaceri."
   }
 }

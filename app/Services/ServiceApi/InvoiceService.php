@@ -246,6 +246,18 @@ class InvoiceService
                     'taxes' => $taxes,
                 ];
             }
+            // G1: cross-check with the shared DocumentTotalsRecomputer. Warn-only here (never_enforce): the Hub contract
+            // (GstInvoiceCalculator, docs/fixtures/gst-cases.json) is authoritative and differs by 1 paisa on odd tax totals (G2).
+            $check = \Crater\Services\Documents\DocumentTotalsRecomputer::apply(
+                'invoice',
+                $companyId,
+                $payload + ['customer_id' => $customer->id],
+                $rows,
+                [],
+                ['source' => 'service_api', 'never_enforce' => true, 'create' => true]
+            );
+            \Crater\Services\Documents\DocumentTotalsRecomputer::report($check, $invoice, $companyId);
+
             Invoice::createItems($invoice, $rows);
 
             $this->sellerGstin($invoice, $companyId);

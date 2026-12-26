@@ -2092,6 +2092,7 @@
     "treatment_composition": "コンポジション制度",
     "treatment_overseas": "海外（輸出）",
     "treatment_consumer": "消費者",
-    "invalid_gstin": "有効なGSTINを入力してください"
+    "invalid_gstin": "有効なGSTINを入力してください",
+    "hsn_min_digits": "HSN/SACコードが{digits}桁未満です。貴社の売上高ではGSTにより{digits}桁以上が必要です。"
   }
 }

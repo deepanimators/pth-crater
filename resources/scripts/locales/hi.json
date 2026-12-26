@@ -2092,6 +2092,7 @@
     "treatment_composition": "कम्पोजिशन योजना",
     "treatment_overseas": "विदेशी (निर्यात)",
     "treatment_consumer": "उपभोक्ता",
-    "invalid_gstin": "मान्य GSTIN दर्ज करें"
+    "invalid_gstin": "मान्य GSTIN दर्ज करें",
+    "hsn_min_digits": "HSN/SAC कोड में {digits} से कम अंक हैं। आपके टर्नओवर के लिए GST में कम से कम {digits} अंक आवश्यक हैं।"
   }
 }

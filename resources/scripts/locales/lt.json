@@ -2092,6 +2092,7 @@
     "treatment_composition": "Supaprastinta sistema",
     "treatment_overseas": "Užsienis (eksportas)",
     "treatment_consumer": "Vartotojas",
-    "invalid_gstin": "Įveskite galiojantį GSTIN"
+    "invalid_gstin": "Įveskite galiojantį GSTIN",
+    "hsn_min_digits": "HSN/SAC kodą sudaro mažiau nei {digits} skaitmenų. GST pagal jūsų apyvartą reikalauja bent {digits} skaitmenų."
   }
 }

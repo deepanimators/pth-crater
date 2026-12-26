@@ -2092,6 +2092,7 @@
     "treatment_composition": "Vienkāršotā shēma",
     "treatment_overseas": "Ārzemes (eksports)",
     "treatment_consumer": "Patērētājs",
-    "invalid_gstin": "Ievadiet derīgu GSTIN"
+    "invalid_gstin": "Ievadiet derīgu GSTIN",
+    "hsn_min_digits": "HSN/SAC kodā ir mazāk nekā {digits} cipari. GST jūsu apgrozījumam prasa vismaz {digits} ciparus."
   }
 }

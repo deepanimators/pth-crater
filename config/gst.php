@@ -41,8 +41,16 @@ return [
     'b2cl_threshold_changed_on' => '2024-08-01',
     'b2cl_threshold_before' => 25000000,
 
-    // Minimum HSN digits on the HSN summary (4 up to INR 5 crore turnover, 6 above) - shown as a warning only.
+    // Minimum HSN digits (Notification 78/2020-CT): 4 up to INR 5 crore aggregate turnover, 6 above. Enforced as a WARNING
+    // only (GSTR-1 export issues list, item save). Turnover is the company setting `gst_aggregate_turnover` in minor units;
+    // when it is unknown the lower bound (hsn_min_digits) applies.
     'hsn_min_digits' => 4,
+    'hsn_min_digits_above' => 6,
+    'hsn_turnover_limit' => 5000000000, // INR 5 crore in minor units
+
+    // Server-side recompute of invoice/estimate totals: off | warn | enforce (company setting `totals_recompute` wins).
+    // Rollout: warn for a week, read the TOTALS_RECOMPUTE log lines, then enforce (docs/enterprise-platform/22-*.md).
+    'totals_recompute' => env('TOTALS_RECOMPUTE', 'warn'),
 
     // Unit name (lower case) -> GST UQC code for the HSN summary. Anything else is reported as OTH.
     'uqc' => [

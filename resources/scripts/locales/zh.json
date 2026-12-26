@@ -2092,6 +2092,7 @@
     "treatment_composition": "组合计划",
     "treatment_overseas": "境外（出口）",
     "treatment_consumer": "消费者",
-    "invalid_gstin": "请输入有效的 GSTIN"
+    "invalid_gstin": "请输入有效的 GSTIN",
+    "hsn_min_digits": "HSN/SAC 编码少于 {digits} 位。按您的营业额，GST 要求至少 {digits} 位。"
   }
 }

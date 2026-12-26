@@ -2092,6 +2092,7 @@
     "treatment_composition": "Schemat zryczałtowany",
     "treatment_overseas": "Zagranica (eksport)",
     "treatment_consumer": "Konsument",
-    "invalid_gstin": "Wprowadź prawidłowy GSTIN"
+    "invalid_gstin": "Wprowadź prawidłowy GSTIN",
+    "hsn_min_digits": "Kod HSN/SAC ma mniej niż {digits} cyfr. GST wymaga dla Państwa obrotu co najmniej {digits} cyfr."
   }
 }

@@ -6,6 +6,7 @@ use Crater\Services\Gst\GstContext;
 use Crater\Services\Gst\Gstr1Service;
 use Crater\Services\Gst\Gstr3bService;
 use Crater\Support\Gst\Gstin;
+use Crater\Support\Gst\HsnDigits;
 use Modules\GstCompliance\Gstr2b\Gstr2bService;
 use Modules\GstCompliance\Support\Audit;
 
@@ -37,6 +38,12 @@ class GstrJsonExporter
         $built = $svc->build($from, $to);
         $json = $svc->toPortalJson($built);
         $issues = $this->validateGstr1($json);
+        // G5: HSN digits by aggregate turnover (4 up to INR 5 crore, 6 above): a warning, never blocking
+        foreach ((array) ($json['hsn']['data'] ?? []) as $i => $h) {
+            if ($w = HsnDigits::warning($h['hsn_sc'] ?? '', $companyId)) {
+                $issues[] = ['path' => "hsn.data[$i].hsn_sc", 'code' => $w['code'], 'severity' => 'warning', 'message_key' => $w['message_key'], 'params' => $w['params']];
+            }
+        }
         foreach ((array) ($built['warnings'] ?? []) as $w) {
             $issues[] = ['path' => 'report', 'code' => is_array($w) ? ($w['code'] ?? 'warning') : (string) $w];
         }
@@ -113,8 +120,20 @@ class GstrJsonExporter
             if (! Gstin::knownState($row['pos'] ?? null)) {
                 $add("b2cs[$i].pos", 'invalid_pos');
             }
-            $this->amounts("b2cs[$i]", ['txval' => $row['txval'] ?? null, 'iamt' => $row['iamt'] ?? 0, 'camt' => $row['camt'] ?? 0, 'samt' => $row['samt'] ?? 0, 'csamt' => $row['csamt'] ?? 0], $add);
+            // table 7 is netted with credit notes of B2CS invoices (negative values are legitimate here)
+            $this->amounts("b2cs[$i]", ['txval' => $row['txval'] ?? null, 'iamt' => $row['iamt'] ?? 0, 'camt' => $row['camt'] ?? 0, 'samt' => $row['samt'] ?? 0, 'csamt' => $row['csamt'] ?? 0], $add, true);
             $this->rate("b2cs[$i].rt", $row['rt'] ?? null, $add);
+        }
+        foreach ((array) ($j['cdnr'] ?? []) as $i => $sup) {
+            if (! Gstin::isValid($sup['ctin'] ?? '')) {
+                $add("cdnr[$i].ctin", 'invalid_gstin');
+            }
+            foreach ((array) ($sup['nt'] ?? []) as $k => $nt) {
+                $this->note("cdnr[$i].nt[$k]", $nt, $add, false);
+            }
+        }
+        foreach ((array) ($j['cdnur'] ?? []) as $i => $nt) {
+            $this->note("cdnur[$i]", $nt, $add, true);
         }
         foreach ((array) ($j['hsn']['data'] ?? []) as $i => $h) {
             if (! preg_match('/^[0-9]{4,8}$/', (string) ($h['hsn_sc'] ?? ''))) {
@@ -153,6 +172,45 @@ class GstrJsonExporter
         }
     }
 
+    /** table 9B credit/debit note (CDNR row, or CDNUR row when $unregistered) */
+    private function note(string $p, array $nt, callable $add, bool $unregistered): void
+    {
+        if (! in_array($nt['ntty'] ?? null, ['C', 'D'], true)) {
+            $add("$p.ntty", 'invalid_note_type');
+        }
+        if (! preg_match('/^[A-Za-z0-9\/-]{1,16}$/', (string) ($nt['nt_num'] ?? ''))) {
+            $add("$p.nt_num", 'invalid_note_number');
+        }
+        if (! preg_match('/^\d{2}-\d{2}-\d{4}$/', (string) ($nt['nt_dt'] ?? ''))) {
+            $add("$p.nt_dt", 'invalid_date_format');
+        }
+        if (! in_array($nt['p_gst'] ?? null, ['Y', 'N'], true)) {
+            $add("$p.p_gst", 'invalid_pre_gst_flag');
+        }
+        if (! preg_match('/^[A-Za-z0-9\/-]{1,16}$/', (string) ($nt['inum'] ?? '')) || ! preg_match('/^\d{2}-\d{2}-\d{4}$/', (string) ($nt['idt'] ?? ''))) {
+            $add("$p.inum", 'missing_original_invoice'); // the portal needs the invoice a note refers to
+        }
+        $this->amounts($p, ['val' => $nt['val'] ?? null], $add);
+        if ($unregistered) {
+            if (! in_array($nt['typ'] ?? null, ['B2CL', 'EXPWP', 'EXPWOP'], true)) {
+                $add("$p.typ", 'invalid_cdnur_type');
+            }
+            if (($nt['typ'] ?? null) === 'B2CL' && ! Gstin::knownState($nt['pos'] ?? null)) {
+                $add("$p.pos", 'invalid_pos');
+            }
+        } elseif (! Gstin::knownState($nt['pos'] ?? null)) {
+            $add("$p.pos", 'invalid_pos');
+        }
+        if (empty($nt['itms'])) {
+            $add("$p.itms", 'no_items');
+        }
+        foreach ((array) ($nt['itms'] ?? []) as $n => $it) {
+            $d = $it['itm_det'] ?? [];
+            $this->rate("$p.itms[$n].itm_det.rt", $d['rt'] ?? null, $add);
+            $this->amounts("$p.itms[$n].itm_det", array_intersect_key($d, array_flip(['txval', 'iamt', 'camt', 'samt', 'csamt'])), $add);
+        }
+    }
+
     private function rate(string $p, $rt, callable $add): void
     {
         if (! is_numeric($rt) || ! in_array((float) $rt, array_map('floatval', self::RATES), true)) {
@@ -160,10 +218,10 @@ class GstrJsonExporter
         }
     }
 
-    private function amounts(string $p, array $vals, callable $add): void
+    private function amounts(string $p, array $vals, callable $add, bool $allowNegative = false): void
     {
         foreach ($vals as $k => $v) {
-            if ($v === null || ! is_numeric($v) || $v < 0 || abs($v * 100 - round($v * 100)) > 1e-6) {
+            if ($v === null || ! is_numeric($v) || (! $allowNegative && $v < 0) || abs($v * 100 - round($v * 100)) > 1e-6) {
                 $add("$p.$k", 'invalid_amount');
             }
         }

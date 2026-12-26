@@ -329,11 +329,25 @@ class Invoice extends Model implements HasMedia
     {
         $data = $request->getInvoicePayload();
 
+        // G1: server-side recompute of the totals (mode off | warn | enforce, see DocumentTotalsRecomputer)
+        $check = \Crater\Services\Documents\DocumentTotalsRecomputer::apply(
+            'invoice',
+            (int) $data['company_id'],
+            $data + ['customer_id' => $request->customer_id],
+            (array) $request->items,
+            (array) $request->taxes,
+            ['create' => true, 'source' => $request->attributes->get('totals_source', 'web')]
+        );
+        $data = array_intersect_key($check['data'], $data);
+        $items = $check['items'];
+        $docTaxes = $check['taxes'];
+
         if ($request->has('invoiceSend')) {
             $data['status'] = Invoice::STATUS_SENT;
         }
 
         $invoice = Invoice::create($data);
+        \Crater\Services\Documents\DocumentTotalsRecomputer::report($check, $invoice, (int) $invoice->company_id);
 
         $serial = (new SerialNumberFormatter())
             ->setModel($invoice)
@@ -346,7 +360,7 @@ class Invoice extends Model implements HasMedia
         $invoice->unique_hash = Hashids::connection(Invoice::class)->encode($invoice->id);
         $invoice->save();
 
-        self::createItems($invoice, $request->items);
+        self::createItems($invoice, $items);
 
         $company_currency = CompanySetting::getSetting('currency', $request->header('company'));
 
@@ -355,7 +369,7 @@ class Invoice extends Model implements HasMedia
         }
 
         if ($request->has('taxes') && (! empty($request->taxes))) {
-            self::createTaxes($invoice, $request->taxes);
+            self::createTaxes($invoice, $docTaxes);
         }
 
         if ($request->customFields) {
@@ -384,6 +398,20 @@ class Invoice extends Model implements HasMedia
             ->setNextNumbers();
 
         $data = $request->getInvoicePayload();
+
+        // G1: server-side recompute of the totals (mode off | warn | enforce); the existing number is never touched
+        $check = \Crater\Services\Documents\DocumentTotalsRecomputer::apply(
+            'invoice',
+            (int) $this->company_id,
+            $data + ['customer_id' => $request->customer_id],
+            (array) $request->items,
+            (array) $request->taxes,
+            ['source' => $request->attributes->get('totals_source', 'web')]
+        );
+        $data = array_intersect_key($check['data'], $data);
+        $items = $check['items'];
+        $docTaxes = $check['taxes'];
+        $newTotal = $data['total'] ?? $request->total;
         $oldTotal = $this->total;
 
         $total_paid_amount = $this->total - $this->due_amount;
@@ -392,12 +420,12 @@ class Invoice extends Model implements HasMedia
             return 'customer_cannot_be_changed_after_payment_is_added';
         }
 
-        if ($request->total < $total_paid_amount) {
+        if ($newTotal < $total_paid_amount) {
             return 'total_invoice_amount_must_be_more_than_paid_amount';
         }
 
-        if ($oldTotal != $request->total) {
-            $oldTotal = (int) round($request->total) - (int) $oldTotal;
+        if ($oldTotal != $newTotal) {
+            $oldTotal = (int) round($newTotal) - (int) $oldTotal;
         } else {
             $oldTotal = 0;
         }
@@ -419,9 +447,10 @@ class Invoice extends Model implements HasMedia
         }
         unset($data['paid_status']);
 
-        $this->changeInvoiceStatus($data['due_amount'], $data['total'] ?? $request->total);
+        $this->changeInvoiceStatus($data['due_amount'], $newTotal);
 
         $this->update($data);
+        \Crater\Services\Documents\DocumentTotalsRecomputer::report($check, $this, (int) $this->company_id);
 
         $company_currency = CompanySetting::getSetting('currency', $request->header('company'));
 
@@ -440,10 +469,10 @@ class Invoice extends Model implements HasMedia
         $this->items()->delete();
         $this->taxes()->delete();
 
-        self::createItems($this, $request->items);
+        self::createItems($this, $items);
 
         if ($request->has('taxes') && (! empty($request->taxes))) {
-            self::createTaxes($this, $request->taxes);
+            self::createTaxes($this, $docTaxes);
         }
 
         if ($request->customFields) {

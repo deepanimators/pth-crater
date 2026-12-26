@@ -2095,6 +2095,7 @@
     "treatment_composition": "โครงการแบบเหมา",
     "treatment_overseas": "ต่างประเทศ (ส่งออก)",
     "treatment_consumer": "ผู้บริโภค",
-    "invalid_gstin": "กรอก GSTIN ที่ถูกต้อง"
+    "invalid_gstin": "กรอก GSTIN ที่ถูกต้อง",
+    "hsn_min_digits": "รหัส HSN/SAC มีน้อยกว่า {digits} หลัก GST กำหนดอย่างน้อย {digits} หลักสำหรับยอดขายของคุณ"
   }
 }

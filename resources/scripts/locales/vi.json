@@ -2092,6 +2092,7 @@
     "treatment_composition": "Chế độ khoán",
     "treatment_overseas": "Nước ngoài (xuất khẩu)",
     "treatment_consumer": "Người tiêu dùng",
-    "invalid_gstin": "Nhập GSTIN hợp lệ"
+    "invalid_gstin": "Nhập GSTIN hợp lệ",
+    "hsn_min_digits": "Mã HSN/SAC có ít hơn {digits} chữ số. GST yêu cầu tối thiểu {digits} chữ số với doanh thu của bạn."
   }
 }

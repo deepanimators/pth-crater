@@ -2092,6 +2092,7 @@
     "treatment_composition": "Compositieregeling",
     "treatment_overseas": "Buitenland (export)",
     "treatment_consumer": "Consument",
-    "invalid_gstin": "Voer een geldig GSTIN in"
+    "invalid_gstin": "Voer een geldig GSTIN in",
+    "hsn_min_digits": "De HSN/SAC-code heeft minder dan {digits} cijfers. GST vereist voor uw omzet minstens {digits} cijfers."
   }
 }
