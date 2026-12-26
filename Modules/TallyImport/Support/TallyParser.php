@@ -10,9 +10,15 @@ use Modules\TallyImport\Support\ImportException;
  *
  * Normalised shapes
  *   group      {name, parent}
- *   ledger     {name, parent, opening_dr (signed minor, debit positive), email, phone, gstin, address}
+ *   ledger     {name, parent, opening_dr (signed minor, debit positive), closing_dr|null, bills:[{ref,date,credit_days,amount_dr}],
+ *               tax_type, duty_head, email, phone, gstin, address}
  *   stock_item {name, parent, unit, rate (minor), hsn, description}
- *   voucher    {guid, type, number, date, narration, party, entries:[{ledger, side:Dr|Cr, amount (minor)}]}
+ *   voucher    {guid, type, number, date, narration, party, entries:[{ledger, side:Dr|Cr, amount (minor), bills?:[{name,type,amount_dr,credit_days}]}]}
+ *   books_from Y-m-d|null (company BOOKSFROM / STARTINGFROM when the export carries it)
+ *
+ * SIGN RULE (docs/enterprise-platform/23, section 9): Tally writes debits as negative and credits as positive, both
+ * for voucher AMOUNT (with ISDEEMEDPOSITIVE=Yes on the debit side) and for ledger / bill OPENINGBALANCE. We store
+ * opening_dr / amount_dr as signed minor units with Debit positive, i.e. the negation of the Tally number.
  * Each normalised row may carry `parse_error` (string) when a field could not be read.
  */
 class TallyParser
@@ -49,7 +55,19 @@ class TallyParser
             throw new ImportException('The file is not valid XML'.($errors ? ': '.trim($errors[0]->message) : '.'));
         }
 
-        $out = ['format' => 'xml', 'groups' => [], 'ledgers' => [], 'stock_items' => [], 'vouchers' => []];
+        $out = ['format' => 'xml', 'groups' => [], 'ledgers' => [], 'stock_items' => [], 'vouchers' => [], 'books_from' => null];
+
+        foreach (['//COMPANY/BOOKSFROM', '//COMPANY/STARTINGFROM', '//SVFROMDATE'] as $path) {
+            $found = $root->xpath($path);
+            if ($found && trim((string) $found[0]) !== '') {
+                try {
+                    $out['books_from'] = TallyDecimal::date((string) $found[0]);
+                    break;
+                } catch (ImportException $e) {
+                    // ignore an unreadable date; the owner sets mapping.opening_date
+                }
+            }
+        }
 
         foreach ($root->xpath('//GROUP') ?: [] as $n) {
             $out['groups'][] = ['name' => $this->name($n), 'parent' => $this->text($n, 'PARENT')];
@@ -63,7 +81,11 @@ class TallyParser
                 'phone' => $this->text($n, 'LEDGERMOBILE') ?: $this->text($n, 'LEDGERPHONE'),
                 'gstin' => $this->text($n, 'PARTYGSTIN') ?: $this->text($n, 'GSTREGISTRATIONNUMBER'),
                 'address' => $this->address($n),
+                'tax_type' => $this->text($n, 'TAXTYPE'),
+                'duty_head' => $this->text($n, 'GSTDUTYHEAD'),
                 'opening_dr' => 0,
+                'closing_dr' => null,
+                'bills' => [],
             ];
             $opening = $this->text($n, 'OPENINGBALANCE');
             if ($opening !== '') {
@@ -72,6 +94,32 @@ class TallyParser
                     $row['opening_dr'] = -TallyDecimal::minor($opening);
                 } catch (ImportException $e) {
                     $row['parse_error'] = 'opening balance: '.$e->getMessage();
+                }
+            }
+            $closing = $this->text($n, 'CLOSINGBALANCE');
+            if ($closing !== '') {
+                try {
+                    $row['closing_dr'] = -TallyDecimal::minor($closing);
+                } catch (ImportException $e) {
+                    // informational only
+                }
+            }
+            foreach ($n->xpath('BILLALLOCATIONS.LIST') ?: [] as $b) {
+                $ref = $this->text($b, 'NAME');
+                $amt = $this->text($b, 'OPENINGBALANCE') !== '' ? $this->text($b, 'OPENINGBALANCE') : $this->text($b, 'AMOUNT');
+                if ($ref === '' || $amt === '') {
+                    continue;
+                }
+                try {
+                    $date = $this->text($b, 'BILLDATE');
+                    $row['bills'][] = [
+                        'ref' => $ref,
+                        'date' => $date !== '' ? TallyDecimal::date($date) : null,
+                        'credit_days' => $this->days($this->text($b, 'BILLCREDITPERIOD')),
+                        'amount_dr' => -TallyDecimal::minor($amt),
+                    ];
+                } catch (ImportException $e) {
+                    $row['parse_error'] = 'bill '.$ref.': '.$e->getMessage();
                 }
             }
             $out['ledgers'][] = $row;
@@ -146,10 +194,32 @@ class TallyParser
                 continue;
             }
             $debit = strtolower($this->text($e, 'ISDEEMEDPOSITIVE')) === 'yes';
-            $row['entries'][] = ['ledger' => $ledger, 'side' => $debit ? 'Dr' : 'Cr', 'amount' => abs($amount)];
+            $entry = ['ledger' => $ledger, 'side' => $debit ? 'Dr' : 'Cr', 'amount' => abs($amount)];
+            $bills = [];
+            foreach ($e->xpath('BILLALLOCATIONS.LIST') ?: [] as $b) {
+                $name = $this->text($b, 'NAME');
+                try {
+                    $bAmount = abs(TallyDecimal::minor($this->text($b, 'AMOUNT')));
+                } catch (ImportException $ex) {
+                    continue;
+                }
+                // a bill allocation always has the sign (side) of its ledger entry
+                $bills[] = ['name' => $name, 'type' => $this->text($b, 'BILLTYPE'), 'amount_dr' => $debit ? $bAmount : -$bAmount,
+                    'credit_days' => $this->days($this->text($b, 'BILLCREDITPERIOD'))];
+            }
+            if ($bills) {
+                $entry['bills'] = $bills;
+            }
+            $row['entries'][] = $entry;
         }
 
         return $row;
+    }
+
+    /** "30 Days" / "30" -> 30; anything else (a date, empty) -> null */
+    protected function days(string $v): ?int
+    {
+        return preg_match('/^\s*(\d{1,4})\s*(?:days?)?\s*$/i', $v, $m) ? (int) $m[1] : null;
     }
 
     protected function name(\SimpleXMLElement $n): string
@@ -204,7 +274,7 @@ class TallyParser
             throw new ImportException('The file is not valid JSON.');
         }
 
-        $out = ['format' => 'json', 'groups' => [], 'ledgers' => [], 'stock_items' => [], 'vouchers' => []];
+        $out = ['format' => 'json', 'groups' => [], 'ledgers' => [], 'stock_items' => [], 'vouchers' => [], 'books_from' => null];
 
         foreach ($data['groups'] ?? [] as $g) {
             $out['groups'][] = ['name' => trim((string) ($g['name'] ?? '')), 'parent' => trim((string) ($g['parent'] ?? ''))];
@@ -218,7 +288,11 @@ class TallyParser
                 'phone' => trim((string) ($l['phone'] ?? '')),
                 'gstin' => trim((string) ($l['gstin'] ?? '')),
                 'address' => trim((string) ($l['address'] ?? '')),
+                'tax_type' => trim((string) ($l['tax_type'] ?? '')),
+                'duty_head' => trim((string) ($l['duty_head'] ?? '')),
                 'opening_dr' => 0,
+                'closing_dr' => null,
+                'bills' => [],
             ];
             if (isset($l['opening_balance']) && $l['opening_balance'] !== '') {
                 try {

@@ -23,7 +23,7 @@
     "settings_tabs": [],
     "migrations": {
       "path": "Database/Migrations",
-      "tables": ["tally_import_batches", "tally_import_chunks", "tally_import_records", "tally_external_ids"]
+      "tables": ["tally_import_batches", "tally_import_chunks", "tally_import_records", "tally_external_ids", "tally_ledger_lines"]
     },
     "feature_flags": [],
     "commerce": { "sku": "tb-tally-import", "plans": ["pro"], "trial_days": 14, "meter": null },

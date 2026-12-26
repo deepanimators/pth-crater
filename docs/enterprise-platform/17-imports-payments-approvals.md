@@ -18,10 +18,11 @@ Flow (every step is a separate small request, bodies stay under the 64 KB Vercel
 | create batch (optionally with <= 40 KB `content`) | `POST /batches {format?: xml or json, content?}` |
 | upload the file in chunks of <= 40000 bytes | `POST /batches/{id}/chunks {index, data}` (idempotent per index) |
 | parse and store one record per Tally object | `POST /batches/{id}/parse` |
-| mapping overrides (optional) | `PUT /batches/{id}/mapping {group_types, party_kinds, post_opening_balances, opening_date}` |
+| mapping overrides (optional) | `PUT /batches/{id}/mapping {group_types, party_kinds, post_opening_balances, opening_date, tax_map}` |
 | dry-run preview (writes nothing, up to 5000 records) | `POST /batches/{id}/dry-run` |
 | import in bounded batches until `remaining = 0` | `POST /batches/{id}/run {limit<=1000, retry_errors}` |
 | error report (JSON, or `?format=csv`) | `GET /batches/{id}/errors` |
+| tie-out report | `GET /batches/{id}/tie-out` |
 
 Mapping rules
 
@@ -31,11 +32,19 @@ Mapping rules
 * Ledgers: under Sundry Debtors -> customer, Sundry Creditors -> vendor, everything else -> account. Override with `party_kinds`.
   An existing account/customer/vendor/item with the same name (case-insensitive) is linked, not duplicated.
 * Stock items -> items (price = rate in minor units, HSN, unit matched by name).
-* Vouchers (sales, purchase, receipt, payment, journal, contra) -> one balanced journal entry each through `LedgerService`
-  (`source_type = tally_voucher`). Party lines hit Receivables 1200 (customer tagged) / Payables 2100. Other voucher types are
-  reported as skipped. Unbalanced vouchers are errors (nothing posted).
-* Opening balances (opt-in): account ledgers vs Opening Balance Equity; vendor credit balances go to `vendors.opening_balance`;
-  customer opening balances are reported, not imported.
+* Vouchers (sales, purchase, receipt, payment, journal, contra, credit note, debit note) -> one balanced journal entry each through
+  `LedgerService` (`source_type = tally_voucher`). Party lines hit the AR / AP system accounts resolved with `AccountResolver`
+  (customer tagged). Credit/debit notes are posted as Tally writes them (same direction as the app's sales credit note). Stock
+  journals, delivery/receipt notes, orders etc. are skipped and listed with counts in the dry-run/run `skipped` field. Unbalanced
+  vouchers are errors (nothing posted).
+* Duties & Taxes ledgers (CGST/SGST/IGST/Cess, input/output, TDS/TCS) and round-off ledgers map onto the system GST/tax accounts, not new
+  liability accounts; `preview.tax_mapping` in the dry run shows the suggestion, `mapping.tax_map` overrides (`none` = plain account).
+* Opening balances (opt-in, dated `opening_date`, default the export's BOOKSFROM): account ledgers vs Opening Balance Equity; customer and
+  vendor ledgers as opening AR/AP (journal on the AR/AP account vs Opening Balance Equity, customer tagged) with one row per bill
+  (`BILLALLOCATIONS.LIST`) in `tally_ledger_lines`; vendor credit balances without bill detail still go to `vendors.opening_balance`.
+  The dry-run `preview` shows the totals before anything is written. Imported party balances appear in the AR/AP aging reports and tie to the GL
+  (docs/enterprise-platform/23, section 9).
+* `GET /batches/{id}/tie-out`: per-ledger Tally balance vs imported balance, difference list and GL checks.
 * Idempotent: `tally_external_ids` maps (company, kind, Tally name/GUID) to the target row; same payload hash = `unchanged`,
   changed payload = update (voucher journal replaced). Re-uploading the same export creates nothing.
 * JSON input is the flat schema: `{"groups":[{name,parent}],"ledgers":[{name,parent,opening_balance,opening_type,email,phone,gstin}],
@@ -110,4 +119,4 @@ already reduced the bill's due amount, only its ledger entry waits; invoices and
   end-to-end test: the suite uses a fake recorder and `Http::fake`. Verify one test-mode payment on a preview deployment.
 * Everything ran on sqlite; Postgres-only pieces (deferred balance trigger, audit hash chain, row locks) were not exercised. Audit events
   are emitted but were asserted only through each module's own trail tables.
-* Tally JSON support is the flat schema above, not Tally Prime's native JSON; XML was tested with hand-written samples, not a real export.
+* Tally JSON support is the flat schema above, not Tally Prime's native JSON; XML is tested with a fixture in the documented TallyPrime layout (`tests/Fixtures/tally/`), not a captured export from a live Tally. New table `tally_ledger_lines` (module migration `2026_12_28_...`) must be migrated first. Tests: `tests/Unit/Modules/Enterprise/TallyImportFidelityTest.php`.

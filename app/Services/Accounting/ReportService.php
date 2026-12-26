@@ -728,7 +728,9 @@ class ReportService
     {
         $outstanding = 'COALESCE(i.base_due_amount, i.due_amount)';
         // imported invoices may lack a due date: age them from the invoice date instead
-        $days = '(?::date - COALESCE(i.due_date, i.invoice_date))';
+        $days = DB::connection()->getDriverName() === 'sqlite'
+            ? '(julianday(?) - julianday(COALESCE(i.due_date, i.invoice_date)))'
+            : '(?::date - COALESCE(i.due_date, i.invoice_date))';
 
         $rows = DB::table('invoices as i')
             ->leftJoin('customers as c', 'c.id', '=', 'i.customer_id')
@@ -755,11 +757,49 @@ class ReportService
                 'bucket_0_30' => (int) $r->bucket_0_30, 'bucket_31_60' => (int) $r->bucket_31_60,
                 'bucket_61_90' => (int) $r->bucket_61_90, 'bucket_90_plus' => (int) $r->bucket_90_plus,
                 'total' => (int) $r->total, 'invoice_count' => (int) $r->invoice_count,
+                'imported_total' => 0,
             ];
+            $customers[(int) $r->customer_id] = $row;
+        }
+
+        // Tally-imported party balances (journal based, no invoice documents): bill references aged from their due
+        // date, the remainder ("on account", e.g. advances and un-referenced lines) counted as not yet due.
+        $imported = ImportedPartyBalances::open($this->companyId, 'customer', $asOf->toDateString());
+        $importedItems = [];
+        if ($imported) {
+            $names = DB::table('customers')->where('company_id', $this->companyId)->whereIn('id', array_keys($imported))->pluck('name', 'id');
+            foreach ($imported as $customerId => $info) {
+                $row = $customers[$customerId] ?? [
+                    'customer_id' => $customerId, 'customer_name' => $names[$customerId] ?? 'Unknown customer',
+                    'bucket_0_30' => 0, 'bucket_31_60' => 0, 'bucket_61_90' => 0, 'bucket_90_plus' => 0,
+                    'total' => 0, 'invoice_count' => 0, 'imported_total' => 0,
+                ];
+                $add = function (int $amount, int $days) use (&$row) {
+                    $bucket = $days <= 30 ? 'bucket_0_30' : ($days <= 60 ? 'bucket_31_60' : ($days <= 90 ? 'bucket_61_90' : 'bucket_90_plus'));
+                    $row[$bucket] += $amount;
+                    $row['total'] += $amount;
+                    $row['imported_total'] += $amount;
+                };
+                foreach ($info['items'] as $item) {
+                    $d = ImportedPartyBalances::daysPastDue($item['due_date'], $asOf->toDateString());
+                    $add($item['amount'], $d);
+                    $importedItems[] = $item + ['customer_id' => $customerId, 'customer_name' => $row['customer_name'], 'days_past_due' => max(0, $d)];
+                }
+                if ($info['on_account'] !== 0) {
+                    $add($info['on_account'], 0);
+                }
+                $customers[$customerId] = $row;
+            }
+        }
+
+        uasort($customers, function ($a, $b) {
+            return strcmp((string) $a['customer_name'], (string) $b['customer_name']);
+        });
+        $customers = array_values($customers);
+        foreach ($customers as $row) {
             foreach ($tot as $k => $_) {
                 $tot[$k] += $row[$k];
             }
-            $customers[] = $row;
         }
 
         $arIds = $this->accounts()->filter(function ($a) {
@@ -779,7 +819,7 @@ class ReportService
             'ledger_ar_balance' => $ledgerAr,
             'difference' => $ledgerAr - $tot['total'],
             'reconciled' => $ledgerAr === $tot['total'],
-            'note' => 'Outstanding amounts are the current invoice balances; buckets are days past the due date at the as-of date (not yet due counts in 0-30).',
+            'note' => 'Outstanding amounts are the current invoice balances plus Tally-imported party balances (bill references aged from their due date; on-account amounts count as not yet due); buckets are days past the due date at the as-of date (not yet due counts in 0-30).',
         ];
 
         if ($detail) {
@@ -800,6 +840,7 @@ class ReportService
                     'outstanding' => (int) $r->outstanding, 'days_past_due' => (int) $r->days_past_due,
                 ];
             })->all();
+            $data['imported_items'] = $importedItems;
         }
 
         return $data;
