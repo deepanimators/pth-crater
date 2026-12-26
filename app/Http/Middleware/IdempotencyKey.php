@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 class IdempotencyKey
 {
     public const PATHS = [
-        'api/v1/invoices', 'api/v1/payments', 'api/v1/customers', 'api/v1/expenses',
+        'api/v1/invoices', 'api/v1/estimates', 'api/v1/payments', 'api/v1/customers', 'api/v1/expenses',
         // Hub <-> Book service API (contract: every POST is idempotent)
         'api/v1/service/invoices', 'api/v1/service/invoices/*/payments', 'api/v1/service/credit-notes',
     ];

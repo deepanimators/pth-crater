@@ -113,7 +113,7 @@ class IdempotencyKeyTest extends TestCase
         $this->assertSame(422, $bad->getStatusCode());
         $this->assertSame('invalid_idempotency_key', json_decode($bad->getContent(), true)['error']);
 
-        foreach (['payments', 'customers', 'expenses'] as $p) {
+        foreach (['estimates', 'payments', 'customers', 'expenses'] as $p) {
             $this->assertContains('api/v1/'.$p, IdempotencyKey::PATHS);
         }
     }
