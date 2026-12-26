@@ -2,6 +2,20 @@
 
 use Illuminate\Support\Str;
 
+// A cookie scoped to SESSION_DOMAIN is rejected by the browser when the app is served from another of its
+// own hostnames (e.g. the legacy domain in SANCTUM_STATEFUL_DOMAINS), so login would never stick there.
+// On such a host fall back to a host-only cookie. No domains are hard-coded: both come from the environment.
+$sessionDomain = env('SESSION_DOMAIN', null);
+$requestHost = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]);
+if ($sessionDomain && $requestHost !== '') {
+    $cookieDomain = ltrim(strtolower($sessionDomain), '.');
+    $onCookieDomain = $requestHost === $cookieDomain || substr($requestHost, -strlen('.'.$cookieDomain)) === '.'.$cookieDomain;
+    $knownHosts = array_map('strtolower', array_map('trim', explode(',', (string) env('SANCTUM_STATEFUL_DOMAINS', ''))));
+    if (! $onCookieDomain && in_array($requestHost, $knownHosts, true)) {
+        $sessionDomain = null;
+    }
+}
+
 return [
 
     /*
@@ -153,7 +167,7 @@ return [
     |
     */
 
-    'domain' => env('SESSION_DOMAIN', null),
+    'domain' => $sessionDomain,
 
     /*
     |--------------------------------------------------------------------------
