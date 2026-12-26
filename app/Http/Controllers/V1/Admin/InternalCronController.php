@@ -3,6 +3,7 @@
 namespace Crater\Http\Controllers\V1\Admin;
 
 use Crater\Http\Controllers\Controller;
+use Crater\Support\Cron\HubSignedRequest;
 use Crater\Support\Cron\SchedulerRunner;
 use Illuminate\Http\Request;
 
@@ -17,7 +18,8 @@ class InternalCronController extends Controller
         $secret = (string) config('cron.secret');
         $given = (string) ($request->bearerToken() ?: $request->header('X-Cron-Secret'));
 
-        abort_if($secret === '' || ! hash_equals($secret, $given), 404);
+        $viaSecret = $secret !== '' && hash_equals($secret, $given);
+        abort_if(! $viaSecret && ! HubSignedRequest::valid($request), 404);
 
         $result = $runner->run(null, (float) config('cron.lock_wait', 3));
 
