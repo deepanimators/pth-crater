@@ -73,6 +73,8 @@ return [
         'env' => env('PLAID_ENV', 'sandbox'),
         'country_codes' => array_map('trim', explode(',', env('PLAID_COUNTRY_CODES', 'US,GB,CA'))),
         'webhook' => env('PLAID_WEBHOOK_URL'),
+        // optional pin of Plaid's webhook-verification key (JWK JSON or PEM); empty = fetched from Plaid per kid
+        'webhook_verification_key' => env('PLAID_WEBHOOK_VERIFICATION_KEY'),
     ],
 
     // Error tracking (optional): reporting is a no-op unless this DSN is set and sentry/sentry-laravel is installed.

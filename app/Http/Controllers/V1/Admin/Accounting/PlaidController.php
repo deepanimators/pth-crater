@@ -9,6 +9,7 @@ use Crater\Services\Accounting\BankAccountService;
 use Crater\Services\Accounting\BankImportService;
 use Crater\Services\Accounting\LedgerException;
 use Crater\Services\Accounting\PlaidClient;
+use Crater\Services\Accounting\PlaidWebhookVerifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 
@@ -157,6 +158,20 @@ class PlaidController extends AccountingController
         return response()->json($totals);
     }
 
-    // The public Plaid webhook stub was removed (audit S-10 / P2-4): it only acknowledged and never verified the
-    // `Plaid-Verification` JWT. Re-introduce it together with ES256 verification when Plaid webhooks are needed.
+    /**
+     * Public Plaid webhook (no session): acknowledged only when the `Plaid-Verification` JWT proves it came from Plaid
+     * and matches the body; otherwise 401 (fail closed). It carries nothing into the books: syncing stays a user action.
+     */
+    public function webhook(Request $request, PlaidClient $plaid, PlaidWebhookVerifier $verifier)
+    {
+        if (! $plaid->configured()) {
+            return $this->notConfigured();
+        }
+
+        if (! $verifier->verify($request->header('Plaid-Verification'), $request->getContent())) {
+            return response()->json(['success' => false, 'error' => 'invalid_signature'], 401);
+        }
+
+        return response()->json(['success' => true]);
+    }
 }

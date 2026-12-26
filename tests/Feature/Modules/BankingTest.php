@@ -321,19 +321,57 @@ class BankingTest extends PlatformTestCase
         $this->assertSame($before, BankTransaction::count());
     }
 
-    public function test_BUG_plaid_webhook_does_not_verify_signature_once_configured()
+    /** @return array{0:string,1:string} [pinned JWK json, private key pem] */
+    protected function plaidKey(): array
     {
-        config(['services.plaid.client_id' => 'cid', 'services.plaid.secret' => 'sec']);
-        $res = $this->postJson('/api/v1/accounting/plaid/webhook', ['webhook_type' => 'TRANSACTIONS', 'item_id' => 'forged']);
-        if ($res->getStatusCode() === 404) {
-            $this->assertTrue(true, 'webhook route removed');
+        $k = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+        $d = openssl_pkey_get_details($k);
+        openssl_pkey_export($k, $pem);
+        $b64 = function ($v) {
+            return rtrim(strtr(base64_encode($v), '+/', '-_'), '=');
+        };
+        $jwk = json_encode(['kty' => 'EC', 'crv' => 'P-256', 'x' => $b64(str_pad($d['ec']['x'], 32, "\0", STR_PAD_LEFT)), 'y' => $b64(str_pad($d['ec']['y'], 32, "\0", STR_PAD_LEFT))]);
 
-            return;
-        }
-        if ($res->getStatusCode() === 200) {
-            $this->markTestSkipped('BUG (low, inert today): POST /api/v1/accounting/plaid/webhook acknowledges unsigned payloads once Plaid is configured; PlaidController.php:160 has a TODO to verify the Plaid-Verification JWT. Becomes exploitable when the sync-queue TODO is implemented.');
-        }
-        $this->assertContains($res->getStatusCode(), [400, 401, 403]);
+        return [$jwk, $pem];
+    }
+
+    protected function plaidJwt(string $pem, string $body, array $over = []): string
+    {
+        $b64 = function ($v) {
+            return rtrim(strtr(base64_encode($v), '+/', '-_'), '=');
+        };
+        $h = $b64(json_encode(['alg' => 'ES256', 'kid' => 'k1', 'typ' => 'JWT']));
+        $p = $b64(json_encode($over + ['iat' => time(), 'request_body_sha256' => hash('sha256', $body)]));
+        openssl_sign($h.'.'.$p, $der, $pem, OPENSSL_ALGO_SHA256);
+        // DER -> raw R||S
+        $rLen = ord($der[3]);
+        $r = substr($der, 4, $rLen);
+        $sLen = ord($der[5 + $rLen]);
+        $sv = substr($der, 6 + $rLen, $sLen);
+        $raw = str_pad(ltrim($r, "\0"), 32, "\0", STR_PAD_LEFT).str_pad(ltrim($sv, "\0"), 32, "\0", STR_PAD_LEFT);
+
+        return $h.'.'.$p.'.'.$b64($raw);
+    }
+
+    public function test_plaid_webhook_verifies_the_plaid_verification_jwt_and_fails_closed()
+    {
+        [$jwk, $pem] = $this->plaidKey();
+        config(['services.plaid.client_id' => 'cid', 'services.plaid.secret' => 'sec', 'services.plaid.webhook_verification_key' => $jwk]);
+        $body = json_encode(['webhook_type' => 'TRANSACTIONS', 'webhook_code' => 'SYNC_UPDATES_AVAILABLE', 'item_id' => 'item-x']);
+        $post = function (?string $jwt, string $raw) {
+            $server = ['CONTENT_TYPE' => 'application/json'] + ($jwt ? ['HTTP_PLAID_VERIFICATION' => $jwt] : []);
+
+            return $this->call('POST', '/api/v1/accounting/plaid/webhook', [], [], [], $server, $raw);
+        };
+
+        $this->assertSame(401, $post(null, $body)->getStatusCode(), 'missing header');
+        $this->assertSame(401, $post('garbage', $body)->getStatusCode(), 'not a JWT');
+        $this->assertSame(401, $post($this->plaidJwt($pem, $body), $body.' ')->getStatusCode(), 'body tampered');
+        $this->assertSame(401, $post($this->plaidJwt($pem, $body, ['iat' => time() - 3600]), $body)->getStatusCode(), 'stale');
+        [, $other] = $this->plaidKey();
+        $this->assertSame(401, $post($this->plaidJwt($other, $body), $body)->getStatusCode(), 'signed by another key');
+
+        $this->assertSame(200, $post($this->plaidJwt($pem, $body), $body)->getStatusCode(), 'valid');
     }
 
     public function test_BUG_diagnostic_probe_block_left_in_bank_account_store_failure_path()
