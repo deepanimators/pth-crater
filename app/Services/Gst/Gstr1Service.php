@@ -44,7 +44,8 @@ class Gstr1Service
             $taxedLines = [];
             foreach ($inv['lines'] as $line) {
                 // nil/exempt table: zero-rated-by-no-tax lines of non-export invoices
-                if ($line['nil'] && $inv['category'] !== 'EXP' && $inv['treatment'] !== 'SEZ') {
+                // (outward RCM supplies to a registered buyer carry no tax in the voucher but stay in B2B with rchrg = Y, as in Tally)
+                if ($line['nil'] && $inv['category'] !== 'EXP' && $inv['treatment'] !== 'SEZ' && ! ($inv['reverse_charge'] && $inv['category'] === 'B2B')) {
                     $key = $this->nilKey($inv);
                     $nil[$key] = $nil[$key] ?? ['sply_ty' => $key, 'nil_amt' => 0, 'expt_amt' => 0, 'ngsup_amt' => 0];
                     $nil[$key][$line['nil_kind'] === 'exempt' ? 'expt_amt' : 'nil_amt'] += $line['taxable'];

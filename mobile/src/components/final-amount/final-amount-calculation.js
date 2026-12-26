@@ -13,6 +13,28 @@ const isBillOfSupplyCustomer = customer =>
 const isBillOfSupplyForm = () =>
   isBillOfSupplyCustomer(calculationRefs?.props?.formValues?.customer);
 
+// Money is whole minor units (paise), rounded half up like Tally and like the web form (helpers/gst-math.js) and the
+// server (BillCalculator): no binary float drift (1.005 * 100 must give 101).
+const roundMoney = value => {
+  const n = Number(value);
+  return isFinite(n) ? Math.round(Number(n.toPrecision(15))) : 0;
+};
+
+// value each line is taxed on once the document discount is taken off: line i gets round(total_i * net / sum), the
+// last line takes the remainder (same rule as the server and the web form)
+const taxableBases = (totals, net) => {
+  const sum = totals.reduce((a, b) => a + b, 0);
+  if (sum <= 0 || net === sum) {
+    return totals;
+  }
+  let allocated = 0;
+  return totals.map((t, i) => {
+    const v = i === totals.length - 1 ? net - allocated : roundMoney((t * net) / sum);
+    allocated += v;
+    return v;
+  });
+};
+
 function total() {
   let selectedItems = calculationRefs?.props?.selectedItems;
   let subTotal = 0;
@@ -21,7 +43,7 @@ function total() {
     return subTotal;
   }
 
-  selectedItems.map(val => (subTotal += toNumber(val?.total)));
+  selectedItems.map(val => (subTotal += roundMoney(toNumber(val?.total))));
 
   return toNumber(subTotal);
 }
@@ -47,7 +69,7 @@ function tax() {
 }
 
 function getCompoundTaxValue(tax = 0) {
-  return (toNumber(tax) * toNumber(totalAmount())) / 100;
+  return roundMoney((toNumber(tax) * toNumber(totalAmount())) / 100);
 }
 
 function CompoundTax() {
@@ -78,12 +100,45 @@ function totalDiscount() {
   let discountPrice = 0;
 
   if (discount_type === 'percentage') {
-    discountPrice = (toNumber(discount) * total()) / 100;
+    discountPrice = roundMoney((toNumber(discount) * total()) / 100);
   } else {
-    discountPrice = toNumber(discount) * 100;
+    discountPrice = Math.min(total(), roundMoney(toNumber(discount) * 100));
   }
 
   return discountPrice;
+}
+
+// Taxes of the items (tax per item), recomputed from the item totals so that the amount shown, saved and added to the
+// total are whole paise per tax ledger and are charged on the item's share of the document discount (Tally taxes the
+// discounted value). Returns one entry per item: [{...tax, amount}].
+function itemsTaxLines(items, discount) {
+  const list = items || [];
+  const totals = list.map(val => roundMoney(toNumber(val?.total)));
+  const sum = totals.reduce((a, b) => a + b, 0);
+  const bases = taxableBases(totals, Math.max(0, sum - discount));
+
+  return list.map((item, i) => {
+    const taxes = (item?.taxes || []).filter(
+      tax => tax && (tax.tax_type_id || tax.id)
+    );
+    let simple = 0;
+    const amounts = taxes.map(tax => {
+      if (isTruthy(tax.compound_tax)) {
+        return null;
+      }
+      const amount = roundMoney((toNumber(tax.percent) * bases[i]) / 100);
+      simple += amount;
+      return amount;
+    });
+
+    return taxes.map((tax, n) => ({
+      ...tax,
+      amount:
+        amounts[n] === null
+          ? roundMoney((toNumber(tax.percent) * (bases[i] + simple)) / 100)
+          : amounts[n]
+    }));
+  });
 }
 
 function itemTotalTaxes() {
@@ -94,38 +149,56 @@ function itemTotalTaxes() {
     return [];
   }
 
-  selectedItems.map(val => {
-    val.taxes &&
-      val.taxes.filter(tax => {
-        let hasSame = false;
-        const {tax_type_id, id} = tax;
-        const amount = toNumber(tax.amount);
+  itemsTaxLines(selectedItems, totalDiscount()).forEach(lines =>
+    lines.forEach(tax => {
+      const {tax_type_id, id} = tax;
+      const key = `${tax_type_id || id}`;
+      const found = taxes.find(tax2 => `${tax2.tax_type_id}` === key);
 
-        taxes = taxes.map(tax2 => {
-          if (`${tax_type_id || id}` === `${tax2.tax_type_id}`) {
-            hasSame = true;
-            return {
-              ...tax2,
-              amount: amount + toNumber(tax2.amount),
-              tax_type_id: tax2.tax_type_id
-            };
-          }
-          return tax2;
-        });
-
-        if (!hasSame) {
-          taxes.push({...tax, tax_type_id: tax_type_id || id});
-        }
-      });
-  });
+      if (found) {
+        found.amount += tax.amount;
+      } else {
+        taxes.push({...tax, tax_type_id: tax_type_id || id});
+      }
+    })
+  );
 
   return taxes;
 }
 
+// sum of the item taxes (what the document `tax` field must include when tax is per item)
+function itemTaxTotal() {
+  return itemTotalTaxes().reduce((a, t) => a + toNumber(t.amount), 0);
+}
+
+// items ready to save: item `tax` and `taxes[].amount` agree with the document discount and the total
+function itemsWithTaxes(items) {
+  if (isEmpty(items)) {
+    return items;
+  }
+  const bos = isBillOfSupplyForm();
+  const lines = itemsTaxLines(items, totalDiscount());
+  return items.map((item, i) => {
+    if (bos || isEmpty(item?.taxes)) {
+      return item;
+    }
+    const byKey = {};
+    lines[i].forEach(t => (byKey[`${t.tax_type_id || t.id}`] = t.amount));
+    return {
+      ...item,
+      tax: lines[i].reduce((a, t) => a + t.amount, 0),
+      taxes: item.taxes.map(t =>
+        byKey[`${t.tax_type_id || t.id}`] === undefined
+          ? t
+          : {...t, amount: byKey[`${t.tax_type_id || t.id}`]}
+      )
+    };
+  });
+}
+
+// taxable value of the document: item totals less the document discount (item taxes are NOT part of it)
 function subTotal() {
-  let tax = 0;
-  itemTotalTaxes().filter(val => (tax += toNumber(val?.amount)));
-  return total() + tax - totalDiscount();
+  return total() - totalDiscount();
 }
 
 function getTaxName(tax) {
@@ -161,14 +234,15 @@ function getItemList(items) {
 }
 
 const getTaxValue = (tax = 0) => {
-  return (toNumber(tax) * toNumber(subTotal())) / 100;
+  return roundMoney((toNumber(tax) * toNumber(subTotal())) / 100);
 };
 
-const totalAmount = () => subTotal() + tax();
+const totalAmount = () => subTotal() + itemTaxTotal() + tax();
 
 const finalAmount = () => totalAmount() + CompoundTax();
 
 export {
+  roundMoney,
   isBillOfSupplyCustomer,
   total,
   tax,
@@ -176,6 +250,8 @@ export {
   getCompoundTaxValue,
   subTotal,
   itemTotalTaxes,
+  itemTaxTotal,
+  itemsWithTaxes,
   totalDiscount,
   getTaxValue,
   getTaxName,

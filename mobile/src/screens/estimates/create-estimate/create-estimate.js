@@ -38,7 +38,9 @@ import {
   finalAmount,
   getItemList,
   CompoundTax,
-  isBillOfSupplyCustomer
+  isBillOfSupplyCustomer,
+  itemTaxTotal,
+  itemsWithTaxes
 } from '@/components/final-amount/final-amount-calculation';
 import {alertMe} from '@/constants';
 import {getApiFormattedCustomFields} from '@/utils';
@@ -200,7 +202,8 @@ export default class CreateEstimate extends React.Component<IProps, IStates> {
       estimate_no: values.estimate_number,
       total: finalAmount(),
       sub_total: total(),
-      tax: tax() + CompoundTax(),
+      tax: tax() + CompoundTax() + itemTaxTotal(),
+      items: itemsWithTaxes(values.items),
       discount_val: totalDiscount(),
       currency_id: this.state.currency.id,
       taxes: values.taxes

@@ -12,7 +12,8 @@ use Crater\Models\TaxType;
  *   item.total   = qty*price - item discount           (excludes tax)
  *   sub_total    = sum(item.total)
  *   discount_val = bill discount on sub_total           (fixed or percentage)
- *   taxes        = per item (tax_per_item=YES) on item.total, or bill level on sub_total - discount_val
+ *   taxes        = per item (tax_per_item=YES) on the item's share of (sub_total - discount_val), or bill level on
+ *                  sub_total - discount_val (a document discount reduces the taxable value, as in Tally)
  *   total        = sub_total - discount_val + tax
  */
 class BillCalculator
@@ -47,11 +48,9 @@ class BillCalculator
                 : (int) min($gross, round($discount));
             $total = $gross - $discountVal;
 
+            // per-item taxes are computed below, once the document discount is known
             $taxes = [];
-            if ($taxPerItem === 'YES') {
-                $taxes = self::taxes($companyId, $item['taxes'] ?? [], $total);
-            }
-            $tax = array_sum(array_column($taxes, 'amount'));
+            $tax = 0;
 
             $rows[] = [
                 'item_id' => $item['item_id'] ?? null,
@@ -80,6 +79,18 @@ class BillCalculator
             ? (int) round($subTotal * $billDiscount / 100)
             : (int) min($subTotal, round($billDiscount));
 
+        // Tally/GST rule: a discount on the whole document reduces the value the tax is charged on, so per-item taxes
+        // use the item's share of the discounted value (same apportioning as the GSTR-1 reader and the web/mobile forms).
+        if ($taxPerItem === 'YES') {
+            $bases = self::taxableBases(array_column($rows, 'total'), $subTotal - $discountVal);
+            foreach ($rows as $i => $row) {
+                $taxes = self::taxes($companyId, $items[$i]['taxes'] ?? [], $bases[$i]);
+                $rows[$i]['taxes'] = $taxes;
+                $rows[$i]['tax'] = array_sum(array_column($taxes, 'amount'));
+                $itemTax += $rows[$i]['tax'];
+            }
+        }
+
         $billTaxes = [];
         if ($taxPerItem === 'NO') {
             $billTaxes = self::taxes($companyId, $payload['taxes'] ?? [], $subTotal - $discountVal);
@@ -98,6 +109,33 @@ class BillCalculator
             'total' => $subTotal - $discountVal + $tax,
             'tax_per_item' => $taxPerItem,
         ];
+    }
+
+    /**
+     * Apportion the discounted document value ($net) over the lines by value: line i gets round(total_i * net / sum),
+     * the last line takes the remainder. Identical to GstSalesReader and to gst-math.js / final-amount-calculation.js.
+     *
+     * @param  int[]  $totals  line totals (before the document discount)
+     * @return int[]
+     */
+    public static function taxableBases(array $totals, int $net): array
+    {
+        $totals = array_values($totals);
+        $sum = array_sum($totals);
+        if ($sum <= 0 || $net === $sum) {
+            return $totals;
+        }
+
+        $out = [];
+        $allocated = 0;
+        $last = count($totals) - 1;
+        foreach ($totals as $i => $t) {
+            $v = $i === $last ? $net - $allocated : (int) round($t * $net / $sum);
+            $out[] = $v;
+            $allocated += $v;
+        }
+
+        return $out;
     }
 
     /**

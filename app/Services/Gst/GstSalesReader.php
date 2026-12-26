@@ -188,7 +188,11 @@ class GstSalesReader
         } elseif (in_array($treatment, ['REGISTERED', 'COMPOSITION', 'SEZ'], true)) {
             $category = 'B2B';
         } else {
-            $category = ($supply === PlaceOfSupply::INTER && $total > (int) config('gst.b2cl_threshold')) ? 'B2CL' : 'B2CS';
+            // the B2CL limit was Rs 2.5 lakh until 31-Jul-2024 and Rs 1 lakh from 1-Aug-2024 (Notification 12/2024-CT)
+            $limit = (string) $inv->invoice_date < (string) config('gst.b2cl_threshold_changed_on', '2024-08-01')
+                ? (int) config('gst.b2cl_threshold_before', 25000000)
+                : (int) config('gst.b2cl_threshold');
+            $category = ($supply === PlaceOfSupply::INTER && $total > $limit) ? 'B2CL' : 'B2CS';
         }
 
         foreach ($lines as &$l) {

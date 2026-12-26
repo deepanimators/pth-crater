@@ -31,7 +31,9 @@ import {
   getTaxValue,
   getItemList,
   finalAmount,
-  isBillOfSupplyCustomer
+  isBillOfSupplyCustomer,
+  itemTaxTotal,
+  itemsWithTaxes
 } from '@/components/final-amount/final-amount-calculation';
 import {getApiFormattedCustomFields, showNotification} from '@/utils';
 import {CustomerSelectModal} from '@/select-modal';
@@ -181,7 +183,8 @@ export default class CreateInvoice extends React.Component<IProps, IStates> {
       invoice_no: values.invoice_number,
       total: finalAmount(),
       sub_total: total(),
-      tax: tax() + CompoundTax(),
+      tax: tax() + CompoundTax() + itemTaxTotal(),
+      items: itemsWithTaxes(values.items),
       discount_val: totalDiscount(),
       currency_id: this.state.currency.id,
       taxes: values.taxes
