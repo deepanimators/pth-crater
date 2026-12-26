@@ -12,7 +12,7 @@ export class Api {
   constructor(public ctx: APIRequestContext, public companyId: number) {}
 
   static async login(email: string, password: string, companyId: number): Promise<Api> {
-    const ctx = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { Accept: 'application/json', Referer: BASE + '/' } })
+    const ctx = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { Accept: 'application/json', Referer: BASE + '/', Connection: 'close' /* php -S drops keep-alive sockets: avoids sporadic ECONNRESET */ } })
     await ctx.get('/sanctum/csrf-cookie')
     const api = new Api(ctx, companyId)
     const r = await ctx.post('/login', { data: { username: email, email, password }, headers: await api.xsrf() })

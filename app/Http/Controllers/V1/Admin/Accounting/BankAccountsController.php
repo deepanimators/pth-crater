@@ -114,13 +114,10 @@ class BankAccountsController extends AccountingController
             throw \Illuminate\Validation\ValidationException::withMessages(['account_id' => ['The selected ledger account is invalid.']]);
         }
 
-        // KNOWN ISSUE (audit F7 / P1-5, root cause NOT confirmed): on the pooled Neon (pgbouncer, transaction
-        // pooling) host, creating a bank account failed. Diagnostics (commits 780a622c..247de9a1, since removed)
-        // pointed at server-side prepared statements across statements inside one transaction (suspected
-        // `DEALLOCATE pdo_stmt_...` / prepared-statement name reuse behind pgbouncer) but no commit records a
-        // confirmed cause or fix. No PDO option was changed because that would affect every query; candidates
-        // to try on the Neon test branch: `PDO::ATTR_EMULATE_PREPARES => true` in the pgsql `options`, or run
-        // ledger writes on the unpooled host. See docs/enterprise-platform/00-enterprise-platform-master-plan.md P1-5.
+        // Root cause of the former production 500 (SQLSTATE 25P02): pdo_pgsql's named prepared statements behind Neon's
+        // pgbouncer (transaction pooling); its SQL-level DEALLOCATE fails and aborts the transaction opened by
+        // BankAccountService::create. Fixed in config/database.php (PDO::PGSQL_ATTR_DISABLE_PREPARES); see
+        // tests/e2e/setup/pooler-prepare-repro.php and docs/enterprise-platform/24-e2e-flow-report.md.
         try {
             $account = $service->create($this->companyId(), $data);
         } catch (LedgerException $e) {

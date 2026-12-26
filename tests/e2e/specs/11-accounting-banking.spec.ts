@@ -103,8 +103,7 @@ test.describe('Accounting', () => {
     }
   })
 
-  test('KNOWN BUG: clearing a company setting (empty string) -> HTTP 500 (company_settings.value NOT NULL)', async () => {
-    test.fail(true, 'ConvertEmptyStringsToNull turns "" into null and company_settings.value is NOT NULL on Postgres; the settings UI cannot clear e.g. payment_details / gst_numbers')
+  test('clearing a company setting (empty string) does not 500', async () => {
     const r = await a.post('/company/settings', { settings: { payment_details: '' } })
     expect(r.status()).toBeLessThan(500)
   })

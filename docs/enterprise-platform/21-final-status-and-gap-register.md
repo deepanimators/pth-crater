@@ -27,7 +27,7 @@ Everything below was verified from real output unless marked **unverified**.
 | `RBAC_LEGACY_FALLBACK=false` after `roles:seed-templates --refresh` per company | owner | behaviour change for non-owner users |
 | Laravel 9 dependency branch (156 -> 62 advisories) | owner | needs two DDL changes + staging |
 | Sentry capture not yet observed end to end | **unverified** | no error has occurred since deploy |
-| Bank-account create 500 and audit-log failures: no further errors seen after the migrations; the bank-account POST itself was not re-run (needs a logged-in session) | **unverified** | |
+| Bank-account create 500 and audit-log failures: no further errors seen after the migrations; the bank-account POST itself was not re-run (needs a logged-in session) | **unverified** | Update 2026-12-27: root-cause fix on branch `worktree-agent-a34467557afed9dc2` (PDO `DISABLE_PREPARES`, concurrent-create race), see doc 24; the pgbouncer mechanism itself cannot be reproduced locally, verify on the Neon test branch / after deploy |
 | Old audit rows keep raw email/phone (hash chain forbids rewriting) | documented retention exception | doc 14 |
 | Audit head HMAC does not stop an attacker holding APP_KEY, nor a deleted head row | residual risk | doc 14 |
 | Postgres-only suites (`tests/Feature/Security`, `bulkReplace`) | CI / Neon test branch | sqlite cannot run them |

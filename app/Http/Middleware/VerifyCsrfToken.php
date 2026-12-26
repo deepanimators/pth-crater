@@ -22,5 +22,8 @@ class VerifyCsrfToken extends Middleware
         'login',
         // Browsers POST CSP violation reports without a CSRF token (unauthenticated, throttled, always 204).
         'api/v1/csp-report',
+        // Machine-to-machine scheduler triggers authenticate with CRON_SECRET / the hub X-Signature (POST is a supported
+        // method); without this exclusion a POST answers 419 before the controller can check the credentials.
+        'internal/cron/*',
     ];
 }

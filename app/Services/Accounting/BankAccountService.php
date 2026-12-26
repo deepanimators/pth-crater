@@ -65,6 +65,10 @@ class BankAccountService
 
     protected function createLedgerAccount(int $companyId, string $name, string $kind): Account
     {
+        // Serialise code allocation per company (same lock the ledger uses for JE numbers): two concurrent creates
+        // (double click, two tabs) used to pick the same free code and the loser failed with a unique violation -> HTTP 500.
+        DB::table('companies')->where('id', $companyId)->lockForUpdate()->value('id');
+
         $parent = AccountResolver::byCode($companyId, '1000');
         [$from, $to] = $kind === 'cash' ? [1101, 1109] : [1130, 1199];
 

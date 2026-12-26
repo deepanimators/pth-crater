@@ -13,7 +13,14 @@ test.describe('Auth: login / logout / wrong password', () => {
     await login(page, USER_A.email)
     await expect(page.locator('body')).toContainText('Alpha Traders')
     // open the user menu (last headless-ui menu button in the header) and log out
-    await page.locator('[id^="headlessui-menu-button"]').last().click()
+    // (not `.last()` of the whole page: dashboard tables have row action menus too) the right-most menu button inside the top bar
+    const menus = page.locator('[id^="headlessui-menu-button"]')
+    let target = menus.first()
+    for (let i = 0; i < (await menus.count()); i++) {
+      const box = await menus.nth(i).boundingBox()
+      if (box && box.y < 70) target = menus.nth(i)
+    }
+    await target.click()
     await page.getByText(/Logout|Log out/i).first().click()
     await expect(page).toHaveURL(/\/login/)
     // session is really gone
