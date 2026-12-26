@@ -15,7 +15,7 @@ const extra =
   {};
 
 export const APP_NAME = 'TUC Book';
-export const APP_VERSION = Constants?.manifest?.version || Constants?.expoConfig?.version || '6.0.2';
+export const APP_VERSION = Constants?.manifest?.version || Constants?.expoConfig?.version || '6.0.3';
 
 /** TUC Now marketplace: app updates (releases) are published there. */
 export const MARKETPLACE_URL = String(extra.marketplaceUrl || 'https://tucnow.in').trim().replace(/\/+$/, '');

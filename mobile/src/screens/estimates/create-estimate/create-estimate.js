@@ -1,5 +1,4 @@
 import React from 'react';
-import * as Linking from 'expo-linking';
 import {find} from 'lodash';
 import {Field, change, initialize} from 'redux-form';
 import {
@@ -48,6 +47,7 @@ import {CustomerSelectModal} from '@/select-modal';
 import {CustomerAddressBlock} from '@/components/customer-address-block';
 import {setCalculationRef} from 'stores/common/helpers';
 import {showNotification} from '@/utils';
+import {openAuthenticatedPdf} from '@/utils/pdf';
 import {IProps, IStates} from './create-estimate-type.d';
 import {initialValues} from 'stores/estimate/helpers';
 import {
@@ -241,8 +241,7 @@ export default class CreateEstimate extends React.Component<IProps, IStates> {
   };
 
   downloadEstimate = values => {
-    const url = values?.estimate_pdf_url;
-    Linking.openURL(url);
+    openAuthenticatedPdf(values?.estimate_pdf_url);
   };
 
   saveEstimate = values => {
