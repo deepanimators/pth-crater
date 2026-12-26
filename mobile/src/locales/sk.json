@@ -1375,6 +1375,7 @@
     "appearance": "Vzhľad",
     "theme_light": "Svetlý",
     "theme_dark": "Tmavý",
-    "theme_system": "Systém"
+    "theme_system": "Systém",
+    "hsn_min_digits": "Kód HSN/SAC má menej ako {digits} číslic. GST vyžaduje pre váš obrat aspoň {digits} číslic."
   }
 }

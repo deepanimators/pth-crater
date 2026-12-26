@@ -913,6 +913,7 @@
     "appearance": "Appearance",
     "theme_light": "Light",
     "theme_dark": "Dark",
-    "theme_system": "System"
+    "theme_system": "System",
+    "hsn_min_digits": "The HSN/SAC code has fewer than {digits} digits. GST requires at least {digits} digits for your turnover."
   }
 }

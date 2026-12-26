@@ -918,6 +918,7 @@
     "appearance": "Izgled",
     "theme_light": "Svetla",
     "theme_dark": "Tamna",
-    "theme_system": "Sistem"
+    "theme_system": "Sistem",
+    "hsn_min_digits": "HSN/SAC kod ima manje od {digits} cifara. GST za vaš promet zahteva najmanje {digits} cifara."
   }
 }

@@ -198,3 +198,7 @@ Postgres-only, so a real write of these events must be checked once on the Neon 
 | Table stakes 9: GSTR-1/3B JSON export | CODE-DONE | offline JSON + validator; portal upload unverified; GSP filing OPEN |
 | Table stakes 10: TDS 26Q / challan / 16A | CODE-DONE | data + CSV; FVU file and GL posting OPEN |
 | Async infrastructure for GSP retries | CODE-DONE | outbox + `SchedulerRunner` task; needs external trigger |
+
+## Update: GSTR-1 notes, HSN digits, totals recompute
+
+The GSTR-1 JSON export and the free report now include credit/debit notes (CDNR / CDNUR, B2CS and nil netting), warn about HSN codes shorter than the turnover band requires (`gst_aggregate_turnover`; 4 digits up to INR 5 crore, 6 above), and invoice/estimate saves are recomputed on the server (`TOTALS_RECOMPUTE` = off | warn | enforce, default warn). Details, rule sources, rollout and the open items: `docs/enterprise-platform/22-gst-vs-tally-verification.md` section 9.

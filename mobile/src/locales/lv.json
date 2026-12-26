@@ -918,6 +918,7 @@
     "appearance": "Izskats",
     "theme_light": "Gaišs",
     "theme_dark": "Tumšs",
-    "theme_system": "Sistēma"
+    "theme_system": "Sistēma",
+    "hsn_min_digits": "HSN/SAC kodā ir mazāk nekā {digits} cipari. GST jūsu apgrozījumam prasa vismaz {digits} ciparus."
   }
 }

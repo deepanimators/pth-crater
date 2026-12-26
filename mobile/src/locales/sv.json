@@ -918,6 +918,7 @@
     "appearance": "Utseende",
     "theme_light": "Ljust",
     "theme_dark": "Mörkt",
-    "theme_system": "System"
+    "theme_system": "System",
+    "hsn_min_digits": "HSN/SAC-koden har färre än {digits} siffror. GST kräver minst {digits} siffror för din omsättning."
   }
 }

@@ -918,6 +918,7 @@
     "appearance": "Giao diện",
     "theme_light": "Sáng",
     "theme_dark": "Tối",
-    "theme_system": "Hệ thống"
+    "theme_system": "Hệ thống",
+    "hsn_min_digits": "Mã HSN/SAC có ít hơn {digits} chữ số. GST yêu cầu tối thiểu {digits} chữ số với doanh thu của bạn."
   }
 }
