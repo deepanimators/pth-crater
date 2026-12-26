@@ -83,10 +83,10 @@ class TallyImportController extends AccountingController
     public function mapping(Request $request, $batch)
     {
         $this->guard();
-        $request->validate(['group_types' => 'nullable|array', 'party_kinds' => 'nullable|array', 'post_opening_balances' => 'nullable|boolean', 'opening_date' => 'nullable|date_format:Y-m-d']);
+        $request->validate(['group_types' => 'nullable|array', 'party_kinds' => 'nullable|array', 'post_opening_balances' => 'nullable|boolean', 'opening_date' => 'nullable|date_format:Y-m-d', 'tax_map' => 'nullable|array']);
 
         return $this->respond(function () use ($request, $batch) {
-            return ['mapping' => $this->service->setMapping($this->companyId(), (int) $batch, $request->only(['group_types', 'party_kinds', 'post_opening_balances', 'opening_date']))];
+            return ['mapping' => $this->service->setMapping($this->companyId(), (int) $batch, $request->only(['group_types', 'party_kinds', 'post_opening_balances', 'opening_date', 'tax_map']))];
         });
     }
 
@@ -106,6 +106,16 @@ class TallyImportController extends AccountingController
 
         return $this->respond(function () use ($request, $batch) {
             return $this->service->run($this->companyId(), (int) $batch, false, (int) $request->input('limit', 200), (bool) $request->input('retry_errors', false));
+        });
+    }
+
+    /** Trial-balance tie-out: Tally ledger balances vs what was imported, with the difference list. */
+    public function tieOut($batch)
+    {
+        $this->guard();
+
+        return $this->respond(function () use ($batch) {
+            return $this->service->tieOut($this->companyId(), (int) $batch);
         });
     }
 

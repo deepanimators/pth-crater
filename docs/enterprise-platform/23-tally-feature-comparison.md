@@ -1,6 +1,6 @@
 # 23. TUC Book vs TallyPrime: feature comparison, import fidelity, migration playbook, gap roadmap
 
-Date: 26 Dec 2026. Branch of record: `worktree-agent-ad81dc618ffc43172` (docs only, no app code changed).
+Date: 26 Dec 2026 (importer fidelity update the same day: sections 2, 2.1, 6 and 9 marked CLOSED where the code now does it). Branch of record: `worktree-agent-ad81dc618ffc43172` (docs only, no app code changed).
 Companion to `07-competitor-landscape.md` and `08-feature-component-matrix.md`.
 
 **Important correction to doc 08.** Doc 08 was written on 25 Dec 2026 and still says "no IRN/e-way code anywhere", "Tally import: N",
@@ -156,7 +156,7 @@ TX = `app/Services/Tally/TallyExporter.php`.
 Importer facts: `IS:32` accepts exactly `sales, purchase, receipt, payment, journal, contra`; anything else returns `skipped` with a note (IS:587-589).
 Every accepted voucher becomes **one balanced journal entry** (`source_type = tally_voucher`) via `LedgerService::replaceForSource` (IS:644-662). It does **not**
 create TUC Book invoices, bills, payments, credit notes, stock movements or bank transactions. The XML reader pulls only GUID, voucher type, number, date,
-narration, party ledger and the ledger lines (`ISDEEMEDPOSITIVE` decides Dr/Cr), TP:107-153. Party-ledger lines are posted to account 1200 (customer, tagged) or 2100 (IS:630-632, hard-coded codes).
+narration, party ledger and the ledger lines (`ISDEEMEDPOSITIVE` decides Dr/Cr), TP:107-153. Party-ledger lines are posted to the AR (1200, customer tagged) / AP (2100) system accounts resolved through `AccountResolver::system()` (26 Dec: no longer hard-coded codes).
 
 | Tally voucher type [T5] | Importer today | Lands in TUC Book as | Fidelity risk |
 |---|---|---|---|
@@ -166,10 +166,10 @@ narration, party ledger and the ledger lines (`ISDEEMEDPOSITIVE` decides Dr/Cr),
 | Payment | imported | journal entry | High: same, for bills |
 | Journal | imported | journal entry | Low: exact fit |
 | Contra | imported | journal entry (cash/bank both sides) | Low; bank-account statement matching will not know these lines |
-| Credit Note / Debit Note | **skipped** | nothing | High: sales returns and purchase returns silently absent from the books (appear only in the error report as `skipped`, IS:340-350) |
-| Delivery Note / Receipt Note / Rejection In/Out | skipped | nothing | Low accounting impact (non-accounting vouchers), High stock impact |
-| Stock Journal / Manufacturing Journal | skipped | nothing | Medium (stock quantities) |
-| Sales Order / Purchase Order | skipped | nothing | Medium (open orders lost) |
+| Credit Note / Debit Note | **CLOSED 26 Dec: imported** | journal entry posted as written (credit note: Dr sales return / Dr tax, Cr customer AR; debit note: Dr vendor AP, Cr purchase return / tax), the exact direction of `SalesNotePostingService::buildNoteEntry` | Medium: still journals, not `sales_notes` documents (GSTR-1 CDNR and 2B CDN matching do not see them); sales credit note against a vendor etc. is posted as written and flagged in the dry run |
+| Delivery Note / Receipt Note / Rejection In/Out | skipped, **now counted per type in the dry run and run result (`skipped`) and in the error report** | nothing | Low accounting impact (non-accounting vouchers), High stock impact |
+| Stock Journal / Manufacturing Journal | skipped, listed with counts as above | nothing | Medium (stock quantities) |
+| Sales Order / Purchase Order | skipped, listed with counts as above | nothing | Medium (open orders lost) |
 | Memorandum / Optional / Reversing Journal | skipped | nothing | Low; optional vouchers are not in Tally's books either [T5] |
 | Payroll | skipped | nothing | Medium, no payroll module |
 
@@ -179,9 +179,9 @@ narration, party ledger and the ledger lines (`ISDEEMEDPOSITIVE` decides Dr/Cr),
 |---|---|---|
 | Ledger groups | Tally primary groups are skipped; user groups become header accounts `T00001...` with type from the parent chain (IS:37-50, 416-449); unknown chain is an error until `mapping.group_types` is set | Group hierarchy preserved, but TUC Book accounts have only 5 types, so Tally's Dr/Cr nature, "Nett Debit/Credit Balances" flags and Schedule III grouping are lost; Capital vs Reserves both map to `equity` |
 | Ledger to party | Sundry Debtors chain becomes Customer, Sundry Creditors becomes Vendor (IS:684-701); a name match links instead of duplicating | Customers created from ledgers have no credit period, state code, GST treatment (only `gstin`, email, phone, address are read, TP:58-78); a customer under another group (e.g. Branch/Divisions, Loans & Advances) is an account, so customer-tagging is lost |
-| Opening balances | Opt-in. Account ledgers: Dr/Cr vs Opening Balance Equity at the chosen date (IS:759-783). Vendors: **credit balances only** to `vendors.opening_balance`. **Customer openings are not imported** (IS:520-531). Sign assumes Tally exports debit openings as negative (TP:72) | High: debtors opening is the most important tie-out and must be entered by hand; sign convention verified only against hand-written samples (D17:113) |
-| Bill-wise details | `BILLALLOCATIONS.LIST` is ignored (TP reads only ledger name + amount); [T12] shows it carries New Ref / Agst Ref | High: no per-bill outstanding, due dates or advances; aging cannot be rebuilt from the import |
-| GST ledgers | `Duties & Taxes` ledgers become liability accounts; no mapping to TUC Book's CGST/SGST/IGST payable and Input GST system accounts (names not matched) | High: GSTR-3B (reads tax types/invoice taxes) will not include imported GST; ledger tie-out needs a manual mapping or a journal reclass |
+| Opening balances | **CLOSED 26 Dec.** Opt-in (`post_opening_balances`), dated at `mapping.opening_date`, default the export's `BOOKSFROM`. Account ledgers: Dr/Cr vs Opening Balance Equity. Customers (and vendors with bill detail, or debit openings): journal on the AR / AP system account (customer tagged) vs Opening Balance Equity. Vendor credit balances without bill detail keep `vendors.opening_balance`. Sign rule verified against Tally's documentation, see section 9 | Low. Residual: no multi-currency opening (forex amount lost) |
+| Bill-wise details | **CLOSED 26 Dec.** Ledger-master `BILLALLOCATIONS.LIST` (opening bills: reference, date, credit period, amount) and voucher `BILLALLOCATIONS.LIST` (New Ref / Agst Ref / Advance / On Account) are parsed and stored per reference in `tally_ledger_lines`; the AR / AP aging reports add them (section 9.3) | Medium: bills are references on journal lines, not `invoices`/`bills` documents (no payment links, e-invoice, GSTR); an `Agst Ref` that names a bill outside the export stays as a negative item |
+| GST ledgers | **CLOSED 26 Dec.** `Duties & Taxes` ledgers (by `GSTDUTYHEAD`/`TAXTYPE`, falling back to name) map onto the system accounts: CGST 2200, SGST/UTGST 2210, IGST 2220, TDS 2230, TCS and Cess 2240, any "Input"/ITC ledger 1300, round-off 4950; shown in the dry-run `preview.tax_mapping`, overridable per ledger with `mapping.tax_map`. Unrecognised duties stay plain liability accounts | Medium: GSTR-3B still reads documents, so imported months are not in it (unchanged, see P0-1); RCM and Cess-input have no dedicated system account (Cess input goes to 1300) |
 | Stock items | Name, parent, base unit (matched by name only, never created), rate (first token of `RATE`), HSN, description (IS:542-582, TP:80-98) | Medium: no opening quantity/value, no batches, godown, stock groups, alternate units, GST rate; inventory valuation starts empty |
 | Units | Matched by name in `units`; unmatched leaves `unit_id` null (IS:564-571) | Low |
 | Godowns, batches, cost centres, cost categories, budgets | Not parsed (no tags read) | Medium to High: dimensions disappear; allocation to cost centres in voucher lines is dropped silently |
@@ -281,7 +281,7 @@ Order reflects what blocks a Tally customer from switching. "Exit criteria" must
 | Pri | Gap | Why | Effort | Exit criteria |
 |---|---|---|---|---|
 | P0-1 | Import creates real documents: sales to invoices, purchases to bills, receipts/payments to payments with bill allocation, credit/debit notes to notes (IS:584-666 today only journals) | Without this AR/AP aging, GSTR-1/2B, e-invoice and payment links ignore all history | L | Round trip on a real anonymised Tally export: invoice list, AR aging, AP aging, GSTR-1 equal Tally for the period; tie-out checklist 4.3 passes automatically |
-| P0-2 | Customer opening balances and bill-wise outstandings (parse `BILLALLOCATIONS.LIST`, [T12]) | #1 migration tie-out; today reported not imported (IS:520-531) | M | Per-party outstanding equals Tally Ledger Outstandings to the paisa |
+| P0-2 | **CLOSED 26 Dec (journal based)** Customer opening balances and bill-wise outstandings (parse `BILLALLOCATIONS.LIST`, [T12]) | #1 migration tie-out | M | Per-party outstanding equals Tally Ledger Outstandings to the paisa: tested on a TallyPrime-layout fixture (GL AR == AR aging, GL AP == AP aging, `GET .../tie-out`); not yet run on a live Tally export |
 | P0-3 | Go live on a real GSP: e-invoice, e-way bill, GSTR-2B/IMS (adapters are skeletons, D16:36, 158-180) | Table stakes; most Tally GST customers use these daily | M + vendor | Sandbox: generate/cancel IRN, e-way lifecycle, 2B fetch with recorded fixtures replacing synthetic ones; CA sign-off on payload mapping |
 | P0-4 | UI for the new modules (import, GST compliance, inventory, approvals, AI), all locales, web + mobile | Everything above is API-only (D17:104-107, D16:144, D18:104) | L | `python3 scripts/i18n-check.py` reports 0 missing; end-to-end Playwright flows |
 | P1-5 | GSTR-1/3B filing via GSP (Connected GST equivalent), real `hash` in JSON | Tally 5.0 [T1]; D16:122 | L | Sandbox filing accepted; reconciled to portal totals |
@@ -308,3 +308,61 @@ Order reflects what blocks a Tally customer from switching. "Exit criteria" must
 
 Counted with `awk` over the section 1 tables on the first word of the TUC Book column: **present 18, partial 24, missing 22, better 5, unverified 1** (70 rows).
 Recount if rows are edited.
+
+## 9. Importer fidelity update (26 Dec 2026): sign convention, opening AR/AP, tax mapping, notes, aging, tie-out
+
+### 9.1 Sign convention (verified, with sources)
+
+Rule used by `TallyParser` and the importer (stored values are signed minor units with **Debit positive**, the negation of Tally's number):
+
+| Where in the Tally XML | Debit | Credit | Evidence |
+|---|---|---|---|
+| Voucher ledger entry `AMOUNT` | `ISDEEMEDPOSITIVE` = Yes, **negative** amount | `ISDEEMEDPOSITIVE` = No, positive | Tally's own sample XML: party ledger of a sales voucher has `ISDEEMEDPOSITIVE` Yes with `AMOUNT` -215476.00 and the sales ledger No with +21546.00 (https://help.tallysolutions.com/sample-xml/ ; https://help.tallysolutions.com/?p=149474 "Understanding Integration - Transactions") |
+| Voucher `BILLALLOCATIONS.LIST` `AMOUNT` | same sign as its ledger entry (party Dr: negative) | positive | same page: `BILLALLOCATIONS.LIST` of a sales party ledger carries `<BILLTYPE>New Ref</BILLTYPE>` and `<AMOUNT>-21546.00</AMOUNT>`; the page says the block is mandatory only for party ledgers |
+| Ledger `OPENINGBALANCE` and the per-bill `OPENINGBALANCE` inside `BILLALLOCATIONS.LIST` | **negative** (debit balance, e.g. a debtor) | positive (e.g. a creditor) | **Not stated on a Tally page I could fetch.** Tally's docs show only a positive `OPENINGBALANCE` (a stock item, 25 qty) and a negative `TNETBALANCE` of -13240.00 in a trial-balance response (https://help.tallysolutions.com/?p=108645). The Dr-negative rule for ledger openings comes from third-party integrations that apply "the same sign rule to ledger OPENINGBALANCE (a debit balance is negative)" (https://github.com/Pirainuthal/laravel-tally-export README) and is consistent with the voucher rule above. Treat as **verified by consistency, not by an official sentence**: one outlier source (https://www.trulyinvoice.com/blog/standard-tally-xml-tags-for-sales-vouchers) says negative = credit. |
+
+Practical check for every migration: compare the tie-out's per-ledger balances with the Trial Balance exported from Tally (section 4.3); when the export carries `CLOSINGBALANCE`,
+`closing_vs_computed` in the tie-out is non-zero for every ledger if the opening sign were reversed (closing minus computed opening + movements). The tie-out itself cannot detect a sign error, because both sides come from the same file.
+`ISDEEMEDPOSITIVE` rather than the amount's sign decides Dr/Cr in vouchers (unchanged); bill allocations inherit the side of their entry.
+
+**Fixture honesty.** No live TallyPrime was available, so `tests/Fixtures/tally/tallyprime-masters-vouchers.xml` is built to the documented TallyPrime layout
+(`ENVELOPE/BODY/IMPORTDATA/REQUESTDATA/TALLYMESSAGE`, `LEDGER NAME=`, `ALLLEDGERENTRIES.LIST`, `ISDEEMEDPOSITIVE`, `BILLALLOCATIONS.LIST`, `VOUCHER VCHTYPE= REMOTEID= VCHKEY=`), with the sign rules above. It is
+real-format, not a captured export. Replace it with an anonymised real export when one is available (open item).
+
+### 9.2 What changed in the importer
+
+* **Opening AR/AP** (`ImportService::postPartyOpening`): one journal per party ledger against Opening Balance Equity, dated `mapping.opening_date` (default the export's `BOOKSFROM`/`STARTINGFROM`, else today),
+  idempotent per Tally ledger through `replaceForSource` (re-import with the same payload changes nothing; a changed payload reverses and reposts). One `tally_ledger_lines` row per bill, plus an `On Account` row for any part
+  of the opening that the bills do not cover.
+* **Voucher bill allocations**: New Ref / Advance create or add to a reference, Agst Ref nets against it, On Account has no reference. Due date = voucher date + `BILLCREDITPERIOD` days when given.
+* **Dry run** (`POST /batches/{id}/dry-run`) returns `preview`: opening date, opening totals per customers / vendors / accounts (count, Dr, Cr, bills, un-referenced remainder), `tax_mapping` (ledger, suggested, effective, account code), voucher counts, credit/debit note counts and `skipped` (voucher type to count). It writes nothing.
+* **Tax mapping**: `PUT /batches/{id}/mapping {tax_map: {"Output CGST": "cgst_payable" | ... | "none"}}`; allowed targets `cgst_payable, sgst_payable, igst_payable, tds_payable, other_tax_payable, input_gst, rounding`, `none` keeps a plain account. Invalid values are dropped.
+* **Credit / debit notes**: voucher types `credit note` and `debit note` are posted as written (Tally already writes them as the reversing entry). Direction matches `SalesNotePostingService` (Dr sales return and tax payable, Cr 1200 customer-tagged); the dry run flags an unusual direction.
+* **AR/AP resolver**: party lines use `AccountResolver::system($company, 'ar'|'ap')`.
+* New table `tally_ledger_lines` (module migration `2026_12_28_000000_create_tally_ledger_lines.php`, must be migrated before the first import; the importer skips recording lines if it is missing). Existing ledger payload hashes changed (new fields), so the first re-import of an already imported file reports ledgers as `update` once and is unchanged afterwards. Customers with an opening balance now get an opening journal on that re-import (opt-in flag `post_opening_balances` as before).
+
+### 9.3 How imported party balances reach the aging reports (and why GL AR == AR aging)
+
+Imported sales/purchases are journal entries, not `invoices`/`bills`. `ReportService::arAging` and `ApAgingService::report` therefore add `ImportedPartyBalances::open()` (reads `tally_ledger_lines`):
+per party, open bill references (New Ref + opening bills + Agst Ref + Advance netted by reference, aged from their due date) and the un-referenced remainder ("on account", counted as not yet due). AR rows carry
+`imported_total`, the detail view lists `imported_items`; AP bills carry `imported: true`. Vendor credit openings without bill detail stay in `vendors.opening_balance`, which the AP aging already counts once.
+Test `test_gl_ar_and_ap_equal_the_aging_reports_after_import` shows GL AR (1200) == AR aging total (`reconciled: true`) and GL AP == AP aging + vendor openings (`difference: 0`) with a native invoice next to the imported balances.
+Caveat: `arAging` ignores `invoices.invoice_date <= as_of` (pre-existing); the SQL day arithmetic now also runs on sqlite (`julianday`) so it can be tested.
+
+### 9.4 Tie-out report
+
+`GET /api/v1/tally-import/batches/{id}/tie-out` returns per Tally ledger `tally_balance` (opening if posted + the voucher entries the importer posts; Dr positive), `tally_closing` (the file's `CLOSINGBALANCE` when present) and `imported_balance`,
+`difference` and a `differences` list, `gl_checks` that recompute the live journal lines per target account (AR/AP control and mapped system accounts) against the recorded lines, and `unposted_voucher_types`. Differences are listed, never plugged.
+Limit: Tally's trial balance as exported from the UI is not parsed; the "Tally TB" is computed from the same file (masters + vouchers), plus the optional `CLOSINGBALANCE` per ledger as a cross-check.
+
+### 9.5 Still open (with reasons)
+
+| Item | Why |
+|---|---|
+| Invoices / bills / payments / notes as documents (P0-1) | Large: needs item, tax and numbering mapping per voucher; the journal approach is kept deliberately, so GSTR-1/2B, e-invoice and payment links still ignore history |
+| Credit/debit notes as `sales_notes` documents (CDNR) | same as above |
+| Multi-currency openings and vouchers | `TallyDecimal::minor` reads the first number; needs forex amount/rate fields |
+| Stock items opening quantity/value, godowns, batches | No stock opening mapping; out of scope of this change |
+| Real-export fixture | No live Tally access; the fixture is documentation-format |
+| Cess-input, RCM and TDS-receivable system accounts | The chart has no dedicated accounts; mapped to 1300/2240 or left as plain accounts |
+| Tally-side trial balance file parsing | not built |

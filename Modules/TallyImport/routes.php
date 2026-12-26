@@ -13,5 +13,6 @@ Route::prefix('/tally-import')->middleware('module:tally-import')->group(functio
     Route::put('/batches/{batch}/mapping', [TallyImportController::class, 'mapping'])->whereNumber('batch');
     Route::post('/batches/{batch}/dry-run', [TallyImportController::class, 'dryRun'])->whereNumber('batch');
     Route::post('/batches/{batch}/run', [TallyImportController::class, 'run'])->whereNumber('batch');
+    Route::get('/batches/{batch}/tie-out', [TallyImportController::class, 'tieOut'])->whereNumber('batch');
     Route::get('/batches/{batch}/errors', [TallyImportController::class, 'errors'])->whereNumber('batch');
 });

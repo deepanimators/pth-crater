@@ -15,6 +15,7 @@ class TallyImportTest extends EnterpriseTestCase
     {
         parent::setUp();
         $this->migrateModule('TallyImport', '2026_12_27_000000_create_tally_import_tables.php', \CreateTallyImportTables::class);
+        $this->migrateModule('TallyImport', '2026_12_28_000000_create_tally_ledger_lines.php', \CreateTallyLedgerLines::class);
     }
 
     protected function xml(string $extraVoucher = ''): string
@@ -141,10 +142,10 @@ XML;
         $this->assertSame('expense', $adSpend->type);
         $this->assertSame((int) $marketing->id, (int) $adSpend->parent_id);
 
-        // vouchers: 5 posted, each balanced; plus opening entries (Ad spend none, HDFC -10000)
+        // vouchers: 5 posted, each balanced; plus opening entries (HDFC Dr 10000 and, since the party-opening import, Acme Dr 500)
         $entries = DB::table('journal_entries')->where('company_id', 1)->get();
         $this->assertSame(5, $entries->where('source_type', 'tally_voucher')->count());
-        $this->assertSame(1, $entries->where('source_type', 'tally_opening')->count());
+        $this->assertSame(2, $entries->where('source_type', 'tally_opening')->count());
         foreach ($entries as $e) {
             $this->assertSame((int) $e->total_debit, (int) $e->total_credit);
         }
@@ -165,8 +166,8 @@ XML;
         $this->assertArrayNotHasKey('voucher:imported', $again['counts']);
         $this->assertSame(5, $again['counts']['voucher:unchanged']);
         $this->assertSame(1, DB::table('customers')->where('company_id', 1)->count());
-        // 5 vouchers + HDFC opening + the vendor opening balance posted by the purchases service
-        $this->assertSame(7, $this->liveJournal(1)->count());
+        // 5 vouchers + HDFC opening + Acme opening (opening AR) + the vendor opening balance posted by the purchases service
+        $this->assertSame(8, $this->liveJournal(1)->count());
     }
 
     public function test_changed_voucher_is_replaced_not_duplicated()

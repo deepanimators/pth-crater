@@ -71,6 +71,33 @@ class ApAgingService
             $totals['total'] += $due;
         }
 
+        // Tally-imported vendor balances (journal based): bill references by due date, the rest on account (not yet due)
+        $imported = ImportedPartyBalances::open($companyId, 'vendor', $asOf);
+        if ($imported) {
+            $names = DB::table('vendors')->where('company_id', $companyId)->whereIn('id', array_keys($imported))->pluck('name', 'id');
+            foreach ($imported as $vendorId => $info) {
+                $add = function (int $amount, int $days, array $bill) use (&$vendors, &$totals, $vendorId, $names) {
+                    $bucket = $days <= 0 ? 'current' : ($days <= 30 ? 'd1_30' : ($days <= 60 ? 'd31_60' : ($days <= 90 ? 'd61_90' : 'd90_plus')));
+                    if (! isset($vendors[$vendorId])) {
+                        $vendors[$vendorId] = array_fill_keys(self::BUCKETS, 0) + [
+                            'vendor_id' => $vendorId, 'vendor_name' => $names[$vendorId] ?? 'Unknown vendor', 'total' => 0, 'bills' => [],
+                        ];
+                    }
+                    $vendors[$vendorId][$bucket] += $amount;
+                    $vendors[$vendorId]['total'] += $amount;
+                    $vendors[$vendorId]['bills'][] = $bill + ['bill_id' => null, 'imported' => true, 'days_past_due' => max(0, $days), 'due_amount' => $amount, 'bucket' => $bucket];
+                    $totals[$bucket] += $amount;
+                    $totals['total'] += $amount;
+                };
+                foreach ($info['items'] as $item) {
+                    $add($item['amount'], ImportedPartyBalances::daysPastDue($item['due_date'], $asOf), ['bill_number' => $item['ref'], 'bill_date' => $item['date'], 'due_date' => $item['due_date']]);
+                }
+                if ($info['on_account'] !== 0) {
+                    $add($info['on_account'], 0, ['bill_number' => 'On account (Tally)', 'bill_date' => null, 'due_date' => null]);
+                }
+            }
+        }
+
         // reconciliation with the ledger control account (2100): bills + payments + vendor opening balances
         $ap = DB::table('accounts')->where('company_id', $companyId)->where('code', '2100')->value('id');
         $ledger = 0;

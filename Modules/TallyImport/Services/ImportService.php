@@ -11,6 +11,7 @@ use Crater\Services\Accounting\LedgerException;
 use Crater\Services\Accounting\LedgerService;
 use Crater\Services\Accounting\PurchasePostingService;
 use Crater\Services\Audit\AuditService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\TallyImport\Support\ImportException;
@@ -29,7 +30,12 @@ class ImportService
 {
     public const MAX_CHUNK_BYTES = 40000;
     public const MAX_DRY_RUN_RECORDS = 5000;
-    public const VOUCHER_TYPES = ['sales', 'purchase', 'receipt', 'payment', 'journal', 'contra'];
+    public const VOUCHER_TYPES = ['sales', 'purchase', 'receipt', 'payment', 'journal', 'contra', 'credit note', 'debit note'];
+    /** Tally voucher types that carry no ledger postings (stock / order documents): always skipped, always reported. */
+    public const NON_ACCOUNTING_TYPES = ['stock journal', 'delivery note', 'receipt note', 'rejections in', 'rejections out', 'sales order', 'purchase order', 'physical stock', 'manufacturing journal', 'material in', 'material out'];
+
+    /** system account keys a Tally Duties & Taxes / round-off ledger may be mapped onto (AccountResolver::KEYS) */
+    public const TAX_TARGETS = ['cgst_payable', 'sgst_payable', 'igst_payable', 'tds_payable', 'other_tax_payable', 'input_gst', 'rounding'];
     public const VOUCHER_SOURCE = 'tally_voucher';
     public const OPENING_SOURCE = 'tally_opening';
 
@@ -114,13 +120,14 @@ class ImportService
 
         $parsed = $this->parser->parse($chunks->pluck('data')->implode(''), $batch->source_format);
 
-        DB::transaction(function () use ($companyId, $batchId, $parsed) {
+        DB::transaction(function () use ($companyId, $batchId, $parsed, $batch) {
             DB::table('tally_import_records')->where('batch_id', $batchId)->where('company_id', $companyId)->delete();
             $this->storeRecords($companyId, $batchId, $parsed);
             DB::table('tally_import_chunks')->where('batch_id', $batchId)->where('company_id', $companyId)->delete();
             DB::table('tally_import_batches')->where('id', $batchId)->where('company_id', $companyId)->update([
                 'status' => 'parsed',
                 'source_format' => $parsed['format'],
+                'mapping' => $this->withBooksFrom($batch->mapping, $parsed['books_from'] ?? null),
                 'total_records' => DB::table('tally_import_records')->where('batch_id', $batchId)->count(),
                 'updated_at' => now(),
             ]);
@@ -212,7 +219,14 @@ class ImportService
             'party_kinds' => [],
             'post_opening_balances' => ! empty($mapping['post_opening_balances']),
             'opening_date' => null,
+            'tax_map' => [],
+            'books_from' => (json_decode($this->batch($companyId, $batchId)->mapping ?: '{}', true) ?: [])['books_from'] ?? null,
         ];
+        foreach ((array) ($mapping['tax_map'] ?? []) as $ledger => $target) {
+            if ($target === 'none' || in_array($target, self::TAX_TARGETS, true)) {
+                $clean['tax_map'][$this->key((string) $ledger)] = $target;
+            }
+        }
         foreach ((array) ($mapping['group_types'] ?? []) as $group => $type) {
             if (in_array($type, Account::TYPES, true)) {
                 $clean['group_types'][$this->key((string) $group)] = $type;
@@ -309,6 +323,9 @@ class ImportService
 
         $remaining = DB::table('tally_import_records')->where('batch_id', $batchId)->where('company_id', $companyId)->where('status', 'pending')->count();
 
+        $extra = $dry ? ['preview' => $this->preview($companyId, $batchId, $ctx)] : [];
+        $extra['skipped'] = $this->skippedReport($companyId, $batchId);
+
         if (! $dry) {
             $errors = DB::table('tally_import_records')->where('batch_id', $batchId)->where('company_id', $companyId)->where('status', 'error')->count();
             $status = $remaining > 0 ? 'running' : ($errors > 0 ? 'completed_with_errors' : 'completed');
@@ -320,7 +337,7 @@ class ImportService
             ]);
         }
 
-        return ['dry' => $dry, 'processed' => $processed, 'remaining' => $remaining, 'counts' => $counts, 'results' => $results, 'truncated' => $truncated];
+        return ['dry' => $dry, 'processed' => $processed, 'remaining' => $remaining, 'counts' => $counts, 'results' => $results, 'truncated' => $truncated] + $extra;
     }
 
     public function summary(int $companyId, int $batchId): array
@@ -386,8 +403,9 @@ class ImportService
             'ledgers' => $ledgers,
             'group_types' => $mapping['group_types'] ?? [],
             'party_kinds' => $mapping['party_kinds'] ?? [],
+            'tax_map' => $mapping['tax_map'] ?? [],
             'post_opening' => ! empty($mapping['post_opening_balances']),
-            'opening_date' => $mapping['opening_date'] ?? now()->toDateString(),
+            'opening_date' => $mapping['opening_date'] ?? $mapping['books_from'] ?? now()->toDateString(),
             'user_id' => $batch->user_id ? (int) $batch->user_id : null,
         ];
     }
@@ -451,7 +469,8 @@ class ImportService
     protected function handleLedger(int $companyId, $rec, array $p, array $ctx, bool $dry): array
     {
         $key = $this->key($p['name']);
-        $kind = $this->classify($p, $ctx);
+        $taxKey = $this->taxTarget($p, $ctx);
+        $kind = $taxKey ? 'account' : $this->classify($p, $ctx);
 
         if ($kind === 'unknown') {
             throw new ImportException("Cannot tell what ledger '".$p['name']."' is (its group chain does not reach a Tally primary group); set mapping.party_kinds or mapping.group_types.");
@@ -465,6 +484,18 @@ class ImportService
 
         if ($kind === 'customer' || $kind === 'vendor') {
             return $this->handleParty($companyId, $rec, $p, $ctx, $dry, $kind, $ext);
+        }
+
+        if ($taxKey) {
+            // Duties & Taxes / round-off ledger -> the company's system account (never a plain liability copy)
+            $system = $dry ? null : AccountResolver::system($companyId, $taxKey);
+            if ($dry) {
+                return ['action' => 'update', 'target_type' => 'account', 'target_id' => null, 'note' => 'Mapped to system account '.AccountResolver::KEYS[$taxKey].' ('.$taxKey.').'];
+            }
+            $this->putExt($companyId, 'ledger', $key, 'account', $system->id, $rec->payload_hash);
+            $this->postOpening($companyId, $ctx, $key, $system, (int) ($p['opening_dr'] ?? 0));
+
+            return ['action' => 'update', 'target_type' => 'account', 'target_id' => (int) $system->id, 'note' => 'Mapped to system account '.$system->code.' '.$system->name.'.'];
         }
 
         $type = $ctx['group_types'][$this->key($p['parent'])] ?? $this->chainType($p['parent'], $ctx);
@@ -523,18 +554,8 @@ class ImportService
             $existing = $class::create($fields + ['company_id' => $companyId, 'name' => $p['name'], 'creator_id' => $ctx['user_id']]);
         }
 
-        $note = null;
-        $opening = (int) ($p['opening_dr'] ?? 0);
-        if ($ctx['post_opening'] && $opening !== 0) {
-            if ($kind === 'vendor' && $opening < 0) {
-                $existing->update(['opening_balance' => -$opening, 'opening_balance_date' => $ctx['opening_date']]);
-                app(PurchasePostingService::class)->safely('vendor_opening', (int) $existing->id, $companyId);
-            } else {
-                $note = 'Opening balance of party ledger not imported (only vendor credit balances are supported); enter it as an opening invoice or journal.';
-            }
-        }
-
         $this->putExt($companyId, 'ledger', $this->key($p['name']), $kind, $existing->id, $rec->payload_hash);
+        $note = $this->postPartyOpening($companyId, $ctx, $kind, $existing, $p);
 
         return ['action' => $action, 'target_type' => $kind, 'target_id' => (int) $existing->id, 'note' => $note];
     }
@@ -585,7 +606,9 @@ class ImportService
     {
         $type = strtolower(trim((string) ($p['type'] ?? '')));
         if (! in_array($type, self::VOUCHER_TYPES, true)) {
-            return ['action' => 'skipped', 'note' => "Voucher type '".($p['type'] ?? '')."' is not supported (supported: sales, purchase, receipt, payment, journal, contra)."];
+            $why = in_array($type, self::NON_ACCOUNTING_TYPES, true) ? 'it is a stock/order document with no ledger postings' : 'the type is not supported';
+
+            return ['action' => 'skipped', 'note' => "Voucher type '".($p['type'] ?? '')."' skipped: ".$why.' (supported: '.implode(', ', self::VOUCHER_TYPES).').'];
         }
         if (empty($p['date'])) {
             throw new ImportException('The voucher has no valid date.');
@@ -604,6 +627,8 @@ class ImportService
         $debit = 0;
         $credit = 0;
         $lines = [];
+        $parts = [];
+        $noteKind = null;
         foreach ($entries as $e) {
             $res = $this->resolveLedger($companyId, $e['ledger'], $ctx);
             if (! $res) {
@@ -618,10 +643,14 @@ class ImportService
             if ($res['kind'] === 'account') {
                 $line['account_id'] = $res['id'];
             } else {
-                $line['account_code'] = $res['kind'] === 'customer' ? '1200' : '2100';
+                $line['party'] = $res['kind'];   // resolved to the AR / AP system account below (not in a dry run)
                 $line['customer_id'] = $res['kind'] === 'customer' ? $res['id'] : null;
+                if (in_array($type, ['credit note', 'debit note'], true)) {
+                    $noteKind = $this->noteKind($type, $res['kind'], $isDebit);
+                }
             }
             $lines[] = $line;
+            $parts[] = ['ledger' => $this->key($e['ledger']), 'kind' => $res['kind'], 'id' => $res['id'], 'amount' => $isDebit ? $amount : -$amount, 'entry' => $e];
         }
 
         if ($debit !== $credit) {
@@ -633,12 +662,23 @@ class ImportService
 
         $action = $ext ? 'update' : 'create';
         if ($dry) {
-            return ['action' => $action, 'target_type' => 'journal_entry', 'target_id' => $ext && $ext->target_id ? (int) $ext->target_id : null];
+            return ['action' => $action, 'target_type' => 'journal_entry', 'target_id' => $ext && $ext->target_id ? (int) $ext->target_id : null, 'note' => $noteKind];
         }
 
-        foreach ($lines as $line) {
+        foreach ($lines as $i => $line) {
+            if (isset($line['party'])) {
+                // the same resolver every other posting service uses (AR / AP system accounts)
+                $lines[$i]['account_id'] = AccountResolver::system($companyId, $line['party'] === 'customer' ? 'ar' : 'ap')->id;
+                unset($lines[$i]['party']);
+                continue;
+            }
             if (isset($line['account_id']) && ! $line['account_id']) {
                 throw new ImportException('A ledger of this voucher has not been imported yet; run the batch again.');
+            }
+        }
+        foreach ($parts as $part) {
+            if ($part['kind'] !== 'account' && ! $part['id']) {
+                throw new ImportException('A party of this voucher has not been imported yet; run the batch again.');
             }
         }
 
@@ -658,7 +698,20 @@ class ImportService
 
         DB::table('tally_external_ids')->where('id', $extId)->update(['target_id' => $entry->id, 'updated_at' => now()]);
 
-        return ['action' => $action, 'target_type' => 'journal_entry', 'target_id' => (int) $entry->id];
+        $rows = [];
+        foreach ($parts as $part) {
+            $target = $part['kind'];
+            if ($part['kind'] === 'account') {
+                $rows[] = $this->lineRow($part['ledger'], 'account', $part['id'], $p['date'], $part['amount']);
+                continue;
+            }
+            foreach ($this->billRows($part['entry'], $part['amount'], $p['date']) as $b) {
+                $rows[] = $this->lineRow($part['ledger'], $target, $part['id'], $p['date'], $b['amount'], $b['ref'], $b['type'], $b['due']);
+            }
+        }
+        $this->recordLines($companyId, $extId, 'voucher', $rows, (int) $entry->id);
+
+        return ['action' => $action, 'target_type' => 'journal_entry', 'target_id' => (int) $entry->id, 'note' => $noteKind];
     }
 
     // ------------------------------------------------------------------------------ helpers
@@ -762,6 +815,7 @@ class ImportService
 
         if (! $ctx['post_opening'] || $openingDr === 0) {
             $this->ledger->replaceForSource($companyId, self::OPENING_SOURCE, $extId, null);
+            $this->recordLines($companyId, $extId, 'opening', [], null);
 
             return null;
         }
@@ -778,8 +832,367 @@ class ImportService
             ],
         ]);
         DB::table('tally_external_ids')->where('id', $extId)->update(['target_id' => $entry->id]);
+        $this->recordLines($companyId, $extId, 'opening', [$this->lineRow($key, 'account', (int) $account->id, $ctx['opening_date'], $openingDr)], (int) $entry->id);
 
         return null;
+    }
+
+    /**
+     * Opening balance of a customer / vendor ledger as opening AR / AP: one journal (party line on the AR / AP system
+     * account, customer tagged, against Opening Balance Equity) dated at the books' opening date, plus one
+     * tally_ledger_lines row per bill (BILLALLOCATIONS.LIST) so the bill references reach the aging reports.
+     * Vendor credit balances without bill-wise detail keep the earlier route (vendors.opening_balance).
+     */
+    protected function postPartyOpening(int $companyId, array $ctx, string $kind, $party, array $p): ?string
+    {
+        $key = $this->key($p['name']);
+        $extId = $this->putExt($companyId, 'opening', $key, 'journal_entry', null, null);
+        $bills = $p['bills'] ?? [];
+        $opening = (int) ($p['opening_dr'] ?? 0);
+
+        if (! $ctx['post_opening'] || ($opening === 0 && ! $bills)) {
+            $this->ledger->replaceForSource($companyId, self::OPENING_SOURCE, $extId, null);
+            $this->recordLines($companyId, $extId, 'opening', [], null);
+
+            return null;
+        }
+
+        if ($opening === 0) {
+            $opening = (int) array_sum(array_column($bills, 'amount_dr'));   // bills only: Tally requires them to add up to the opening
+        }
+
+        if ($kind === 'vendor' && $opening < 0 && ! $bills) {
+            $this->ledger->replaceForSource($companyId, self::OPENING_SOURCE, $extId, null);
+            $party->update(['opening_balance' => -$opening, 'opening_balance_date' => $ctx['opening_date']]);
+            app(PurchasePostingService::class)->safely('vendor_opening', (int) $party->id, $companyId);
+            $this->recordLines($companyId, $extId, 'opening', [$this->lineRow($key, 'vendor', (int) $party->id, $ctx['opening_date'], $opening, null, 'legacy')], null);
+
+            return null;
+        }
+
+        $control = AccountResolver::system($companyId, $kind === 'customer' ? 'ar' : 'ap');
+        $equity = AccountResolver::system($companyId, 'opening_balance_equity');
+        $amount = abs($opening);
+        $entry = $this->ledger->replaceForSource($companyId, self::OPENING_SOURCE, $extId, [
+            'date' => $ctx['opening_date'],
+            'memo' => 'Opening balance of '.$party->name.' (Tally)',
+            'creator_id' => $ctx['user_id'],
+            'lines' => [
+                ['account_id' => $control->id, 'debit' => $opening > 0 ? $amount : 0, 'credit' => $opening < 0 ? $amount : 0,
+                    'customer_id' => $kind === 'customer' ? $party->id : null, 'memo' => 'Opening balance'],
+                ['account_id' => $equity->id, 'debit' => $opening < 0 ? $amount : 0, 'credit' => $opening > 0 ? $amount : 0],
+            ],
+        ]);
+        DB::table('tally_external_ids')->where('id', $extId)->update(['target_id' => $entry->id]);
+
+        $rows = [];
+        $sum = 0;
+        foreach ($bills as $b) {
+            $date = $b['date'] ?: $ctx['opening_date'];
+            $due = isset($b['credit_days']) ? Carbon::parse($date)->addDays((int) $b['credit_days'])->toDateString() : ($b['date'] ?: null);
+            $rows[] = $this->lineRow($key, $kind, (int) $party->id, $ctx['opening_date'], (int) $b['amount_dr'], $b['ref'], 'Opening', $due);
+            $sum += (int) $b['amount_dr'];
+        }
+        if ($sum !== $opening) {
+            $rows[] = $this->lineRow($key, $kind, (int) $party->id, $ctx['opening_date'], $opening - $sum, null, 'On Account');   // un-referenced remainder
+        }
+        $this->recordLines($companyId, $extId, 'opening', $rows, (int) $entry->id);
+
+        return null;
+    }
+
+    // ------------------------------------------------------------------------------ party lines, tax mapping, reports
+
+    protected function lineRow(string $ledgerKey, string $targetType, ?int $targetId, string $date, int $amount, ?string $ref = null, ?string $type = null, ?string $due = null): array
+    {
+        return ['ledger_key' => mb_substr($ledgerKey, 0, 191), 'target_type' => $targetType, 'target_id' => $targetId, 'entry_date' => $date, 'amount' => $amount,
+            'bill_ref' => $ref !== null && $ref !== '' ? mb_substr($ref, 0, 191) : null, 'bill_type' => $type, 'due_date' => $due];
+    }
+
+    /** Replace the tally_ledger_lines of one voucher / opening (idempotent per external id). */
+    protected function recordLines(int $companyId, int $extId, string $source, array $rows, ?int $entryId): void
+    {
+        if (! Schema::hasTable('tally_ledger_lines')) {
+            return;
+        }
+        DB::table('tally_ledger_lines')->where('company_id', $companyId)->where('ext_id', $extId)->delete();
+        foreach ($rows as $r) {
+            DB::table('tally_ledger_lines')->insert($r + ['company_id' => $companyId, 'ext_id' => $extId, 'source' => $source,
+                'journal_entry_id' => $entryId, 'created_at' => now(), 'updated_at' => now()]);
+        }
+    }
+
+    /**
+     * Bill rows of a party entry: Tally BILLALLOCATIONS.LIST (New Ref / Agst Ref / Advance / On Account), each with the
+     * sign of its entry; whatever the allocations do not cover is an un-referenced "On Account" row.
+     *
+     * @return array<int, array{ref:?string,type:?string,amount:int,due:?string}>
+     */
+    protected function billRows(array $entry, int $signed, string $date): array
+    {
+        $rows = [];
+        $sum = 0;
+        foreach ($entry['bills'] ?? [] as $b) {
+            $type = strtolower(trim((string) ($b['type'] ?? '')));
+            $onAccount = $type === 'on account' || trim((string) $b['name']) === '';
+            $due = ! $onAccount && $type === 'new ref' && isset($b['credit_days']) ? Carbon::parse($date)->addDays((int) $b['credit_days'])->toDateString() : null;
+            $label = $onAccount ? 'On Account' : ($type === 'new ref' ? 'New Ref' : ($type === 'agst ref' ? 'Agst Ref' : ($type === 'advance' ? 'Advance' : $b['type'])));
+            $rows[] = ['ref' => $onAccount ? null : $b['name'], 'type' => $label, 'amount' => (int) $b['amount_dr'], 'due' => $due];
+            $sum += (int) $b['amount_dr'];
+        }
+        if ($sum !== $signed || ! $rows) {
+            $rows[] = ['ref' => null, 'type' => $rows ? 'On Account' : null, 'amount' => $signed - $sum, 'due' => null];
+        }
+
+        return $rows;
+    }
+
+    protected function noteKind(string $type, string $partyKind, bool $partyIsDebit): string
+    {
+        if ($type === 'credit note') {
+            return $partyKind === 'customer' && ! $partyIsDebit
+                ? "Credit note = sales return: Dr sales / tax, Cr customer (same as the app's sales credit note)."
+                : 'Credit note posted as written (unusual direction for this party).';
+        }
+
+        return $partyKind === 'vendor' && $partyIsDebit
+            ? 'Debit note = purchase return: Dr vendor, Cr purchases / tax.'
+            : 'Debit note posted as written (unusual direction for this party).';
+    }
+
+    /**
+     * Which TUC Book system account a Tally Duties & Taxes (or round-off) ledger maps to, or null for a plain account.
+     * Override per ledger with mapping.tax_map {ledger name: system key | 'none'}.
+     */
+    protected function taxTarget(array $ledger, array $ctx): ?string
+    {
+        $key = $this->key($ledger['name']);
+        if (isset($ctx['party_kinds'][$key])) {
+            return null;
+        }
+        if (isset($ctx['tax_map'][$key])) {
+            return $ctx['tax_map'][$key] === 'none' ? null : $ctx['tax_map'][$key];
+        }
+
+        return $this->suggestTaxTarget($ledger, $ctx);
+    }
+
+    public function suggestTaxTarget(array $ledger, array $ctx): ?string
+    {
+        $name = $this->key($ledger['name']);
+        if (preg_match('/round(ing)?[\s._-]*off|rounding/', $name)) {
+            return 'rounding';
+        }
+
+        $inDuties = false;
+        $parent = $this->key($ledger['parent'] ?? '');
+        for ($i = 0; $i < 30 && $parent !== ''; $i++) {
+            if ($parent === 'duties & taxes') {
+                $inDuties = true;
+                break;
+            }
+            $parent = $ctx['groups'][$parent] ?? '';
+        }
+        if (! $inDuties) {
+            return null;
+        }
+
+        $head = $this->key($ledger['duty_head'] ?? '');
+        $type = $this->key($ledger['tax_type'] ?? '');
+        $input = (bool) preg_match('/\binput\b|\bitc\b/', $name);
+
+        if ($type === 'tds' || preg_match('/\btds\b/', $name)) {
+            return preg_match('/receivable|advance/', $name) ? null : 'tds_payable';
+        }
+        if ($type === 'tcs' || preg_match('/\btcs\b/', $name)) {
+            return 'other_tax_payable';
+        }
+
+        $component = null;
+        if ($head === 'central tax' || preg_match('/cgst|central/', $name)) {
+            $component = 'cgst_payable';
+        } elseif ($head === 'state tax' || $head === 'state/ut tax' || preg_match('/sgst|utgst|state/', $name)) {
+            $component = 'sgst_payable';
+        } elseif ($head === 'integrated tax' || preg_match('/igst|integrated/', $name)) {
+            $component = 'igst_payable';
+        } elseif ($head === 'cess' || preg_match('/cess/', $name)) {
+            $component = 'other_tax_payable';
+        }
+
+        if ($component === null) {
+            return null;
+        }
+
+        return $input ? 'input_gst' : $component;
+    }
+
+    /** What the import will do, from the parsed records alone (writes nothing): opening totals, bill-wise, tax mapping, voucher mix. */
+    protected function preview(int $companyId, int $batchId, array $ctx): array
+    {
+        $zero = ['count' => 0, 'dr' => 0, 'cr' => 0, 'bills' => 0, 'bills_dr' => 0, 'bills_cr' => 0, 'on_account' => 0];
+        $out = [
+            'opening_date' => $ctx['opening_date'], 'post_opening_balances' => $ctx['post_opening'],
+            'opening' => ['customers' => $zero, 'vendors' => $zero, 'accounts' => ['count' => 0, 'dr' => 0, 'cr' => 0]],
+            'tax_mapping' => [], 'vouchers' => [], 'note_vouchers' => ['credit note' => 0, 'debit note' => 0],
+        ];
+
+        foreach (DB::table('tally_import_records')->where('batch_id', $batchId)->where('company_id', $companyId)->whereIn('kind', ['ledger', 'voucher'])->get(['kind', 'payload']) as $r) {
+            $p = json_decode($r->payload, true) ?: [];
+
+            if ($r->kind === 'voucher') {
+                $type = strtolower(trim((string) ($p['type'] ?? '')));
+                $out['vouchers'][$type] = ($out['vouchers'][$type] ?? 0) + 1;
+                if (isset($out['note_vouchers'][$type])) {
+                    $out['note_vouchers'][$type]++;
+                }
+                continue;
+            }
+
+            $suggest = $this->suggestTaxTarget($p, $ctx);
+            $taxKey = $this->taxTarget($p, $ctx);
+            if ($taxKey || $suggest) {
+                $out['tax_mapping'][] = ['ledger' => $p['name'], 'suggested' => $suggest, 'effective' => $taxKey,
+                    'account_code' => $taxKey ? AccountResolver::KEYS[$taxKey] : null];
+            }
+            $kind = $taxKey ? 'account' : $this->classify($p, $ctx);
+            $bucket = $kind === 'customer' ? 'customers' : ($kind === 'vendor' ? 'vendors' : ($kind === 'account' ? 'accounts' : null));
+            $bills = $p['bills'] ?? [];
+            $opening = (int) ($p['opening_dr'] ?? 0) ?: (int) array_sum(array_column($bills, 'amount_dr'));
+            if (! $bucket || $opening === 0) {
+                continue;
+            }
+            $out['opening'][$bucket]['count']++;
+            $out['opening'][$bucket][$opening > 0 ? 'dr' : 'cr'] += abs($opening);
+            if ($bucket !== 'accounts') {
+                $sum = 0;
+                foreach ($bills as $b) {
+                    $out['opening'][$bucket]['bills']++;
+                    $out['opening'][$bucket][$b['amount_dr'] > 0 ? 'bills_dr' : 'bills_cr'] += abs((int) $b['amount_dr']);
+                    $sum += (int) $b['amount_dr'];
+                }
+                $out['opening'][$bucket]['on_account'] += $opening - $sum;
+            }
+        }
+
+        $out['skipped'] = $this->skippedReport($companyId, $batchId);
+
+        return $out;
+    }
+
+    /** Voucher types the importer will not post, with counts (never silently dropped). */
+    public function skippedReport(int $companyId, int $batchId): array
+    {
+        $out = [];
+        foreach (DB::table('tally_import_records')->where('batch_id', $batchId)->where('company_id', $companyId)->where('kind', 'voucher')->get(['payload']) as $r) {
+            $type = strtolower(trim((string) ((json_decode($r->payload, true) ?: [])['type'] ?? '')));
+            if (! in_array($type, self::VOUCHER_TYPES, true)) {
+                $out[$type] = ($out[$type] ?? 0) + 1;
+            }
+        }
+        ksort($out);
+
+        return $out;
+    }
+
+    protected function withBooksFrom(?string $mapping, ?string $booksFrom): ?string
+    {
+        if (! $booksFrom) {
+            return $mapping;
+        }
+        $m = json_decode($mapping ?: '{}', true) ?: [];
+        $m['books_from'] = $booksFrom;
+
+        return json_encode($m);
+    }
+
+    // ------------------------------------------------------------------------------ tie-out
+
+    /**
+     * Trial-balance tie-out per Tally ledger: what the Tally file says (opening + voucher entries the importer posts,
+     * Dr positive) against what the importer recorded for that ledger, plus a GL check of the journal lines themselves per
+     * target account (AR / AP control accounts for the parties). Differences are listed, never plugged.
+     */
+    public function tieOut(int $companyId, int $batchId): array
+    {
+        $batch = $this->batch($companyId, $batchId);
+        $ctx = $this->context($companyId, $batch);
+        $expected = [];
+        $unposted = [];
+
+        foreach ($ctx['ledgers'] as $key => $l) {
+            $opening = (int) ($l['opening_dr'] ?? 0) ?: (int) array_sum(array_column($l['bills'] ?? [], 'amount_dr'));
+            $expected[$key] = ['ledger' => $l['name'], 'kind' => $this->taxTarget($l, $ctx) ? 'account' : $this->classify($l, $ctx),
+                'tally_balance' => $ctx['post_opening'] ? $opening : 0, 'tally_closing' => $l['closing_dr'] ?? null, 'unposted_vouchers' => 0];
+        }
+        foreach (DB::table('tally_import_records')->where('batch_id', $batchId)->where('company_id', $companyId)->where('kind', 'voucher')->get(['payload', 'status']) as $r) {
+            $v = json_decode($r->payload, true) ?: [];
+            $type = strtolower(trim((string) ($v['type'] ?? '')));
+            foreach ($v['entries'] ?? [] as $e) {
+                $k = $this->key($e['ledger']);
+                if (! isset($expected[$k])) {
+                    continue;
+                }
+                if (in_array($type, self::VOUCHER_TYPES, true) && $r->status !== 'error') {
+                    $expected[$k]['tally_balance'] += $e['side'] === 'Dr' ? (int) $e['amount'] : -(int) $e['amount'];
+                } else {
+                    $expected[$k]['unposted_vouchers']++;
+                    $unposted[$type] = true;
+                }
+            }
+        }
+
+        $imported = [];
+        $groups = [];
+        if (Schema::hasTable('tally_ledger_lines')) {
+            foreach (DB::table('tally_ledger_lines')->where('company_id', $companyId)->get(['ledger_key', 'target_type', 'target_id', 'amount', 'journal_entry_id']) as $r) {
+                $imported[$r->ledger_key] = ($imported[$r->ledger_key] ?? 0) + (int) $r->amount;
+                if ($r->journal_entry_id) {   // legacy vendor openings live in vendors.opening_balance, outside the tally journals
+                    $g = $r->target_type === 'account' ? 'account:'.$r->target_id : $r->target_type;
+                    $groups[$g] = ($groups[$g] ?? 0) + (int) $r->amount;
+                }
+            }
+        }
+
+        $rows = [];
+        $differences = [];
+        $totals = ['tally' => 0, 'imported' => 0];
+        foreach ($expected as $key => $e) {
+            if ($e['kind'] === 'unknown') {
+                continue;
+            }
+            $row = $e + ['imported_balance' => $imported[$key] ?? 0];
+            $row['difference'] = $row['tally_balance'] - $row['imported_balance'];
+            $row['closing_vs_computed'] = $e['tally_closing'] === null ? null : $e['tally_closing'] - $e['tally_balance'];
+            $totals['tally'] += $row['tally_balance'];
+            $totals['imported'] += $row['imported_balance'];
+            $rows[] = $row;
+            if ($row['difference'] !== 0) {
+                $differences[] = $row;
+            }
+        }
+
+        $reversed = DB::table('journal_entries')->where('company_id', $companyId)->where('status', 'posted')->whereNotNull('reverses_entry_id')->select('reverses_entry_id');
+        $glChecks = [];
+        foreach ($groups as $g => $sum) {
+            $accountId = $g === 'customer' ? AccountResolver::system($companyId, 'ar')->id : ($g === 'vendor' ? AccountResolver::system($companyId, 'ap')->id : (int) substr($g, 8));
+            $gl = (int) DB::table('journal_lines as jl')->join('journal_entries as je', 'je.id', '=', 'jl.journal_entry_id')
+                ->where('je.company_id', $companyId)->where('jl.account_id', $accountId)->where('je.status', 'posted')
+                ->whereNull('je.reverses_entry_id')->whereIn('je.source_type', [self::VOUCHER_SOURCE, self::OPENING_SOURCE])
+                ->whereNotIn('je.id', $reversed)->selectRaw('coalesce(sum(jl.debit - jl.credit), 0) as b')->value('b');
+            $glChecks[] = ['target' => $g, 'account_id' => (int) $accountId, 'imported_lines' => $sum, 'gl_balance' => $gl, 'difference' => $gl - $sum];
+        }
+
+        return [
+            'totals' => $totals + ['difference' => $totals['tally'] - $totals['imported']],
+            'ledgers' => $rows,
+            'differences' => $differences,
+            'gl_checks' => $glChecks,
+            'gl_difference_count' => count(array_filter($glChecks, function ($c) {
+                return $c['difference'] !== 0;
+            })),
+            'unposted_voucher_types' => array_keys($unposted),
+            'note' => 'Balances are signed minor units, debit positive. Opening is included only when post_opening_balances is on.',
+        ];
     }
 
     protected function ext(int $companyId, string $kind, string $externalId)
