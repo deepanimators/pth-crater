@@ -5,11 +5,12 @@ namespace Modules\GstCompliance\Http\Controllers;
 use Crater\Http\Controllers\Controller;
 use Crater\Services\Gst\GstContext;
 use Crater\Support\Gst\Gstin;
+use Crater\Support\Rbac\Rbac;
 use Illuminate\Http\JsonResponse;
 use Modules\GstCompliance\EInvoice\EInvoiceException;
 use Modules\GstCompliance\Gsp\GspException;
 
-/** Owner-only, company-scoped, uniform JSON errors. The company is ALWAYS the `company` header, never a body field. */
+/** RBAC `gst-compliance` (owner always passes), company-scoped, uniform JSON errors. The company is ALWAYS the `company` header, never a body field. */
 abstract class BaseController extends Controller
 {
     protected function companyId(): int
@@ -19,7 +20,7 @@ abstract class BaseController extends Controller
 
     protected function guard(): void
     {
-        $this->authorize('manage accounting');
+        Rbac::authorize(request()->user(), 'gst-compliance', Rbac::actionFor(request()));
     }
 
     /** A GSTIN given by the client must be one of the company's own GSTINs. */

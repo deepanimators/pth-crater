@@ -183,7 +183,7 @@ paths:
   /invoices:
     get:
       tags: [Invoices]
-      summary: List invoices (read only in v1)
+      summary: List invoices
       operationId: listInvoices
       x-required-scope: invoices:read
       parameters:
@@ -200,6 +200,28 @@ paths:
               schema: {$ref: '#/components/schemas/InvoiceList'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [Invoices]
+      summary: Create an invoice (numbered by the app; never sent by e-mail)
+      operationId: createInvoice
+      x-required-scope: invoices:write
+      parameters:
+        - {$ref: '#/components/parameters/IdempotencyKeyRequired'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InvoiceInput'}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvoiceEnvelope'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
   /invoices/{id}:
     get:
@@ -218,10 +240,34 @@ paths:
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
+    put:
+      tags: [Invoices]
+      summary: Update an invoice (its number never changes)
+      operationId: updateInvoice
+      x-required-scope: invoices:write
+      parameters:
+        - {$ref: '#/components/parameters/Id'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/InvoiceInput'}
+      responses:
+        '200':
+          description: The updated document
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvoiceEnvelope'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
   /estimates:
     get:
       tags: [Estimates]
-      summary: List estimates (read only in v1)
+      summary: List estimates
       operationId: listEstimates
       x-required-scope: estimates:read
       parameters:
@@ -237,6 +283,28 @@ paths:
               schema: {$ref: '#/components/schemas/EstimateList'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [Estimates]
+      summary: Create an estimate
+      operationId: createEstimate
+      x-required-scope: estimates:write
+      parameters:
+        - {$ref: '#/components/parameters/IdempotencyKeyRequired'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EstimateInput'}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EstimateEnvelope'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
   /estimates/{id}:
     get:
@@ -255,10 +323,34 @@ paths:
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
+    put:
+      tags: [Estimates]
+      summary: Update an estimate (its number never changes)
+      operationId: updateEstimate
+      x-required-scope: estimates:write
+      parameters:
+        - {$ref: '#/components/parameters/Id'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EstimateInput'}
+      responses:
+        '200':
+          description: The updated document
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EstimateEnvelope'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
   /payments:
     get:
       tags: [Payments]
-      summary: List payments (read only in v1)
+      summary: List payments
       operationId: listPayments
       x-required-scope: payments:read
       parameters:
@@ -274,6 +366,28 @@ paths:
               schema: {$ref: '#/components/schemas/PaymentList'}
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [Payments]
+      summary: Record a payment (applied to the invoice, excess kept as customer advance)
+      operationId: createPayment
+      x-required-scope: payments:write
+      parameters:
+        - {$ref: '#/components/parameters/IdempotencyKeyRequired'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PaymentInput'}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PaymentEnvelope'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
         '422': {$ref: '#/components/responses/Error'}
   /payments/{id}:
     get:
@@ -292,6 +406,30 @@ paths:
         '401': {$ref: '#/components/responses/Error'}
         '403': {$ref: '#/components/responses/Error'}
         '404': {$ref: '#/components/responses/Error'}
+    put:
+      tags: [Payments]
+      summary: Update a payment
+      operationId: updatePayment
+      x-required-scope: payments:write
+      parameters:
+        - {$ref: '#/components/parameters/Id'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PaymentInput'}
+      responses:
+        '200':
+          description: The updated document
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PaymentEnvelope'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
   /expenses:
     get:
       tags: [Expenses]
@@ -397,6 +535,12 @@ components:
       in: path
       required: true
       schema: {type: integer}
+    IdempotencyKeyRequired:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: 'Required when creating invoices, estimates and payments (a retry must never create a second document or number). 8 to 100 chars of A-Z a-z 0-9 _ - : . A completed 2xx answer is replayed for 24 hours (Idempotent-Replayed: true); the same key with a different body is 422 idempotency_key_reused; a missing key is 422 idempotency_key_required.'
+      schema: {type: string}
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -405,7 +549,7 @@ components:
       schema: {type: string}
   responses:
     Error:
-      description: Error envelope (codes include invalid_api_key, api_key_revoked, api_key_expired, insufficient_scope, not_found, validation_failed, invalid_cursor, invalid_limit, idempotency_key_reused, idempotency_in_progress, rate_limited, module_not_licensed)
+      description: Error envelope (codes include invalid_api_key, api_key_revoked, api_key_expired, insufficient_scope, not_found, validation_failed, invalid_cursor, invalid_limit, idempotency_key_reused, idempotency_key_required, idempotency_in_progress, accounting_rule, rate_limited, module_not_licensed)
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
@@ -656,6 +800,82 @@ components:
         notes: {type: string, nullable: true}
         created_at: {type: string, format: date-time, nullable: true}
         updated_at: {type: string, format: date-time, nullable: true}
+    LineItemInput:
+      type: object
+      required: [name, quantity, price]
+      properties:
+        name: {type: string}
+        description: {type: string, nullable: true}
+        quantity: {type: number}
+        price: {type: integer, description: 'Minor units (x100)'}
+        total: {type: integer, description: 'quantity x price after discount, minor units'}
+        discount_type: {type: string, enum: [fixed, percentage], default: fixed}
+        discount: {type: number, default: 0}
+        discount_val: {type: integer, default: 0}
+        tax: {type: integer, default: 0}
+        item_id: {type: integer, nullable: true}
+        unit_name: {type: string, nullable: true}
+    InvoiceInput:
+      type: object
+      required: [invoice_date, customer_id, sub_total, total, tax, items]
+      description: 'Same rules as the app. invoice_number is optional: omitted, the next number of the customer document type (INV-/BOS-) is assigned; on update an omitted number keeps the existing one. status, paid_status, company and creator cannot be set; the invoice is created as a draft and is never e-mailed. Bill of Supply customers carry no tax. Money is in minor units; discount and discount_val default to 0.'
+      properties:
+        invoice_number: {type: string}
+        invoice_date: {type: string, format: date}
+        due_date: {type: string, format: date, nullable: true}
+        customer_id: {type: integer}
+        exchange_rate: {type: number, nullable: true, description: 'Required when the customer currency differs from the company currency'}
+        discount: {type: number}
+        discount_val: {type: integer}
+        sub_total: {type: integer}
+        tax: {type: integer}
+        total: {type: integer}
+        notes: {type: string, nullable: true}
+        template_name: {type: string, default: invoice1}
+        place_of_supply: {type: string, nullable: true}
+        reverse_charge: {type: boolean, nullable: true}
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/LineItemInput'}
+        taxes:
+          type: array
+          items: {type: object}
+    EstimateInput:
+      type: object
+      required: [estimate_date, customer_id, sub_total, total, tax, items]
+      description: 'Same rules as the app; estimate_number is optional (auto-numbered). The estimate is created as a draft and never e-mailed.'
+      properties:
+        estimate_number: {type: string}
+        estimate_date: {type: string, format: date}
+        expiry_date: {type: string, format: date, nullable: true}
+        customer_id: {type: integer}
+        exchange_rate: {type: number, nullable: true}
+        discount: {type: number}
+        discount_val: {type: integer}
+        sub_total: {type: integer}
+        tax: {type: integer}
+        total: {type: integer}
+        notes: {type: string, nullable: true}
+        template_name: {type: string, default: estimate1}
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/LineItemInput'}
+        taxes:
+          type: array
+          items: {type: object}
+    PaymentInput:
+      type: object
+      required: [payment_date, customer_id, amount]
+      description: 'payment_number is optional (auto-numbered). When invoice_id is given, only what the invoice still owes is applied to it and any excess is kept as a customer advance; invoice and customer must belong to the key company.'
+      properties:
+        payment_number: {type: string}
+        payment_date: {type: string, format: date}
+        customer_id: {type: integer}
+        invoice_id: {type: integer, nullable: true}
+        payment_method_id: {type: integer, nullable: true}
+        amount: {type: integer, description: 'Minor units (x100)'}
+        exchange_rate: {type: number, nullable: true}
+        notes: {type: string, nullable: true}
     ExpenseInput:
       type: object
       required: [expense_date, expense_category_id, amount, currency_id]

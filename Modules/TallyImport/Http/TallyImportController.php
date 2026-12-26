@@ -21,6 +21,12 @@ class TallyImportController extends AccountingController
         $this->service = $service;
     }
 
+    /** RBAC module (config/rbac.php): view/create/edit-tally-import; the owner always passes. */
+    protected function module(): string
+    {
+        return 'tally-import';
+    }
+
     public function index()
     {
         $this->guard();

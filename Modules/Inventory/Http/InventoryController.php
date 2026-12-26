@@ -4,6 +4,7 @@ namespace Modules\Inventory\Http;
 
 use Crater\Http\Controllers\Controller;
 use Crater\Services\Audit\AuditService;
+use Crater\Support\Rbac\Rbac;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +16,8 @@ use Modules\Inventory\Services\StockService;
 
 /**
  * Inventory API (prefix /api/v1/inventory, middleware module:inventory). Company comes from the `company` header,
- * which the `company` middleware has already checked against the user's memberships. Writes need the company owner or
- * the `manage inventory` ability. Business-rule failures answer 422 with {message}.
+ * which the `company` middleware has already checked against the user's memberships. Access needs the company owner or
+ * the `<action>-inventory` ability (view, create, edit, approve). Business-rule failures answer 422 with {message}.
  */
 class InventoryController extends Controller
 {
@@ -25,12 +26,19 @@ class InventoryController extends Controller
         return (int) $request->header('company');
     }
 
+    /** RBAC `inventory` (config/rbac.php): view for reads, create/edit/approve (reverse) for writes; the owner always passes. */
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            Rbac::authorize($request->user(), 'inventory', Rbac::actionFor($request));
+
+            return $next($request);
+        });
+    }
+
     protected function authorizeWrite(Request $request): void
     {
-        $user = $request->user();
-        if (! $user || ! ($user->isOwner() || $user->can('manage inventory'))) {
-            abort(403, 'You are not allowed to change inventory.');
-        }
+        Rbac::authorize($request->user(), 'inventory', Rbac::actionFor($request));
     }
 
     protected function guard(callable $callback): JsonResponse

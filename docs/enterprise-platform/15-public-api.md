@@ -8,7 +8,7 @@ Contract: `docs/api/openapi.yaml` (OpenAPI 3.0.3, hand written, contract-tested)
 
 | ID | Status | What is in the repo | What is still needed |
 |---|---|---|---|
-| Public API + webhooks (P3 "public API with keys + signed webhooks") | CODE-DONE (not deployed) | `Modules/PublicApi/*`, `docs/api/openapi.yaml`, 70 sqlite tests (`tests/Feature/PublicApi`), SchedulerRunner task `webhook_deliveries` | Run the new migration on the Neon test branch, then prod (backup first, unpooled host); external scheduler hitting `/internal/cron/run` every minute; run the suite against Postgres; invoice/estimate/payment writes, OAuth2, IP allow-list, management UI (all OPEN) |
+| Public API + webhooks (P3 "public API with keys + signed webhooks") | CODE-DONE (not deployed) | `Modules/PublicApi/*`, `docs/api/openapi.yaml`, 70 sqlite tests (`tests/Feature/PublicApi`), SchedulerRunner task `webhook_deliveries` | Run the new migration on the Neon test branch, then prod (backup first, unpooled host); external scheduler hitting `/internal/cron/run` every minute; run the suite against Postgres; invoice/estimate/payment writes, OAuth2, IP allow-list, management UI (all OPEN); invoice/estimate/payment writes now exist (section 3) |
 
 ## 1. What it is
 
@@ -34,7 +34,7 @@ Estimated effort for the page: small (two tables and two forms), but it needs i1
 * Per key: `scopes`, `rate_limit_per_minute` (10..6000, default 120), `expires_at`, `revoked_at` (soft revoke, row kept),
   `last_used_at` / `last_used_ip` (written at most once a minute per key), `created_by`.
 * Scopes (writes never imply reads): `customers:read|write`, `items:read|write`, `expenses:read|write`,
-  `invoices:read`, `estimates:read`, `payments:read`.
+  `invoices:read|write`, `estimates:read|write`, `payments:read|write`.
 * The request is pinned to the key's company: the middleware sets the `company` header, the acting user is the key's
   creator (company owner as fallback) so `creator_id` fields and the audit log are filled, and every query has
   `company_id = key.company_id`. A record id of another tenant is a plain 404.
@@ -46,11 +46,26 @@ Management: `GET/POST /api/v1/public-api/keys`, `DELETE /api/v1/public-api/keys/
 
 Read: `customers, items, invoices (+items), estimates (+items), payments, expenses` as `GET /{resource}` and `GET /{resource}/{id}`.
 Write (re-using the app's own FormRequests and model methods, so validation, observers and audit behave exactly like the app):
-`POST/PUT customers`, `POST/PUT items`, `POST/PUT expenses`.
+`POST/PUT customers`, `POST/PUT items`, `POST/PUT expenses`, `POST/PUT invoices`, `POST/PUT estimates`, `POST/PUT payments`.
 
-**Deliberately read-only in v1: invoices, estimates, payments.** Their create path takes client-computed totals/taxes,
-serial numbers, GST place-of-supply and posts to the ledger. Exposing that to third parties safely needs a server-side
-totals engine and a posting contract; it is the next increment, not something to bolt on in a hurry.
+**Document writes (invoices, estimates, payments), scopes `invoices:write` / `estimates:write` / `payments:write`.** They run
+through the same `InvoicesRequest` / `EstimatesRequest` / `PaymentRequest` and `Invoice::createInvoice`, `updateInvoice`,
+`Estimate::createEstimate`, `Payment::createPayment` (payment application + customer advances) as the admin app, so
+numbering (INV-/BOS- per customer document type, shared sequence), Bill of Supply no-tax, place of supply, period locks, ledger
+posting observers, audit log and webhooks are unchanged. Rules specific to the public API:
+
+* `POST` requires an `Idempotency-Key` (422 `idempotency_key_required`); a retry replays the first answer, so no second document
+  or number is created. `PUT` accepts one optionally.
+* The tenant is always the key's company (body `company_id` is ignored; `customer_id`, `invoice_id` of another company fail
+  the same company-scoped `exists` rules with 422; `PUT` of another company's document is 404).
+* `invoice_number` / `estimate_number` / `payment_number` may be omitted: the app's own formatter assigns the next number
+  for that customer; on `PUT` an omitted number keeps the existing one (numbers never change on edit).
+* The client cannot set status/paid status/creator and cannot trigger e-mail (`invoiceSend`, `estimateSend` are dropped); documents are
+  created as drafts. Line items default to no discount/tax. Totals are still client-computed (as in the app), so a client
+  is trusted for its own company's figures; a server-side totals engine remains a possible hardening.
+* Accounting rule failures (period lock, advance already applied) answer 409 `accounting_rule`; an invoice edit the model
+  refuses (customer change after payment, total below paid amount) answers 409 with the model's reason as the code.
+* No PDF is generated on write (the admin app queues one); it is created on first download.
 
 * Money: integer minor units (x100). Dates ISO-8601 (`date` fields `Y-m-d`). Only whitelisted fields are serialised
   (`Modules/PublicApi/Support/Serializer.php`); the OpenAPI test fails if a field is added without being documented.
@@ -176,6 +191,6 @@ triggers, a `NOW()` seed) cannot run on sqlite. `tests/Support/MiniYaml.php` rea
 * `CURLOPT_RESOLVE` pinning is exercised only through `Http::fake` (no real network in tests); verify one real delivery
   on the test deployment.
 * No OAuth2, no IP allow-list (09 suggested both), scopes are not mapped to Bouncer abilities, no management UI,
-  no invoice/estimate/payment writes, no per-endpoint secret overlap during rotation (old secret dies immediately).
+  no per-endpoint secret overlap during rotation (old secret dies immediately).
 * The OpenAPI file is hand written and kept honest by the contract test; it is not generated from code.
 * `vendor/` in this worktree is a symlink farm; full-suite and Pest runs were not repeated here.

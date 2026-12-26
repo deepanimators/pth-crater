@@ -8,7 +8,7 @@ class Scopes
     public const RESOURCES = ['customers', 'items', 'invoices', 'estimates', 'payments', 'expenses'];
 
     /** Resources that also have write scopes in v1. */
-    public const WRITABLE = ['customers', 'items', 'expenses'];
+    public const WRITABLE = ['customers', 'items', 'expenses', 'invoices', 'estimates', 'payments'];
 
     public static function all(): array
     {

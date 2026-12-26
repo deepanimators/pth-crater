@@ -3,13 +3,14 @@
 namespace Modules\Approvals\Http;
 
 use Crater\Http\Controllers\Controller;
+use Crater\Support\Rbac\Rbac;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Modules\Approvals\Services\ApprovalException;
 use Modules\Approvals\Services\ApprovalService;
 
 /**
- * /api/v1/approvals/* (module:approvals). Rules and delegations of OTHERS are owner-only (`manage accounting`);
+ * /api/v1/approvals/* (module:approvals). Rules need the `<action>-approvals` ability (owner always passes);
  * viewing and deciding requests is open to the people involved (requester / approvers / delegates / owner) and
  * enforced by ApprovalService, always inside the company of the `company` header.
  */
@@ -36,7 +37,7 @@ class ApprovalsController extends Controller
 
     public function rules()
     {
-        $this->authorize('manage accounting');
+        Rbac::authorize(request()->user(), 'approvals', Rbac::actionFor(request()));
 
         return $this->respond(function () {
             return ['data' => $this->svc->rules($this->company())];
@@ -45,7 +46,7 @@ class ApprovalsController extends Controller
 
     public function storeRule(Request $request)
     {
-        $this->authorize('manage accounting');
+        Rbac::authorize(request()->user(), 'approvals', Rbac::actionFor(request()));
         $this->validateRule($request);
 
         return $this->respond(function () use ($request) {
@@ -55,7 +56,7 @@ class ApprovalsController extends Controller
 
     public function updateRule(Request $request, $rule)
     {
-        $this->authorize('manage accounting');
+        Rbac::authorize(request()->user(), 'approvals', Rbac::actionFor(request()));
         $this->validateRule($request);
 
         return $this->respond(function () use ($request, $rule) {
@@ -65,7 +66,7 @@ class ApprovalsController extends Controller
 
     public function destroyRule($rule)
     {
-        $this->authorize('manage accounting');
+        Rbac::authorize(request()->user(), 'approvals', Rbac::actionFor(request()));
 
         return $this->respond(function () use ($rule) {
             $this->svc->deleteRule($this->company(), (int) $rule);

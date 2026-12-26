@@ -3,6 +3,7 @@
 namespace Modules\AiAssistant\Http;
 
 use Crater\Http\Controllers\Controller;
+use Crater\Support\Rbac\Rbac;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\AiAssistant\Contracts\AuditSink;
@@ -18,7 +19,7 @@ use Modules\AiAssistant\Services\ProposalService;
 
 /**
  * AI API (prefix /api/v1/ai, middleware module:ai-assistant). Company from the `company` header (already checked by the
- * `company` middleware). Using the assistant needs the company owner or the `use ai assistant` ability; changing AI
+ * `company` middleware). Using the assistant needs the company owner or the `view|create-ai-assistant` abilities; changing AI
  * settings is owner only. Clients never talk to a model provider: keys stay on the server (ADR-012).
  */
 class AiController extends Controller
@@ -30,10 +31,8 @@ class AiController extends Controller
 
     protected function authorizeUse(Request $request): void
     {
-        $user = $request->user();
-        if (! $user || ! ($user->isOwner() || $user->can('use ai assistant'))) {
-            abort(403, 'You are not allowed to use the AI assistant.');
-        }
+        // RBAC `ai-assistant`: view (settings, usage, proposals) / create (chat, extract, confirm, reject); owner always passes.
+        Rbac::authorize($request->user(), 'ai-assistant', Rbac::actionFor($request));
     }
 
     protected function guard(callable $callback, int $status = 200): JsonResponse
