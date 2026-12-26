@@ -28,6 +28,12 @@ Route::prefix('api/public/v1')
             Route::put('items/{id}', [ResourceController::class, 'updateItem'])->whereNumber('id')->middleware('public-api.scope:items:write');
             Route::post('expenses', [ResourceController::class, 'storeExpense'])->middleware('public-api.scope:expenses:write');
             Route::put('expenses/{id}', [ResourceController::class, 'updateExpense'])->whereNumber('id')->middleware('public-api.scope:expenses:write');
+            Route::post('invoices', [ResourceController::class, 'storeInvoice'])->middleware('public-api.scope:invoices:write');
+            Route::put('invoices/{id}', [ResourceController::class, 'updateInvoice'])->whereNumber('id')->middleware('public-api.scope:invoices:write');
+            Route::post('estimates', [ResourceController::class, 'storeEstimate'])->middleware('public-api.scope:estimates:write');
+            Route::put('estimates/{id}', [ResourceController::class, 'updateEstimate'])->whereNumber('id')->middleware('public-api.scope:estimates:write');
+            Route::post('payments', [ResourceController::class, 'storePayment'])->middleware('public-api.scope:payments:write');
+            Route::put('payments/{id}', [ResourceController::class, 'updatePayment'])->whereNumber('id')->middleware('public-api.scope:payments:write');
         });
     });
 

@@ -20,6 +20,12 @@ class PaymentLinksController extends AccountingController
         $this->credentials = $credentials;
     }
 
+    /** RBAC module (config/rbac.php): view/create/edit-payment-links; the owner always passes. */
+    protected function module(): string
+    {
+        return 'payment-links';
+    }
+
     public function settings()
     {
         $this->guard();

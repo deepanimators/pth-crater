@@ -294,6 +294,72 @@ class AuditLogTest extends PlatformTestCase
         $this->assertSame(402, $this->apiAs($this->userB, 2, 'GET', '/api/v1/audit-logs')->getStatusCode());
     }
 
+    public function test_personal_identifiers_are_stored_as_keyed_tokens_and_the_chain_still_verifies()
+    {
+        $this->ev('created', 1, 'c', null, ['email' => 'Jane@Example.com', 'phone' => '9876543210', 'contact_phone' => '1112223333', 'name' => 'Jane']);
+        $this->ev('updated', 1, 'c', ['email' => 'jane@example.com'], ['email' => 'new@example.com', 'billing' => ['mobile' => '5554443333']]);
+
+        $rows = AuditLog::where('company_id', 1)->orderBy('id')->get();
+        $json = json_encode($rows->map->toArray()->all());
+        foreach (['jane@example.com', 'new@example.com', '9876543210', '1112223333', '5554443333'] as $pii) {
+            $this->assertStringNotContainsStringIgnoringCase($pii, $json);
+        }
+        $this->assertSame(AuditService::piiToken('jane@example.com'), $rows[0]->new_values['email'], 'case-insensitive, stable pseudonym');
+        $this->assertSame($rows[0]->new_values['email'], $rows[1]->old_values['email'], 'tokens correlate the same value across rows');
+        $this->assertNotSame($rows[1]->old_values['email'], $rows[1]->new_values['email']);
+        $this->assertSame('Jane', $rows[0]->new_values['name'], 'non-identifier fields are untouched');
+        $this->assertTrue(AuditService::verify(1)['verified']);
+    }
+
+    public function test_tail_truncation_is_detected_through_the_signed_head()
+    {
+        $this->ev('created', 1);
+        $this->ev('updated', 1);
+        $last = $this->ev('deleted', 1);
+        $this->assertTrue(AuditService::verify(1)['verified']);
+        \DB::table('audit_logs')->where('id', $last)->delete();
+        $v = AuditService::verify(1);
+        $this->assertFalse($v['verified']);
+        $this->assertSame($last, (int) $v['first_break']['id']);
+    }
+
+    public function test_head_anchor_is_hmac_signed_and_rewriting_it_is_detected()
+    {
+        $this->ev('created', 1);
+        $b = $this->ev('updated', 1);
+        $head = \DB::table('audit_log_heads')->where('chain', 'c1')->first();
+        $this->assertNotEmpty($head->hmac);
+        $this->assertSame(AuditService::headSignature('c1', (int) $head->last_id, $head->last_hash, $head->updated_at), $head->hmac);
+        $this->assertTrue(AuditService::verify(1)['verified']);
+
+        // attacker truncates the tail AND rewrites the head to the new tail (without the key, the HMAC cannot be recomputed)
+        $last = \DB::table('audit_logs')->where('company_id', 1)->orderByDesc('id')->first();
+        $prev = \DB::table('audit_logs')->where('company_id', 1)->where('id', '<', $last->id)->orderByDesc('id')->first();
+        \DB::table('audit_logs')->where('id', $last->id)->delete();
+        \DB::table('audit_log_heads')->where('chain', 'c1')->update(['last_id' => $prev->id, 'last_hash' => $prev->hash]);
+        $v = AuditService::verify(1);
+        $this->assertFalse($v['verified']);
+        $this->assertStringContainsString('HMAC', $v['first_break']['reason']);
+    }
+
+    public function test_unsigned_or_wrongly_keyed_head_fails_verification()
+    {
+        $this->ev('created', 1);
+        \DB::table('audit_log_heads')->where('chain', 'c1')->update(['hmac' => null]);
+        $this->assertFalse(AuditService::verify(1)['verified'], 'a stripped signature must not pass');
+
+        \DB::table('audit_log_heads')->where('chain', 'c1')->update(['hmac' => str_repeat('0', 64)]);
+        $this->assertFalse(AuditService::verify(1)['verified']);
+
+        // a new write re-seals the head
+        $this->ev('updated', 1);
+        $this->assertTrue(AuditService::verify(1)['verified']);
+
+        // different APP_KEY => signature no longer valid
+        config(['app.key' => 'base64:'.base64_encode(str_repeat('k', 32))]);
+        $this->assertFalse(AuditService::verify(1)['verified']);
+    }
+
     public function test_BUG_NOT_IMPLEMENTED_ai_actions_are_audited()
     {
         $this->markTestSkipped('NOT IMPLEMENTED: Modules/AiAssistant ships only module.json (no controllers, routes, tools or provider). There is no AI action to audit yet; write the guardrail tests when the module lands (every tool call -> AuditService::event; retrieval scoped by company_id).');

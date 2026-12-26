@@ -28,6 +28,14 @@ class InventoryApiTest extends InventoryTestCase
         });
         (include_once base_path('database/migrations/2026_12_22_000000_create_module_kernel_tables.php'));
         (new \CreateModuleKernelTables())->up();
+        // non-owners are checked through Rbac (Bouncer abilities), so the Bouncer tables must exist
+        (include_once base_path('database/migrations/2021_06_28_105334_create_bouncer_tables.php'));
+        (new \CreateBouncerTables())->up();
+        if (! Schema::hasTable('users')) {
+            Schema::create('users', function ($t) {
+                $t->id();
+            });
+        }
         foreach ([EntitlementService::class, MarketplaceSettings::class, MarketplaceClient::class, LicenseVerifier::class, ModuleRegistry::class] as $abstract) {
             $this->app->forgetInstance($abstract);
         }
@@ -40,6 +48,8 @@ class InventoryApiTest extends InventoryTestCase
     {
         $user = new class extends User {
             public $owner = true;
+
+            protected $table = 'users';
 
             public function isOwner()
             {

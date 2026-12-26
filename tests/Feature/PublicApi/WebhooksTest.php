@@ -67,7 +67,8 @@ class WebhooksTest extends PublicApiTestCase
     public function test_key_validation_and_cross_company_revoke_is_404()
     {
         $this->asOwner($this->ownerA, $this->companyA)->postJson('/api/v1/public-api/keys', ['name' => 'x', 'scopes' => ['*']])->assertStatus(422);
-        $this->asOwner($this->ownerA, $this->companyA)->postJson('/api/v1/public-api/keys', ['name' => 'x', 'scopes' => ['invoices:write']])->assertStatus(422);
+        $this->asOwner($this->ownerA, $this->companyA)->postJson('/api/v1/public-api/keys', ['name' => 'x', 'scopes' => ['invoices:delete']])->assertStatus(422);
+        $this->asOwner($this->ownerA, $this->companyA)->postJson('/api/v1/public-api/keys', ['name' => 'x', 'scopes' => ['invoices:write', 'estimates:write', 'payments:write']])->assertStatus(201);
 
         [, $keyB] = $this->makeKey($this->companyB, ['customers:read']);
         $this->asOwner($this->ownerA, $this->companyA)->deleteJson('/api/v1/public-api/keys/'.$keyB->id)->assertStatus(404);

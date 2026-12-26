@@ -15,6 +15,14 @@ return [
         'banking' => ['view', 'create', 'edit', 'delete', 'approve', 'export'],
         'audit-log' => ['view', 'export'],
         'privacy' => ['view', 'create', 'edit', 'approve', 'export'],
+        // Marketplace modules (each also behind its licence gate `module:<slug>`): abilities "<action>-<module>"
+        'inventory' => ['view', 'create', 'edit', 'approve'],            // approve = reverse a stock movement
+        'ai-assistant' => ['view', 'create'],                            // AI settings stay owner-only
+        'gst-compliance' => ['view', 'create'],
+        'approvals' => ['view', 'create', 'edit', 'delete'],             // rules; deciding a request is by approver, not by role
+        'tally-import' => ['view', 'create', 'edit'],
+        'payment-links' => ['view', 'create', 'edit'],
+        'public-api' => ['view', 'create', 'edit', 'delete'],            // API keys and webhook endpoints
     ],
 
     // Last path segment of a write request that means "approve" (post, reverse, void, reconcile, receive, convert).
@@ -27,6 +35,13 @@ return [
     'legacy_map' => [
         'banking.view' => ['view-accounting'],
         'audit-log.export' => ['view-audit-log'],
+        // Before these modules had abilities, their controllers used the ability names below (or "manage accounting" = edit-accounting).
+        'inventory.view' => ['manage inventory'], 'inventory.create' => ['manage inventory'], 'inventory.edit' => ['manage inventory'], 'inventory.approve' => ['manage inventory'],
+        'ai-assistant.view' => ['use ai assistant'], 'ai-assistant.create' => ['use ai assistant'],
+        'gst-compliance.view' => ['edit-accounting'], 'gst-compliance.create' => ['edit-accounting'],
+        'approvals.view' => ['edit-accounting'], 'approvals.create' => ['edit-accounting'], 'approvals.edit' => ['edit-accounting'], 'approvals.delete' => ['edit-accounting'],
+        'tally-import.view' => ['edit-accounting'], 'tally-import.create' => ['edit-accounting'], 'tally-import.edit' => ['edit-accounting'],
+        'payment-links.view' => ['edit-accounting'], 'payment-links.create' => ['edit-accounting'], 'payment-links.edit' => ['edit-accounting'],
     ],
 
     /*
@@ -49,6 +64,13 @@ return [
                 'banking' => ['view', 'create', 'edit', 'delete', 'approve', 'export'],
                 'audit-log' => ['view'],
                 'privacy' => ['view', 'create', 'edit'],
+                'inventory' => ['view', 'create', 'edit', 'approve'],
+                'ai-assistant' => ['view', 'create'],
+                'gst-compliance' => ['view', 'create'],
+                'approvals' => ['view', 'create', 'edit', 'delete'],
+                'tally-import' => ['view', 'create', 'edit'],
+                'payment-links' => ['view', 'create', 'edit'],
+                'public-api' => ['view'],
             ],
             'legacy' => ['*'],
         ],
@@ -58,6 +80,11 @@ return [
                 'accounting' => ['view', 'create', 'edit', 'approve', 'export'],
                 'purchases' => ['view', 'create', 'edit', 'approve', 'export'],
                 'banking' => ['view', 'create', 'edit', 'approve', 'export'],
+                'inventory' => ['view', 'create', 'edit'],
+                'gst-compliance' => ['view', 'create'],
+                'approvals' => ['view'],
+                'tally-import' => ['view', 'create', 'edit'],
+                'payment-links' => ['view', 'create'],
             ],
             'legacy' => ['view-*', 'dashboard', 'create-expense', 'edit-expense', 'create-payment', 'edit-payment', 'create-invoice', 'edit-invoice'],
         ],
@@ -67,6 +94,7 @@ return [
                 'accounting' => ['view'],
                 'purchases' => ['view'],
                 'banking' => ['view'],
+                'inventory' => ['view'],
             ],
             'legacy' => ['view-*', 'dashboard'],
         ],
@@ -78,12 +106,18 @@ return [
                 'banking' => ['view', 'export'],
                 'audit-log' => ['view', 'export'],
                 'privacy' => ['view', 'export'],
+                'inventory' => ['view'],
+                'gst-compliance' => ['view'],
+                'approvals' => ['view'],
             ],
             'legacy' => ['view-*', 'dashboard'],
         ],
         'sales' => [
             'title' => 'Sales',
-            'modules' => [],
+            'modules' => [
+                'inventory' => ['view'],
+                'payment-links' => ['view', 'create'],
+            ],
             'legacy' => [
                 'view-customer', 'create-customer', 'edit-customer', 'view-item', 'view-tax-type', 'view-custom-field',
                 'view-invoice', 'create-invoice', 'edit-invoice', 'send-invoice',

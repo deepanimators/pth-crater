@@ -277,6 +277,13 @@ class PrivacyModuleTest extends PlatformTestCase
         $this->assertCount(1, $this->audit('privacy.request.done'));
         // The privacy workflow itself never copies personal values into the trail. (Finding, not fixed here: the generic model observer
         // logged the customer's e-mail/phone in the earlier "created" row, which is append-only and survives anonymisation; see docs/14.)
+        // The generic model observer masks e-mail/phone at write time (AuditService::piiToken), so the WHOLE append-only trail,
+        // including the earlier "created" row of this customer, holds no raw personal identifier and the chain still verifies.
+        AuditService::drain(true);
+        $whole = json_encode(AuditLog::where('company_id', 1)->get()->map->toArray()->all());
+        $this->assertStringNotContainsString(self::EMAIL, $whole);
+        $this->assertStringNotContainsString('9999999999', $whole);
+        $this->assertTrue(AuditService::verify(1)['verified']);
         $privacyRows = AuditLog::where('event', 'like', 'privacy.%')->orWhere('event', 'anonymised')->get()->map->toArray()->all();
         $this->assertNotEmpty($privacyRows);
         $this->assertStringNotContainsString(self::EMAIL, json_encode($privacyRows), 'personal values never enter the append-only trail from this module');

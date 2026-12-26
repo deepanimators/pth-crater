@@ -29,6 +29,12 @@ class AuditService
     /** Attribute names whose values must never be stored. */
     protected const SENSITIVE = '/password|passwd|remember_token|api_token|access_token|secret|credentials|authorization|private_key|smtp_pass|mail_pass/i';
 
+    /**
+     * Attribute names holding personal identifiers (e-mail, phone). They are never stored raw: the trail is append-only, so DPDP
+     * erasure could not scrub them later. A keyed hash token is stored instead (see piiToken()).
+     */
+    protected const PII = '/(^|_)(e_?mail|phone|mobile|msisdn)(_|$)/i';
+
     protected const MAX_VALUE_LENGTH = 2048;
 
     protected const JSON_FLAGS = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_INVALID_UTF8_SUBSTITUTE;
@@ -241,6 +247,22 @@ class AuditService
 
     protected static ?bool $headTable = null;
 
+    protected static ?bool $headSigned = null;
+
+    /** Whether audit_log_heads has the HMAC column (migration applied). */
+    protected static function headIsSigned(): bool
+    {
+        if (self::$headSigned === null) {
+            try {
+                self::$headSigned = Schema::hasColumn('audit_log_heads', 'hmac');
+            } catch (\Throwable $e) {
+                self::$headSigned = false;
+            }
+        }
+
+        return self::$headSigned;
+    }
+
     protected static function chainKey(?int $companyId): string
     {
         return $companyId === null ? 'global' : 'c'.$companyId;
@@ -272,11 +294,21 @@ class AuditService
         DB::beginTransaction();
 
         try {
-            DB::statement(
-                'INSERT INTO audit_log_heads (chain, last_id, last_hash, updated_at) VALUES (?, ?, ?, ?)
-                 ON CONFLICT (chain) DO UPDATE SET last_id = EXCLUDED.last_id, last_hash = EXCLUDED.last_hash, updated_at = EXCLUDED.updated_at',
-                [self::chainKey($companyId), $id, $hash, $at]
-            );
+            $chain = self::chainKey($companyId);
+
+            if (self::headIsSigned()) {
+                DB::statement(
+                    'INSERT INTO audit_log_heads (chain, last_id, last_hash, updated_at, hmac) VALUES (?, ?, ?, ?, ?)
+                     ON CONFLICT (chain) DO UPDATE SET last_id = EXCLUDED.last_id, last_hash = EXCLUDED.last_hash, updated_at = EXCLUDED.updated_at, hmac = EXCLUDED.hmac',
+                    [$chain, $id, $hash, $at, self::headSignature($chain, $id, $hash, $at)]
+                );
+            } else {
+                DB::statement(
+                    'INSERT INTO audit_log_heads (chain, last_id, last_hash, updated_at) VALUES (?, ?, ?, ?)
+                     ON CONFLICT (chain) DO UPDATE SET last_id = EXCLUDED.last_id, last_hash = EXCLUDED.last_hash, updated_at = EXCLUDED.updated_at',
+                    [$chain, $id, $hash, $at]
+                );
+            }
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -446,7 +478,14 @@ class AuditService
                 ->orderByDesc('id')
                 ->first(['id', 'hash']);
 
-            if ($head && (! $tail || $tail->hash !== $head->last_hash)) {
+            // The anchor itself must be authentic: truncating the chain and rewriting the head to match is caught here.
+            if ($head && self::headIsSigned()
+                && (empty($head->hmac) || ! hash_equals(self::headSignature($head->chain, (int) $head->last_id, (string) $head->last_hash, $head->updated_at), (string) $head->hmac))) {
+                $break = [
+                    'id' => (int) $head->last_id,
+                    'reason' => 'the chain head anchor failed its HMAC check (the anchor row was altered or is unsigned)',
+                ];
+            } elseif ($head && (! $tail || $tail->hash !== $head->last_hash)) {
                 $break = [
                     'id' => (int) $head->last_id,
                     'reason' => 'the newest audit rows are missing (the chain head anchor no longer matches the tail of the chain)',
@@ -490,6 +529,11 @@ class AuditService
                 continue;
             }
 
+            if (is_string($key) && is_string($value) && $value !== '' && preg_match(self::PII, $key)) {
+                $out[$key] = self::piiToken($value);
+                continue;
+            }
+
             if (is_array($value)) {
                 $out[$key] = self::clean($value);
             } elseif (is_object($value)) {
@@ -509,6 +553,37 @@ class AuditService
         }
 
         return $out;
+    }
+
+    /**
+     * Irreversible, keyed pseudonym of a personal value: "[pii:<16 hex>]". The same value always yields the same token (an auditor
+     * can see that an e-mail changed, or look a known e-mail up with piiToken()), but the value is not recoverable and nothing
+     * personal remains in the append-only chain.
+     */
+    public static function piiToken(string $value): string
+    {
+        $value = mb_strtolower(trim($value));
+
+        return '[pii:'.substr(hash_hmac('sha256', $value, self::derivedKey('audit-pii-v1')), 0, 16).']';
+    }
+
+    /** Sub-key derived from APP_KEY so the audit module never uses the application key directly. */
+    protected static function derivedKey(string $purpose): string
+    {
+        $key = (string) config('app.key');
+        if (strpos($key, 'base64:') === 0) {
+            $key = (string) base64_decode(substr($key, 7), true);
+        }
+
+        return hash_hmac('sha256', $purpose, $key, true);
+    }
+
+    /** HMAC that seals one head anchor row (chain, last_id, last_hash, updated_at). */
+    public static function headSignature(string $chain, int $lastId, string $lastHash, ?string $updatedAt): string
+    {
+        $at = $updatedAt === null ? '' : Carbon::parse($updatedAt, 'UTC')->format('Y-m-d H:i:s.u');
+
+        return hash_hmac('sha256', implode('|', [$chain, $lastId, $lastHash, $at]), self::derivedKey('audit-head-v1'));
     }
 
     public static function isSensitiveName(?string $name): bool

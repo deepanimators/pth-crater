@@ -108,6 +108,16 @@ before its tables can be enabled; the platform-wide whole-DB backup runs under `
   `view-audit-log`. For (b) and (c) `RBAC_LEGACY_FALLBACK=true` (default) keeps the old Auditor working; run `roles:seed-templates --refresh`
   per company, then set `RBAC_LEGACY_FALLBACK=false` (otherwise `view-audit-log` also opens the export).
 * Deploy steps: backup; `php artisan roles:seed-templates` (adds six roles per company, additive); verify the Roles screen; fallback off later.
+* **Marketplace modules (fix).** `inventory` (view, create, edit, approve), `ai-assistant` (view, create; AI settings stay owner-only),
+  `gst-compliance` (view, create), `approvals` (view, create, edit, delete = rules), `tally-import` (view, create, edit), `payment-links`
+  (view, create, edit) and `public-api` (view, create, edit, delete = keys and webhooks) are now RBAC modules in `config/rbac.php`, listed in
+  `config/abilities.php` (role editor) and granted by the templates (Admin: all, public-api view only; Accountant: inventory, gst, approvals
+  view, tally, payment links; Viewer: inventory view; Auditor: inventory, gst, approvals view; Sales: inventory view, payment links view/create).
+  Controllers call `Rbac::authorize()` (owner always passes; others get 403): Inventory via a constructor middleware, AI `authorizeUse`, GST
+  `BaseController::guard`, Approvals rules, Tally/PaymentLinks via `module()`, PublicApi management via `OwnerOnly::owner()` (name kept).
+  `legacy_map` keeps `manage inventory`, `use ai assistant` and `edit-accounting` (the former "manage accounting" gate) working while
+  `RBAC_LEGACY_FALLBACK=true`; run `roles:seed-templates --refresh` per company, then turn the fallback off. Behaviour change: inventory reads
+  and AI use used to be open to every company member and now need `view-inventory` / `view|create-ai-assistant`.
 * Not done: `Modules/*/module.json` ability lists still say owner-only (they are descriptive; menus are not injected by default); object-level
   checks (own records only) and approval limits are future work.
 
@@ -138,10 +148,26 @@ Assumptions and legal caveats (counsel to confirm): the 30-day request SLA and t
 Act s.8(6) and the Rules govern the actual Board/principal notification content and timing; the role split (customer = Data Fiduciary, TUC Now
 Solutions = Processor) per `05`; no consent-capture UI or privacy notice page exists; minors/guardian consent is not modelled.
 
-**Finding (not fixed): the generic model observers store customer/vendor e-mail and phone in `audit_logs.new_values` on create/update.** That
-table is append-only and tamper-evident, so anonymisation cannot scrub earlier rows. Options: add identity field names to
-`AuditService::isSensitiveName()` (redact going forward), keep a hash only, or document the audit log as a statutory retention exception in the
-privacy notice. A test documents the current state.
+**Audit trail and personal data (fixed, `fix: audit PII`).** The generic model observers used to store customer/vendor e-mail and phone in
+`audit_logs.old_values/new_values`, which an append-only, hash-chained table cannot scrub after erasure. Design chosen: **mask at write time,
+keep the chain untouched.** `AuditService::clean()` replaces the value of every attribute whose name is e-mail / phone / mobile
+(`/(^|_)(e_?mail|phone|mobile|msisdn)(_|$)/i`, nested keys included) by `[pii:<16 hex>]`, an HMAC-SHA256 of the lower-cased value keyed with an
+APP_KEY-derived sub-key (`AuditService::piiToken()`). The hash covers the token, so chain verification is unaffected, nothing personal is in
+the chain, and an auditor can still see *that* a value changed or look a known address up by computing its token. Erasure therefore needs no row
+edit. Trade-offs: the token is a pseudonym, not anonymous data, for anyone holding APP_KEY (rotating APP_KEY breaks token correlation, not
+the chain); rows written **before** this change still hold raw values and cannot be rewritten without breaking their hashes. They are a
+documented statutory-retention exception until a redaction-tombstone migration is designed (store `redacted_at` + hash of the original
+inside the signed payload, which needs a chain version bump and Postgres trigger change, not done here). Name, address and tax identifiers are
+unchanged (names live in `auditable_label`).
+
+**Audit head anchor HMAC.** `audit_log_heads` (one row per chain: last id + hash, added so that deleting the newest rows is detectable) is now
+sealed with `hmac = HMAC-SHA256(chain|last_id|last_hash|updated_at)` using an APP_KEY-derived sub-key (`AuditService::headSignature()`);
+`moveHead()` writes it on every audit write and `verify()` checks it before comparing the head with the tail (missing or wrong HMAC =
+`first_break` "failed its HMAC check"). Someone with only database access can no longer truncate the chain and rewrite the head to match.
+Migration `2026_12_29_000000_add_hmac_to_audit_log_heads` adds the nullable column and signs the existing heads (backup first, unpooled
+host); until it runs, signing/verification is skipped (the old behaviour). Residual risk: an attacker who also has APP_KEY can re-sign;
+deleting the head row of a chain is not flagged (the next write recreates it); a rotated APP_KEY invalidates all head signatures until the next
+write of each chain (fix: re-run the migration's signing loop).
 
 ## 4. Environment and commands
 
@@ -176,5 +202,5 @@ worktree; verified with `ReflectionClass`.
 2. Front-end: group the new abilities by module in the role editor, Privacy pages (consent, requests with SLA badges, breach clock, transfers,
    retention), then a `public/build` rebuild with the pinned toolchain.
 3. Retention enforcement job (needs the external cron trigger), SLA/breach reminder e-mails, DPO notice page.
-4. Audit log PII redaction decision (section 3 finding).
+4. Audit log: tombstone redaction of rows written before the write-time masking (section 3).
 5. Counsel review of clocks, anonymisation scope and the processor/fiduciary split.
