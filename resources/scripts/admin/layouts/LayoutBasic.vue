@@ -96,6 +96,6 @@ onMounted(() => {
         }
       })
     }
-  })
+  }).catch(() => {})
 })
 </script>

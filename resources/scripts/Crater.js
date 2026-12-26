@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import * as Sentry from '@sentry/vue'
 import App from '@/scripts/App.vue'
 import { createI18n } from 'vue-i18n'
 import messages from '@/scripts/locales/locales'
@@ -58,6 +59,16 @@ export default class Crater {
     app.use(createPinia())
     app.provide('utils', utils)
     app.directive('tooltip', VTooltip)
+
+    if (window.sentry_dsn) {
+      Sentry.init({
+        app,
+        dsn: window.sentry_dsn,
+        environment: window.sentry_environment || 'production',
+        tracesSampleRate: 0.1,
+        sendDefaultPii: false,
+      })
+    }
 
     app.mount('body')
   }

@@ -17,6 +17,7 @@
       <BaseInput
         v-model="authStore.loginData.email"
         type="email"
+        autocomplete="username"
         :invalid="v$.loginData.email.$error"
         @input="v$.loginData.email.$touch()"
       />
@@ -33,6 +34,7 @@
       <BaseInput
         v-model="authStore.loginData.password"
         :type="getInputType"
+        autocomplete="current-password"
         :invalid="v$.loginData.password.$error"
         @input="v$.loginData.password.$touch()"
       >

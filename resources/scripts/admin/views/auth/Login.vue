@@ -11,6 +11,7 @@
         :invalid="v$.email.$error"
         focus
         type="email"
+        autocomplete="username"
         name="email"
         @input="v$.email.$touch()"
       />
@@ -27,6 +28,7 @@
         :invalid="v$.password.$error"
         :type="getInputType"
         name="password"
+        autocomplete="current-password"
         @input="v$.password.$touch()"
       >
         <template #right>

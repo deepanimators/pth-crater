@@ -80,6 +80,13 @@
 
         @endif    
 
+        @if(config('services.sentry.frontend_dsn'))
+
+        window.sentry_dsn = @json(config('services.sentry.frontend_dsn'));
+        window.sentry_environment = @json(config('app.env'));
+
+        @endif
+
         window.Crater.start()
     </script>
 </body>
