@@ -175,6 +175,18 @@ class CustomerRequest extends FormRequest
 
     public function getCustomerPayload()
     {
+        $payload = $this->buildCustomerPayload();
+
+        // A customer without a currency breaks PDFs and money formatting: default to the company currency on create.
+        if ($this->isMethod('POST') && empty($payload['currency_id'])) {
+            $payload['currency_id'] = \Crater\Models\CompanySetting::getSetting('currency', $this->header('company'));
+        }
+
+        return $payload;
+    }
+
+    private function buildCustomerPayload()
+    {
         return collect($this->validated())
             ->only([
                 'name',

@@ -25,7 +25,7 @@ class Gstr2bController extends BaseController
     public function fetch(Request $request, Gstr2bService $svc)
     {
         $this->guard();
-        $data = $request->validate(['gstin' => 'required|string|size:15', 'period' => 'required|regex:/^(0[1-9]|1[0-2])20[0-9]{2}$/']);
+        $data = $request->validate(['gstin' => 'required|string|size:15', 'period' => ['required', 'regex:/^(0[1-9]|1[0-2])20[0-9]{2}$/'] /* array syntax: a '|' inside a string rule splits the regex */]);
 
         return $this->attempt(function () use ($data, $svc) {
             return response()->json(['success' => true, 'data' => $svc->fetch($this->companyId(), $this->ownGstin($data['gstin']), $data['period'])]);
@@ -35,7 +35,7 @@ class Gstr2bController extends BaseController
     public function report(Request $request, Gstr2bService $svc)
     {
         $this->guard();
-        $data = $request->validate(['gstin' => 'nullable|string|size:15', 'period' => 'required|regex:/^(0[1-9]|1[0-2])20[0-9]{2}$/', 'only_mismatches' => 'nullable|boolean', 'format' => 'nullable|in:json,csv']);
+        $data = $request->validate(['gstin' => 'nullable|string|size:15', 'period' => ['required', 'regex:/^(0[1-9]|1[0-2])20[0-9]{2}$/'] /* array syntax: a '|' inside a string rule splits the regex */, 'only_mismatches' => 'nullable|boolean', 'format' => 'nullable|in:json,csv']);
         $gstin = $this->ownGstin($data['gstin'] ?? null);
         $r = ! empty($data['only_mismatches']) ? $svc->mismatchReport($this->companyId(), $gstin, $data['period']) : $svc->report($this->companyId(), $gstin, $data['period']);
 

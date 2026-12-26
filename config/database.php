@@ -67,6 +67,11 @@ return [
             'prefix_indexes' => true,
             'schema' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Neon's pgbouncer (transaction pooling) breaks pdo_pgsql's named server-side prepared statements: the SQL-level
+            // `DEALLOCATE pdo_stmt_*` fails and aborts the open transaction (SQLSTATE 25P02), which made
+            // POST /accounting/bank-accounts answer 500. Send parameters unprepared instead (set DB_DISABLE_PREPARES=false to revert).
+            'options' => extension_loaded('pdo_pgsql') && filter_var(env('DB_DISABLE_PREPARES', true), FILTER_VALIDATE_BOOLEAN)
+                ? [\PDO::PGSQL_ATTR_DISABLE_PREPARES => true] : [],
         ],
 
         'sqlsrv' => [
