@@ -236,6 +236,39 @@ class PaymentLinksTest extends EnterpriseTestCase
         $this->assertSame(40000, (int) DB::table('payment_links')->where('id', $link['id'])->value('amount_refunded'));
     }
 
+    public function test_refund_posts_a_ledger_entry_and_zero_refund_reverses_it()
+    {
+        $link = $this->link(1, 100000);
+        $remote = DB::table('payment_links')->where('id', $link['id'])->value('gateway_link_id');
+        $this->deliver(1, $this->paidEvent($remote, 'pay_1', 100000), 'e1')->assertJsonPath('status', 'processed');
+        $this->assertSame([100000, 100000], $this->balanceOf(1));
+
+        $refund = ['event' => 'refund.processed', 'payload' => ['refund' => ['entity' => ['id' => 'rfnd_1', 'payment_id' => 'pay_1', 'amount' => 25000, 'status' => 'processed']]]];
+        $this->deliver(1, $refund, 'e2')->assertJsonPath('status', 'processed');
+
+        $ledger = app(LedgerService::class);
+        $row = DB::table('payment_link_payments')->where('gateway_payment_id', 'pay_1')->first();
+        $live = $ledger->liveEntries(1, 'payment_link_refund', (int) $row->id);
+        $this->assertCount(1, $live);
+        $byCode = function ($entry) {
+            return DB::table('journal_lines')->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
+                ->where('journal_entry_id', $entry->id)->selectRaw('accounts.code as code, journal_lines.debit - journal_lines.credit as net')->pluck('net', 'code')->all();
+        };
+        $this->assertEquals(['1200' => 25000, '1110' => -25000], $byCode($live->first()));
+
+        // a second refund re-posts the cumulative amount (old entry neutralised by a reversal, one live entry remains)
+        $refund['payload']['refund']['entity'] = ['id' => 'rfnd_2', 'payment_id' => 'pay_1', 'amount' => 25000, 'status' => 'processed'];
+        $this->deliver(1, $refund, 'e3')->assertJsonPath('status', 'processed');
+        $live = $ledger->liveEntries(1, 'payment_link_refund', (int) $row->id);
+        $this->assertCount(1, $live);
+        $this->assertEquals(['1200' => 50000, '1110' => -50000], $byCode($live->first()));
+
+        // refund withdrawn: ledger reversed, nothing live
+        DB::table('payment_link_payments')->where('id', $row->id)->update(['refunded_amount' => 0]);
+        app(\Modules\PaymentLinks\Services\WebhookProcessor::class)->syncRefundLedger(1, (int) $row->id);
+        $this->assertCount(0, $ledger->liveEntries(1, 'payment_link_refund', (int) $row->id));
+    }
+
     public function test_failed_processing_is_retried_by_the_provider_without_double_posting()
     {
         $link = $this->link(1);

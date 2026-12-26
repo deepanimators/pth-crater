@@ -2,6 +2,8 @@
 
 namespace Modules\PaymentLinks\Services;
 
+use Crater\Services\Accounting\LedgerService;
+use Crater\Services\Accounting\PostingService;
 use Crater\Services\Audit\AuditService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +14,9 @@ use Illuminate\Support\Facades\DB;
  *    (an event whose earlier attempt failed is processed again);
  *  - payment_link_payments (company_id, gateway_payment_id) unique, inserted BEFORE the payment is recorded
  *    and in the same transaction: two concurrent deliveries can never create two payments.
- * Refunds only update status here; reversing the receipt in the books stays a deliberate manual action.
+ * A refund also posts a ledger entry (Dr 1200 AR / Cr the bank the receipt went to) per gateway payment: the entry holds the
+ * cumulative refunded amount and is re-posted through LedgerService::replaceForSource (reversal + new entry), so it can be
+ * reversed again with syncRefundLedger() when the refund is withdrawn.
  */
 class WebhookProcessor
 {
@@ -171,11 +175,52 @@ class WebhookProcessor
             'refund_ids' => json_encode($seen), 'updated_at' => now(),
         ]);
 
+        $this->syncRefundLedger($companyId, (int) $row->id);
+
         $total = (int) DB::table('payment_link_payments')->where('company_id', $companyId)->where('payment_link_id', $row->payment_link_id)->sum('refunded_amount');
         DB::table('payment_links')->where('id', $row->payment_link_id)->where('company_id', $companyId)->update(['amount_refunded' => $total, 'updated_at' => now()]);
 
         AuditService::event('payment_link_refunded', $companyId, 'PaymentLink', $row->payment_link_id, null, null, ['refund_id' => $refundId, 'amount' => $amount]);
 
         return 'processed';
+    }
+
+    public const REFUND_SOURCE = 'payment_link_refund';
+
+    /**
+     * (Re)post the ledger entry of a gateway payment's refunds from its current refunded_amount; 0 reverses it.
+     * Mirrors the receipt's own live entry (swapped), scaled to the refunded share. No receipt entry (books off) = nothing.
+     */
+    public function syncRefundLedger(int $companyId, int $rowId): void
+    {
+        $row = DB::table('payment_link_payments')->where('company_id', $companyId)->where('id', $rowId)->first();
+        if (! $row || ! app(PostingService::class)->enabled($companyId)) {
+            return;
+        }
+
+        $ledger = app(LedgerService::class);
+        $entry = null;
+        $refunded = (int) $row->refunded_amount;
+        $receipt = ! empty($row->payment_id) && $refunded > 0 ? $ledger->liveEntries($companyId, 'payment', (int) $row->payment_id)->first() : null;
+
+        if ($receipt) {
+            $lines = $receipt->lines()->get();
+            $base = (int) $lines->sum('debit');
+            $amount = (int) round($base * min($refunded, (int) $row->amount) / max(1, (int) $row->amount));
+            if ($amount > 0) {
+                $entry = [
+                    'date' => now()->toDateString(),
+                    'memo' => 'Refund of '.$receipt->number.' ('.$row->gateway_payment_id.')',
+                    'lines' => $lines->map(function ($l) use ($amount) {
+                        $isDebit = (int) $l->credit > 0;   // swap the receipt: its credit side (AR) is debited back
+
+                        return ['account_id' => $l->account_id, 'debit' => $isDebit ? $amount : 0, 'credit' => $isDebit ? 0 : $amount,
+                            'memo' => 'Payment link refund', 'customer_id' => $l->customer_id];
+                    })->all(),
+                ];
+            }
+        }
+
+        $ledger->replaceForSource($companyId, self::REFUND_SOURCE, (int) $row->id, $entry);
     }
 }
