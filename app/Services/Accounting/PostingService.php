@@ -320,6 +320,8 @@ class PostingService
      */
     public function bulkReplace(int $companyId, array $items, bool $lock = true, bool $ignoreLock = false): int
     {
+        $items = $this->gateByApprovals($companyId, $items);
+
         return DB::transaction(function () use ($companyId, $items, $lock, $ignoreLock) {
             if ($lock) {
                 // serialises JE numbering; the maintenance backfill runs without it (no concurrent writers)
@@ -436,6 +438,32 @@ class PostingService
 
             return $posted;
         });
+    }
+
+    /**
+     * Same Approvals check as syncExpense() for the bulk/backfill path: an expense whose entry would be posted but
+     * that is not approved (a request is opened on first sight) gets a null entry, i.e. stays out of the ledger.
+     * No-op unless the Approvals module is active for the company.
+     *
+     * @param  array<int,array{source_type:string,source_id:int,entry:?array}>  $items
+     */
+    public function gateByApprovals(int $companyId, array $items): array
+    {
+        if (! \Modules\Approvals\Services\ApprovalGate::active($companyId)) {
+            return $items;
+        }
+
+        foreach ($items as $i => $it) {
+            if ($it['source_type'] !== 'expense' || empty($it['entry'])) {
+                continue;
+            }
+            $expense = DB::table('expenses')->where('company_id', $companyId)->where('id', $it['source_id'])->first(['amount', 'creator_id']);
+            if ($expense && ! \Modules\Approvals\Services\ApprovalGate::allowsPosting($companyId, 'expense', (int) $it['source_id'], (int) $expense->amount, ! empty($expense->creator_id) ? (int) $expense->creator_id : null)) {
+                $items[$i]['entry'] = null;
+            }
+        }
+
+        return $items;
     }
 
     /**

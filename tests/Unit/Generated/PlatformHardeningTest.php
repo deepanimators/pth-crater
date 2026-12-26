@@ -206,10 +206,12 @@ class PlatformHardeningTest extends SqliteTestCase
         $this->assertSame('a_b.png', safe_upload_name('a b.png'));
     }
 
-    public function test_update_routes_are_not_registered_in_production_and_plaid_webhook_is_gone(): void
+    public function test_update_routes_are_not_registered_in_production_and_plaid_webhook_is_signature_verified(): void
     {
         $uris = collect($this->app['router']->getRoutes()->getRoutes())->map->uri()->all();
-        $this->assertNotContains('api/v1/accounting/plaid/webhook', $uris);
+        // the Plaid webhook is back only together with Plaid-Verification JWT verification (PlaidController::webhook, 401 otherwise)
+        $this->assertContains('api/v1/accounting/plaid/webhook', $uris);
+        $this->assertStringContainsString('PlaidWebhookVerifier', file_get_contents(base_path('app/Http/Controllers/V1/Admin/Accounting/PlaidController.php')));
         $this->assertNotContains('api/v1/update/download', $uris);
         $this->assertContains('api/v1/check/update', $uris);
     }

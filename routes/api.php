@@ -207,6 +207,9 @@ Route::prefix('/v1')->group(function () {
     // Marketplace -> platform webhooks (signed with the install secret; see MarketplaceWebhookController)
     Route::post('/marketplace/webhook', \Crater\Http\Controllers\V1\Admin\Modules\MarketplaceWebhookController::class)->middleware('throttle:60,1');
 
+    // Plaid bank-feed webhook: public, acknowledged only with a valid Plaid-Verification JWT (401 otherwise)
+    Route::post('/accounting/plaid/webhook', [PlaidController::class, 'webhook'])->middleware('throttle:60,1');
+
     // Payment links: signed public pay page + provider webhook (tenant = owner of the link / webhook key)
     require base_path('Modules/PaymentLinks/routes_public.php');
 

@@ -66,6 +66,30 @@ class PurchasesTest extends PlatformTestCase
         $this->assertSame(90000 + 9000 + 4950, $calc['total']);
     }
 
+    public function test_bill_posting_follows_the_accounting_module_licence_but_removals_and_grandfathered_companies_are_unaffected()
+    {
+        \Crater\Services\Accounting\PostingQueue::reset();
+        $this->grandfather([1]);                       // company 1 grandfathered, company 2 has no licence
+
+        // unlicensed company: the bill (customer-owned data) is saved, but nothing reaches the ledger
+        $v2 = $this->vendor(2, 'Foreign Supplies');
+        $bill2 = app(BillService::class)->create(2, $this->userB->id, $this->billData($v2->id, ['receive' => true]));
+        $this->assertNotNull(Bill::find($bill2->id));
+        $this->assertSame(0, JournalEntry::where('company_id', 2)->count());
+
+        // grandfathered company still posts
+        $v1 = $this->vendor(1);
+        $bill1 = app(BillService::class)->create(1, 1, $this->billData($v1->id, ['receive' => true]));
+        $this->assertGreaterThan(0, JournalEntry::where('company_id', 1)->where('source_type', 'bill')->count());
+
+        // removal is never gated, even for an unlicensed company: a stray journal of a deleted bill is neutralised
+        $ledger = app(\Crater\Services\Accounting\LedgerService::class);
+        $ledger->post(2, ['date' => '2026-04-10', 'source_type' => 'bill', 'source_id' => 987, 'lines' => [['account_code' => '2100', 'credit' => 100], ['account_code' => '1300', 'debit' => 100]]]);
+        $this->assertCount(1, $ledger->liveEntries(2, 'bill', 987));
+        app(\Crater\Services\Accounting\PurchasePostingService::class)->safely('bill', 987, 2);   // no such bill row = removal
+        $this->assertCount(0, $ledger->liveEntries(2, 'bill', 987));
+    }
+
     public function test_BUG_compound_tax_order_ignores_the_tax_types_own_compound_flag()
     {
         $a = $this->taxType(1, 'GST 10', 10);
