@@ -21,6 +21,7 @@ test.describe('UI invoice creation journey', () => {
       await page.locator('span[class*="bg-multiselect-caret"]').first().click()
       await page.keyboard.type(item.name)
       await page.getByText(item.name, { exact: false }).first().click()
+      await expect(page.locator('body')).toContainText('500.00') // the line is priced before Save is pressed
       const created = page.waitForResponse((r) => r.url().includes('/api/v1/invoices') && r.request().method() === 'POST')
       await page.getByRole('button', { name: /Save Invoice/i }).click()
       const resp = await created

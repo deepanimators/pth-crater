@@ -89,14 +89,13 @@ test.describe('Multi-company switching + tenant isolation', () => {
     const g = a.as(c3.id)
     const inG = (await g.ok(await g.get('/customers', { limit: 100 }))).data
     expect(inG.map((c: any) => c.id)).not.toContain(aCust.id)
-    const inA = (await a.ok(await a.get('/customers', { limit: 100 }))).data
+    const inA = (await a.ok(await a.get('/customers', { limit: 100, search: aCust.name }))).data // searched: the list grows with every spec
     expect(inA.map((c: any) => c.id)).toContain(aCust.id)
   })
 })
 
-test.describe('KNOWN SECURITY BUGS: cross-tenant object references on write endpoints (expected to fail until fixed)', () => {
+test.describe('cross-tenant object references on write endpoints are refused', () => {
   test('B can post a payment against A invoice and reduce its due amount', async () => {
-    test.fail(true, 'BUG: POST /payments does not verify invoice_id/customer_id belong to the request company')
     const inv0 = (await a.ok(await a.get(`/invoices/${aInv.id}`))).data
     const pay = await b.post('/payments', { payment_date: '2026-12-25', customer_id: aCust.id, amount: 100, invoice_id: aInv.id, payment_number: 'PAY-X-' + uniq(), payment_method_id: 1, exchange_rate: 1 })
     const inv1 = (await a.ok(await a.get(`/invoices/${aInv.id}`))).data
@@ -105,13 +104,11 @@ test.describe('KNOWN SECURITY BUGS: cross-tenant object references on write endp
   })
 
   test('B can clone A invoice into company 2 (leaks customer, items, totals)', async () => {
-    test.fail(true, 'BUG: POST /invoices/{id}/clone loads the invoice without company scoping and copies it, with the foreign customer, into the caller list')
     const r = await b.post(`/invoices/${aInv.id}/clone`)
     expect([403, 404]).toContain(r.status())
   })
 
   test('B can convert A estimate into an invoice', async () => {
-    test.fail(true, 'BUG: POST /estimates/{id}/convert-to-invoice does not enforce company ownership')
     const { createEstimate } = await import('../helpers/data')
     const est = await createEstimate(a, aCust.id)
     const r = await b.post(`/estimates/${est.id}/convert-to-invoice`)

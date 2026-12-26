@@ -91,8 +91,7 @@ test.describe('Payments and advances', () => {
 })
 
 test.describe('Route hygiene', () => {
-  test('KNOWN BUG: DELETE /expenses/{id} and /payments/{id} are routed to controllers without destroy() -> HTTP 500', async () => {
-    test.fail(true, 'apiResource routes exist for DELETE expenses/{id}, payments/{id}, customers/{id} but the controllers only implement the bulk POST .../delete; the API answers 500 instead of 405/404')
+  test('DELETE /expenses/{id} and /payments/{id} never answer HTTP 500', async () => {
     const c = await createCustomer(a)
     for (const url of [`/customers/${c.id}`, '/expenses/999999', '/payments/999999']) {
       const r = await a.del(url)

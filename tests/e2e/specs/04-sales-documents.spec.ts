@@ -71,8 +71,7 @@ test.describe('Invoices', () => {
     expect(body.includes('%PDF-'), 'body must contain a PDF').toBe(true)
   })
 
-  test('PDF body starts with %PDF- (KNOWN BUG, expected to fail until fixed)', async () => {
-    test.fail(true, 'BUG: GeneratesPdfTrait::getGeneratedPDFOrStream does response()->make($pdf->stream()); stream() already returns a Response (dompdf 0.9) so the body is prefixed by a serialized HTTP status/header block when no stored PDF exists')
+  test('PDF body starts with %PDF-', async () => {
     const full = (await a.ok(await a.get(`/invoices/${inv.id}`))).data
     const r = await a.ctx.get(`/invoices/pdf/${full.unique_hash}`, { headers: await a.headers() })
     expect((await r.body()).slice(0, 5).toString()).toBe('%PDF-')
@@ -188,8 +187,7 @@ test.describe('Estimates', () => {
 })
 
 test.describe('Edge: customer without currency (API)', () => {
-  test('KNOWN BUG: invoice PDF for a customer with NULL currency_id returns 500', async () => {
-    test.fail(true, 'POST /customers accepts a missing currency_id (the SPA form always sends one); invoices then get currency_id=null and table-pth.blade.php dereferences $currency->code -> 500')
+  test('invoice PDF for a customer created without currency_id renders (company currency default)', async () => {
     const c = await a.ok(await a.post('/customers', { name: uniq('NoCur'), email: `${uniq('nc')}@example.test` }))
     const i = await createInvoice(a, c.data.id, { tax })
     const r = await a.ctx.get(`/invoices/pdf/${i.unique_hash}`, { headers: await a.headers() })

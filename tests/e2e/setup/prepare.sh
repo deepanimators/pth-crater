@@ -13,3 +13,4 @@ touch storage/app/database_created  # install marker (gitignored); enables menu 
 php -d error_reporting=0 artisan migrate:fresh --force >/dev/null
 php -d error_reporting=0 artisan db:seed --force >/dev/null
 php -d error_reporting=0 "$HERE/seed.php"
+php -d error_reporting=0 "$HERE/seed-hub.php"
