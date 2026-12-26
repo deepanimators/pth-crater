@@ -310,8 +310,9 @@ function selectPercentage() {
   if (props.store[props.storeProp].discount_type === 'percentage') {
     return
   }
-  props.store[props.storeProp].discount_val =
+  props.store[props.storeProp].discount_val = Math.round(
     (props.store.getSubTotal * props.store[props.storeProp].discount) / 100
+  )
   props.store[props.storeProp].discount_type = 'percentage'
 }
 

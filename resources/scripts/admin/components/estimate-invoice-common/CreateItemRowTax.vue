@@ -66,6 +66,7 @@ import { useTaxTypeStore } from '@/scripts/admin/stores/tax-type'
 import { useModalStore } from '@/scripts/stores/modal'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/scripts/admin/stores/user'
+import { taxAmount as computeTaxAmount } from '@/scripts/helpers/gst-math'
 
 const props = defineProps({
   ability: {
@@ -146,18 +147,13 @@ const filteredTypes = computed(() => {
 })
 
 const taxAmount = computed(() => {
-  const percent = Number(localTax.percent) || 0
-  const discountedTotal = Number(props.discountedTotal) || 0
-
-  if (localTax.compound_tax && discountedTotal) {
-    return ((discountedTotal + Number(props.totalTax)) * percent) / 100
-  }
-
-  if (discountedTotal && percent) {
-    return (discountedTotal * percent) / 100
-  }
-
-  return 0
+  // whole paise per tax ledger (Tally rounds every tax ledger amount); the row total and the invoice total add these
+  return computeTaxAmount(
+    props.discountedTotal,
+    localTax.percent,
+    localTax.compound_tax,
+    props.totalTax
+  )
 })
 
 watch(

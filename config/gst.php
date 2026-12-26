@@ -37,6 +37,9 @@ return [
 
     // GSTR-1 B2CL: inter-state invoice to an unregistered person above this value (minor units: 100000 rupees).
     'b2cl_threshold' => 10000000,
+    // invoices dated before this day (the limit was Rs 2.5 lakh) use b2cl_threshold_before (minor units)
+    'b2cl_threshold_changed_on' => '2024-08-01',
+    'b2cl_threshold_before' => 25000000,
 
     // Minimum HSN digits on the HSN summary (4 up to INR 5 crore turnover, 6 above) - shown as a warning only.
     'hsn_min_digits' => 4,

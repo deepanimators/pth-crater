@@ -8,6 +8,7 @@ import {TaxSelectModal, UnitSelectModal} from '@/select-modal';
 import {itemActions, reconcileTaxes, toNumber} from 'stores/item/helper';
 import {CREATE_ITEM_FORM, ITEM_DISCOUNT_OPTION} from 'stores/item/types';
 import {IProps} from './create-item-types.d';
+import {roundMoney} from '@/components/final-amount/final-amount-calculation';
 import {
   getApiFormattedCustomFields,
   showNotification,
@@ -174,9 +175,9 @@ export class CreateItem extends React.Component<IProps> {
     let discountPrice = 0;
 
     if (discount_type === 'percentage') {
-      discountPrice = (discount * this.itemSubTotal()) / 100;
+      discountPrice = roundMoney((discount * this.itemSubTotal()) / 100);
     } else if (discount_type === 'fixed') {
-      discountPrice = discount * 100;
+      discountPrice = Math.min(this.itemSubTotal(), roundMoney(discount * 100));
     } else if (discount_type === 'none') {
       discountPrice = 0;
       this.setFormField('discount', 0);
@@ -194,7 +195,7 @@ export class CreateItem extends React.Component<IProps> {
     } = this.props;
 
     // price / quantity may be numeric strings
-    return toNumber(price) * toNumber(quantity);
+    return roundMoney(toNumber(price) * toNumber(quantity));
   };
 
   subTotal = () => {
@@ -236,11 +237,11 @@ export class CreateItem extends React.Component<IProps> {
   };
 
   getTaxValue = tax => {
-    return (toNumber(tax) * toNumber(this.subTotal())) / 100;
+    return roundMoney((toNumber(tax) * toNumber(this.subTotal())) / 100);
   };
 
   getCompoundTaxValue = tax => {
-    return (toNumber(tax) * toNumber(this.totalAmount())) / 100;
+    return roundMoney((toNumber(tax) * toNumber(this.totalAmount())) / 100);
   };
 
   getTaxName = tax => {

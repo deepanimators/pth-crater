@@ -1,5 +1,9 @@
 // Display-only totals for purchase documents (the server recomputes everything).
 // All amounts here are MINOR units (paise). total = sub_total - discount + taxes shown.
+// Tax is charged on the item total less the item's share of the document discount (Tally taxes the discounted value;
+// same apportioning as the server BillCalculator).
+import { roundMoney, taxableBases } from './gst-math'
+
 export function computeTotals(items, taxTypes, discountType, discount) {
   const typeById = {}
   ;(taxTypes || []).forEach((t) => (typeById[t.id] = t))
@@ -9,7 +13,7 @@ export function computeTotals(items, taxTypes, discountType, discount) {
   let taxTotal = 0
 
   const rows = (items || []).map((item) => {
-    const gross = Math.round(
+    const gross = roundMoney(
       (Number(item.quantity) || 0) * (Number(item.price) || 0) * 100
     )
     const d = Number(item.discount) || 0
@@ -19,21 +23,9 @@ export function computeTotals(items, taxTypes, discountType, discount) {
         : Math.min(gross, Math.round(d * 100))
     const total = gross - discountVal
 
-    let rowTax = 0
-    ;(item.taxes || []).forEach((tax) => {
-      const type = typeById[tax.id] || tax
-      const percent = Number(type.percent) || 0
-      const amount = Math.round((total * percent) / 100)
-      rowTax += amount
-      const key = type.name + '|' + percent
-      if (!taxMap[key]) taxMap[key] = { name: type.name, percent, amount: 0 }
-      taxMap[key].amount += amount
-    })
-
     subTotal += total
-    taxTotal += rowTax
 
-    return { total, tax: rowTax }
+    return { total, tax: 0 }
   })
 
   const dv = Number(discount) || 0
@@ -41,6 +33,26 @@ export function computeTotals(items, taxTypes, discountType, discount) {
     discountType === 'percentage'
       ? Math.round((subTotal * dv) / 100)
       : Math.min(subTotal, Math.round(dv * 100))
+
+  const bases = taxableBases(
+    rows.map((r) => r.total),
+    subTotal - discountVal
+  )
+
+  ;(items || []).forEach((item, i) => {
+    let rowTax = 0
+    ;(item.taxes || []).forEach((tax) => {
+      const type = typeById[tax.id] || tax
+      const percent = Number(type.percent) || 0
+      const amount = roundMoney((bases[i] * percent) / 100)
+      rowTax += amount
+      const key = type.name + '|' + percent
+      if (!taxMap[key]) taxMap[key] = { name: type.name, percent, amount: 0 }
+      taxMap[key].amount += amount
+    })
+    rows[i].tax = rowTax
+    taxTotal += rowTax
+  })
 
   return {
     rows,

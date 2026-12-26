@@ -21,9 +21,10 @@ describe('bill-totals (minor units, tax rows == total)', () => {
   it('item percentage discount and document discount', () => {
     const r = computeTotals([{ quantity: 1, price: 1000, discount_type: 'percentage', discount: 10, taxes: [{ id: 1 }] }], taxTypes, 'percentage', 10)
     expect(r.rows[0].total).toBe(90000)
-    expect(r.rows[0].tax).toBe(16200)
+    // the document discount (10% of 900.00 = 90.00) reduces the value tax is charged on (Tally): 18% of 810.00
+    expect(r.rows[0].tax).toBe(14580)
     expect(r.discountVal).toBe(9000)
-    expect(r.total).toBe(90000 - 9000 + 16200)
+    expect(r.total).toBe(90000 - 9000 + 14580)
   })
   it('fixed discount cannot exceed gross', () => {
     const r = computeTotals([{ quantity: 1, price: 10, discount_type: 'fixed', discount: 50 }], [], 'fixed', 9999)

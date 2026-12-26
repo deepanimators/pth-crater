@@ -41,7 +41,9 @@ import {
   getTaxValue,
   getItemList,
   finalAmount,
-  isBillOfSupplyCustomer
+  isBillOfSupplyCustomer,
+  itemTaxTotal,
+  itemsWithTaxes
 } from '@/components/final-amount/final-amount-calculation';
 import {setCalculationRef} from 'stores/common/helpers';
 import {
@@ -148,7 +150,8 @@ export default class CreateRecurringInvoice extends Component<IProps, IStates> {
       ...values,
       total: finalAmount(),
       sub_total: total(),
-      tax: tax() + CompoundTax(),
+      tax: tax() + CompoundTax() + itemTaxTotal(),
+      items: itemsWithTaxes(values.items),
       discount_val: totalDiscount(),
       currency_id: this.state.currency.id,
       taxes: values.taxes

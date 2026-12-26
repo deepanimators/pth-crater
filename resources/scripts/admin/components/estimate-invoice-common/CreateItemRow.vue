@@ -169,7 +169,7 @@
                 :item-index="index"
                 :tax-data="tax"
                 :taxes="itemData.taxes"
-                :discounted-total="total"
+                :discounted-total="taxBase"
                 :total-tax="totalSimpleTax"
                 :total="subtotal"
                 :currency="currency"
@@ -208,6 +208,12 @@ import useVuelidate from '@vuelidate/core'
 import { useCompanyStore } from '@/scripts/admin/stores/company'
 import { useItemStore } from '@/scripts/admin/stores/item'
 import DragIcon from '@/scripts/components/icons/DragIcon.vue'
+import {
+  lineSubtotal,
+  discountValue,
+  taxableBases,
+  taxAmount,
+} from '@/scripts/helpers/gst-math'
 
 const props = defineProps({
   store: {
@@ -287,7 +293,9 @@ const price = computed({
   },
 })
 
-const subtotal = computed(() => props.itemData.price * props.itemData.quantity)
+const subtotal = computed(() =>
+  lineSubtotal(props.itemData.price, props.itemData.quantity)
+)
 
 const discount = computed({
   get: () => {
@@ -295,7 +303,10 @@ const discount = computed({
   },
   set: (newValue) => {
     if (props.itemData.discount_type === 'percentage') {
-      updateItemAttribute('discount_val', (subtotal.value * newValue) / 100)
+      updateItemAttribute(
+        'discount_val',
+        discountValue(subtotal.value, 'percentage', newValue)
+      )
     } else {
       updateItemAttribute('discount_val', Math.round(newValue * 100))
     }
@@ -306,6 +317,25 @@ const discount = computed({
 
 const total = computed(() => {
   return subtotal.value - props.itemData.discount_val
+})
+
+// Value the item's taxes are charged on: the item total less its share of a document-level discount (Tally taxes the
+// discounted value). Without a document discount this is simply the item total.
+const taxBase = computed(() => {
+  const doc = props.store[props.storeProp]
+  const docDiscount =
+    doc.discount_per_item === 'YES' ? 0 : Number(doc.discount_val) || 0
+
+  if (!docDiscount) {
+    return total.value
+  }
+
+  const totals = doc.items.map((row, i) =>
+    i === props.index ? total.value : Number(row.total) || 0
+  )
+  const net = Math.max(0, totals.reduce((a, b) => a + b, 0) - docDiscount)
+
+  return taxableBases(totals, net)[props.index]
 })
 
 const selectedCurrency = computed(() => {
@@ -462,7 +492,7 @@ function onSelectItem(itm) {
           index,
           item: {
             ...tax,
-            amount: Math.round((rowTotal * (Number(tax.percent) || 0)) / 100),
+            amount: taxAmount(lineSubtotal(rowTotal, 1), tax.percent),
           },
         })
         index++
@@ -495,7 +525,7 @@ function selectPercentage() {
 
   updateItemAttribute(
     'discount_val',
-    (subtotal.value * props.itemData.discount) / 100
+    discountValue(subtotal.value, 'percentage', props.itemData.discount)
   )
 
   updateItemAttribute('discount_type', 'percentage')

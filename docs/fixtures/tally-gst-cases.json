@@ -1,0 +1,3901 @@
+{
+  "version": 1,
+  "description": "Tally Prime reference corpus for the GST arithmetic of TUC Book. Expected values are computed by scripts/gst-tally-reference.py (exact fraction arithmetic, rules R1-R12 of docs/enterprise-platform/22-gst-vs-tally-verification.md) and spot-checked by hand; each case carries its arithmetic. All money is in minor units (paise). Supplier state 33 (Tamil Nadu).",
+  "modes": {
+    "item": "tax_per_item=YES: every line rounds each tax component on its own (per-line)",
+    "doc": "tax_per_item=NO: invoice-level tax types round once per tax ledger (per-ledger, how Tally totals a ledger)"
+  },
+  "cases": [
+    {
+      "id": "intra_18",
+      "title": "Intra-state 18%: CGST 9 + SGST 9",
+      "rules": "R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100000,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100000,
+            "item_discount": 0,
+            "line_total": 100000,
+            "taxable": 100000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 9000,
+              "SGST": 9000
+            }
+          }
+        ],
+        "sub_total": 100000,
+        "discount_val": 0,
+        "tax": 18000,
+        "total": 118000,
+        "doc_taxes": {
+          "CGST": 9000,
+          "SGST": 9000
+        },
+        "doc_tax": 18000,
+        "doc_total": 118000,
+        "round_off": 0,
+        "grand_total": 118000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1000.00 = 1000.00 -> 1000.00",
+        "L1 CGST 9% x 1000.00 = 90.00",
+        "L1 SGST 9% x 1000.00 = 90.00",
+        "sub_total 1000.00 - discount 0.00 + tax 180.00 = 1180.00"
+      ]
+    },
+    {
+      "id": "inter_18",
+      "title": "Inter-state 18%: IGST 18",
+      "rules": "R4",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100000,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100000,
+            "item_discount": 0,
+            "line_total": 100000,
+            "taxable": 100000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 18000
+            }
+          }
+        ],
+        "sub_total": 100000,
+        "discount_val": 0,
+        "tax": 18000,
+        "total": 118000,
+        "doc_taxes": {
+          "IGST": 18000
+        },
+        "doc_tax": 18000,
+        "doc_total": 118000,
+        "round_off": 0,
+        "grand_total": 118000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1000.00 = 1000.00 -> 1000.00",
+        "L1 IGST 18% x 1000.00 = 180.00",
+        "sub_total 1000.00 - discount 0.00 + tax 180.00 = 1180.00"
+      ]
+    },
+    {
+      "id": "intra_5_qty",
+      "title": "Intra-state 5%, 3 x 333.33",
+      "rules": "R1,R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 3,
+          "price": 33333,
+          "rate": 5
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 99999,
+            "item_discount": 0,
+            "line_total": 99999,
+            "taxable": 99999,
+            "rate": 5,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 2.5
+              },
+              {
+                "name": "SGST",
+                "percent": 2.5
+              }
+            ],
+            "taxes": {
+              "CGST": 2500,
+              "SGST": 2500
+            }
+          }
+        ],
+        "sub_total": 99999,
+        "discount_val": 0,
+        "tax": 5000,
+        "total": 104999,
+        "doc_taxes": {
+          "CGST": 2500,
+          "SGST": 2500
+        },
+        "doc_tax": 5000,
+        "doc_total": 104999,
+        "round_off": 0,
+        "grand_total": 104999
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 3 x 333.33 = 999.99 -> 999.99",
+        "L1 CGST 2.5% x 999.99 = 25.00",
+        "L1 SGST 2.5% x 999.99 = 25.00",
+        "sub_total 999.99 - discount 0.00 + tax 50.00 = 1049.99"
+      ]
+    },
+    {
+      "id": "intra_12",
+      "title": "Intra-state 12%",
+      "rules": "R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 2,
+          "price": 45050,
+          "rate": 12
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 90100,
+            "item_discount": 0,
+            "line_total": 90100,
+            "taxable": 90100,
+            "rate": 12,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 6.0
+              },
+              {
+                "name": "SGST",
+                "percent": 6.0
+              }
+            ],
+            "taxes": {
+              "CGST": 5406,
+              "SGST": 5406
+            }
+          }
+        ],
+        "sub_total": 90100,
+        "discount_val": 0,
+        "tax": 10812,
+        "total": 100912,
+        "doc_taxes": {
+          "CGST": 5406,
+          "SGST": 5406
+        },
+        "doc_tax": 10812,
+        "doc_total": 100912,
+        "round_off": 0,
+        "grand_total": 100912
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 2 x 450.50 = 901.00 -> 901.00",
+        "L1 CGST 6% x 901.00 = 54.06",
+        "L1 SGST 6% x 901.00 = 54.06",
+        "sub_total 901.00 - discount 0.00 + tax 108.12 = 1009.12"
+      ]
+    },
+    {
+      "id": "intra_28",
+      "title": "Intra-state 28%",
+      "rules": "R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 999900,
+          "rate": 28
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 999900,
+            "item_discount": 0,
+            "line_total": 999900,
+            "taxable": 999900,
+            "rate": 28,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 14.0
+              },
+              {
+                "name": "SGST",
+                "percent": 14.0
+              }
+            ],
+            "taxes": {
+              "CGST": 139986,
+              "SGST": 139986
+            }
+          }
+        ],
+        "sub_total": 999900,
+        "discount_val": 0,
+        "tax": 279972,
+        "total": 1279872,
+        "doc_taxes": {
+          "CGST": 139986,
+          "SGST": 139986
+        },
+        "doc_tax": 279972,
+        "doc_total": 1279872,
+        "round_off": 0,
+        "grand_total": 1279872
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 9999.00 = 9999.00 -> 9999.00",
+        "L1 CGST 14% x 9999.00 = 1399.86",
+        "L1 SGST 14% x 9999.00 = 1399.86",
+        "sub_total 9999.00 - discount 0.00 + tax 2799.72 = 12798.72"
+      ]
+    },
+    {
+      "id": "intra_3_gold",
+      "title": "Intra-state 3% (gold): 1.5 + 1.5",
+      "rules": "R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 6234500,
+          "rate": 3
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 6234500,
+            "item_discount": 0,
+            "line_total": 6234500,
+            "taxable": 6234500,
+            "rate": 3,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 1.5
+              },
+              {
+                "name": "SGST",
+                "percent": 1.5
+              }
+            ],
+            "taxes": {
+              "CGST": 93518,
+              "SGST": 93518
+            }
+          }
+        ],
+        "sub_total": 6234500,
+        "discount_val": 0,
+        "tax": 187036,
+        "total": 6421536,
+        "doc_taxes": {
+          "CGST": 93518,
+          "SGST": 93518
+        },
+        "doc_tax": 187036,
+        "doc_total": 6421536,
+        "round_off": 0,
+        "grand_total": 6421536
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 62345.00 = 62345.00 -> 62345.00",
+        "L1 CGST 1.5% x 62345.00 = 935.18",
+        "L1 SGST 1.5% x 62345.00 = 935.18",
+        "sub_total 62345.00 - discount 0.00 + tax 1870.36 = 64215.36"
+      ]
+    },
+    {
+      "id": "intra_025_diamond",
+      "title": "Intra-state 0.25%: CGST 0.125 + SGST 0.125 (needs 3 decimal places in the tax type)",
+      "rules": "R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 10000000,
+          "rate": 0.25
+        }
+      ],
+      "storage_gap": "tax_types.percent is decimal(5,2): 0.125 cannot be stored",
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 10000000,
+            "item_discount": 0,
+            "line_total": 10000000,
+            "taxable": 10000000,
+            "rate": 0.25,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 0.125
+              },
+              {
+                "name": "SGST",
+                "percent": 0.125
+              }
+            ],
+            "taxes": {
+              "CGST": 12500,
+              "SGST": 12500
+            }
+          }
+        ],
+        "sub_total": 10000000,
+        "discount_val": 0,
+        "tax": 25000,
+        "total": 10025000,
+        "doc_taxes": {
+          "CGST": 12500,
+          "SGST": 12500
+        },
+        "doc_tax": 25000,
+        "doc_total": 10025000,
+        "round_off": 0,
+        "grand_total": 10025000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 100000.00 = 100000.00 -> 100000.00",
+        "L1 CGST 0.125% x 100000.00 = 125.00",
+        "L1 SGST 0.125% x 100000.00 = 125.00",
+        "sub_total 100000.00 - discount 0.00 + tax 250.00 = 100250.00"
+      ]
+    },
+    {
+      "id": "nil_rated_registered",
+      "title": "Nil-rated (0%) supply to a registered buyer -> nil table",
+      "rules": "R4,R8",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 50000,
+          "rate": 0
+        }
+      ],
+      "modes": [
+        "item"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 50000,
+            "item_discount": 0,
+            "line_total": 50000,
+            "taxable": 50000,
+            "rate": 0,
+            "cess_rate": 0,
+            "components": [],
+            "taxes": {}
+          }
+        ],
+        "sub_total": 50000,
+        "discount_val": 0,
+        "tax": 0,
+        "total": 50000,
+        "doc_taxes": {},
+        "doc_tax": 0,
+        "doc_total": 50000,
+        "round_off": 0,
+        "grand_total": 50000
+      },
+      "gstr1": {
+        "section": "nil",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 500.00 = 500.00 -> 500.00",
+        "sub_total 500.00 - discount 0.00 + tax 0.00 = 500.00"
+      ]
+    },
+    {
+      "id": "disc_item_fixed",
+      "title": "Item fixed discount reduces the taxable value",
+      "rules": "R2",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 10,
+          "price": 100000,
+          "rate": 18,
+          "disc": {
+            "type": "fixed",
+            "value": 100000
+          }
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 1000000,
+            "item_discount": 100000,
+            "line_total": 900000,
+            "taxable": 900000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 81000,
+              "SGST": 81000
+            }
+          }
+        ],
+        "sub_total": 900000,
+        "discount_val": 0,
+        "tax": 162000,
+        "total": 1062000,
+        "doc_taxes": {
+          "CGST": 81000,
+          "SGST": 81000
+        },
+        "doc_tax": 162000,
+        "doc_total": 1062000,
+        "round_off": 0,
+        "grand_total": 1062000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 10 x 1000.00 = 10000.00 - discount 1000.00 = 9000.00 -> 9000.00",
+        "L1 CGST 9% x 9000.00 = 810.00",
+        "L1 SGST 9% x 9000.00 = 810.00",
+        "sub_total 9000.00 - discount 0.00 + tax 1620.00 = 10620.00"
+      ]
+    },
+    {
+      "id": "disc_item_pct",
+      "title": "Item 10% discount (Tally help worked example: 10 x 1000, 10% -> 9000, GST 1620)",
+      "rules": "R2",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 10,
+          "price": 100000,
+          "rate": 18,
+          "disc": {
+            "type": "percentage",
+            "value": 10
+          }
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 1000000,
+            "item_discount": 100000,
+            "line_total": 900000,
+            "taxable": 900000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 81000,
+              "SGST": 81000
+            }
+          }
+        ],
+        "sub_total": 900000,
+        "discount_val": 0,
+        "tax": 162000,
+        "total": 1062000,
+        "doc_taxes": {
+          "CGST": 81000,
+          "SGST": 81000
+        },
+        "doc_tax": 162000,
+        "doc_total": 1062000,
+        "round_off": 0,
+        "grand_total": 1062000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 10 x 1000.00 = 10000.00 - discount 1000.00 = 9000.00 -> 9000.00",
+        "L1 CGST 9% x 9000.00 = 810.00",
+        "L1 SGST 9% x 9000.00 = 810.00",
+        "sub_total 9000.00 - discount 0.00 + tax 1620.00 = 10620.00"
+      ]
+    },
+    {
+      "id": "disc_item_pct_rounding",
+      "title": "Item 12.5% discount on 123.45 -> 15.43125 rounds to 15.43",
+      "rules": "R2",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 12345,
+          "rate": 18,
+          "disc": {
+            "type": "percentage",
+            "value": 12.5
+          }
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 12345,
+            "item_discount": 1543,
+            "line_total": 10802,
+            "taxable": 10802,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 1944
+            }
+          }
+        ],
+        "sub_total": 10802,
+        "discount_val": 0,
+        "tax": 1944,
+        "total": 12746,
+        "doc_taxes": {
+          "IGST": 1944
+        },
+        "doc_tax": 1944,
+        "doc_total": 12746,
+        "round_off": 0,
+        "grand_total": 12746
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 123.45 = 123.45 - discount 15.43 = 108.02 -> 108.02",
+        "L1 IGST 18% x 108.02 = 19.44",
+        "sub_total 108.02 - discount 0.00 + tax 19.44 = 127.46"
+      ]
+    },
+    {
+      "id": "disc_doc_fixed",
+      "title": "Invoice discount fixed 100.00 on 1000.00, tax on 900.00",
+      "rules": "R3",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100000,
+          "rate": 18
+        }
+      ],
+      "doc_discount": {
+        "type": "fixed",
+        "value": 10000
+      },
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100000,
+            "item_discount": 0,
+            "line_total": 100000,
+            "taxable": 90000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 8100,
+              "SGST": 8100
+            }
+          }
+        ],
+        "sub_total": 100000,
+        "discount_val": 10000,
+        "tax": 16200,
+        "total": 106200,
+        "doc_taxes": {
+          "CGST": 8100,
+          "SGST": 8100
+        },
+        "doc_tax": 16200,
+        "doc_total": 106200,
+        "round_off": 0,
+        "grand_total": 106200
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1000.00 = 1000.00 -> 1000.00",
+        "document discount fixed on 1000.00 = 100.00",
+        "L1 taxable after document discount = 900.00",
+        "L1 CGST 9% x 900.00 = 81.00",
+        "L1 SGST 9% x 900.00 = 81.00",
+        "sub_total 1000.00 - discount 100.00 + tax 162.00 = 1062.00"
+      ]
+    },
+    {
+      "id": "disc_doc_pct",
+      "title": "Invoice discount 7.5% on 2500.00",
+      "rules": "R3",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 250000,
+          "rate": 18
+        }
+      ],
+      "doc_discount": {
+        "type": "percentage",
+        "value": 7.5
+      },
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 250000,
+            "item_discount": 0,
+            "line_total": 250000,
+            "taxable": 231250,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 41625
+            }
+          }
+        ],
+        "sub_total": 250000,
+        "discount_val": 18750,
+        "tax": 41625,
+        "total": 272875,
+        "doc_taxes": {
+          "IGST": 41625
+        },
+        "doc_tax": 41625,
+        "doc_total": 272875,
+        "round_off": 0,
+        "grand_total": 272875
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 2500.00 = 2500.00 -> 2500.00",
+        "document discount 7.5% on 2500.00 = 187.50",
+        "L1 taxable after document discount = 2312.50",
+        "L1 IGST 18% x 2312.50 = 416.25",
+        "sub_total 2500.00 - discount 187.50 + tax 416.25 = 2728.75"
+      ]
+    },
+    {
+      "id": "disc_doc_multi_rate",
+      "title": "Invoice discount 100.00 apportioned over an 18% and a 5% line by value",
+      "rules": "R3",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 200000,
+          "rate": 18
+        },
+        {
+          "qty": 1,
+          "price": 100000,
+          "rate": 5
+        }
+      ],
+      "doc_discount": {
+        "type": "fixed",
+        "value": 10000
+      },
+      "modes": [
+        "item"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 200000,
+            "item_discount": 0,
+            "line_total": 200000,
+            "taxable": 193333,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 17400,
+              "SGST": 17400
+            }
+          },
+          {
+            "gross": 100000,
+            "item_discount": 0,
+            "line_total": 100000,
+            "taxable": 96667,
+            "rate": 5,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 2.5
+              },
+              {
+                "name": "SGST",
+                "percent": 2.5
+              }
+            ],
+            "taxes": {
+              "CGST": 2417,
+              "SGST": 2417
+            }
+          }
+        ],
+        "sub_total": 300000,
+        "discount_val": 10000,
+        "tax": 39634,
+        "total": 329634,
+        "round_off": 0,
+        "grand_total": 329634
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 2000.00 = 2000.00 -> 2000.00",
+        "L2: 1 x 1000.00 = 1000.00 -> 1000.00",
+        "document discount fixed on 3000.00 = 100.00",
+        "L1 taxable after document discount = 1933.33",
+        "L2 taxable after document discount = 966.67",
+        "L1 CGST 9% x 1933.33 = 174.00",
+        "L1 SGST 9% x 1933.33 = 174.00",
+        "L2 CGST 2.5% x 966.67 = 24.17",
+        "L2 SGST 2.5% x 966.67 = 24.17",
+        "sub_total 3000.00 - discount 100.00 + tax 396.34 = 3296.34"
+      ]
+    },
+    {
+      "id": "disc_item_and_doc",
+      "title": "Item discount 50.00 then invoice discount 10%",
+      "rules": "R2,R3",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 2,
+          "price": 50000,
+          "rate": 12,
+          "disc": {
+            "type": "fixed",
+            "value": 5000
+          }
+        },
+        {
+          "qty": 1,
+          "price": 30000,
+          "rate": 12
+        }
+      ],
+      "doc_discount": {
+        "type": "percentage",
+        "value": 10
+      },
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100000,
+            "item_discount": 5000,
+            "line_total": 95000,
+            "taxable": 85500,
+            "rate": 12,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 6.0
+              },
+              {
+                "name": "SGST",
+                "percent": 6.0
+              }
+            ],
+            "taxes": {
+              "CGST": 5130,
+              "SGST": 5130
+            }
+          },
+          {
+            "gross": 30000,
+            "item_discount": 0,
+            "line_total": 30000,
+            "taxable": 27000,
+            "rate": 12,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 6.0
+              },
+              {
+                "name": "SGST",
+                "percent": 6.0
+              }
+            ],
+            "taxes": {
+              "CGST": 1620,
+              "SGST": 1620
+            }
+          }
+        ],
+        "sub_total": 125000,
+        "discount_val": 12500,
+        "tax": 13500,
+        "total": 126000,
+        "doc_taxes": {
+          "CGST": 6750,
+          "SGST": 6750
+        },
+        "doc_tax": 13500,
+        "doc_total": 126000,
+        "round_off": 0,
+        "grand_total": 126000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 2 x 500.00 = 1000.00 - discount 50.00 = 950.00 -> 950.00",
+        "L2: 1 x 300.00 = 300.00 -> 300.00",
+        "document discount 10% on 1250.00 = 125.00",
+        "L1 taxable after document discount = 855.00",
+        "L2 taxable after document discount = 270.00",
+        "L1 CGST 6% x 855.00 = 51.30",
+        "L1 SGST 6% x 855.00 = 51.30",
+        "L2 CGST 6% x 270.00 = 16.20",
+        "L2 SGST 6% x 270.00 = 16.20",
+        "sub_total 1250.00 - discount 125.00 + tax 135.00 = 1260.00"
+      ]
+    },
+    {
+      "id": "disc_doc_remainder",
+      "title": "Invoice discount 0.01 over three equal lines: last line takes the remainder",
+      "rules": "R3",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100,
+          "rate": 18
+        },
+        {
+          "qty": 1,
+          "price": 100,
+          "rate": 18
+        },
+        {
+          "qty": 1,
+          "price": 100,
+          "rate": 18
+        }
+      ],
+      "doc_discount": {
+        "type": "fixed",
+        "value": 1
+      },
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100,
+            "item_discount": 0,
+            "line_total": 100,
+            "taxable": 100,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 9,
+              "SGST": 9
+            }
+          },
+          {
+            "gross": 100,
+            "item_discount": 0,
+            "line_total": 100,
+            "taxable": 100,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 9,
+              "SGST": 9
+            }
+          },
+          {
+            "gross": 100,
+            "item_discount": 0,
+            "line_total": 100,
+            "taxable": 99,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 9,
+              "SGST": 9
+            }
+          }
+        ],
+        "sub_total": 300,
+        "discount_val": 1,
+        "tax": 54,
+        "total": 353,
+        "doc_taxes": {
+          "CGST": 27,
+          "SGST": 27
+        },
+        "doc_tax": 54,
+        "doc_total": 353,
+        "round_off": 0,
+        "grand_total": 353
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1.00 = 1.00 -> 1.00",
+        "L2: 1 x 1.00 = 1.00 -> 1.00",
+        "L3: 1 x 1.00 = 1.00 -> 1.00",
+        "document discount fixed on 3.00 = 0.01",
+        "L1 taxable after document discount = 1.00",
+        "L2 taxable after document discount = 1.00",
+        "L3 taxable after document discount = 0.99",
+        "L1 CGST 9% x 1.00 = 0.09",
+        "L1 SGST 9% x 1.00 = 0.09",
+        "L2 CGST 9% x 1.00 = 0.09",
+        "L2 SGST 9% x 1.00 = 0.09",
+        "L3 CGST 9% x 0.99 = 0.09",
+        "L3 SGST 9% x 0.99 = 0.09",
+        "sub_total 3.00 - discount 0.01 + tax 0.54 = 3.53"
+      ]
+    },
+    {
+      "id": "multi_rate_intra",
+      "title": "Three rates on one intra-state invoice (18/12/5)",
+      "rules": "R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 2,
+          "price": 150000,
+          "rate": 18
+        },
+        {
+          "qty": 1,
+          "price": 80000,
+          "rate": 12
+        },
+        {
+          "qty": 5,
+          "price": 2500,
+          "rate": 5
+        }
+      ],
+      "modes": [
+        "item"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 300000,
+            "item_discount": 0,
+            "line_total": 300000,
+            "taxable": 300000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 27000,
+              "SGST": 27000
+            }
+          },
+          {
+            "gross": 80000,
+            "item_discount": 0,
+            "line_total": 80000,
+            "taxable": 80000,
+            "rate": 12,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 6.0
+              },
+              {
+                "name": "SGST",
+                "percent": 6.0
+              }
+            ],
+            "taxes": {
+              "CGST": 4800,
+              "SGST": 4800
+            }
+          },
+          {
+            "gross": 12500,
+            "item_discount": 0,
+            "line_total": 12500,
+            "taxable": 12500,
+            "rate": 5,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 2.5
+              },
+              {
+                "name": "SGST",
+                "percent": 2.5
+              }
+            ],
+            "taxes": {
+              "CGST": 313,
+              "SGST": 313
+            }
+          }
+        ],
+        "sub_total": 392500,
+        "discount_val": 0,
+        "tax": 64226,
+        "total": 456726,
+        "round_off": 0,
+        "grand_total": 456726
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 2 x 1500.00 = 3000.00 -> 3000.00",
+        "L2: 1 x 800.00 = 800.00 -> 800.00",
+        "L3: 5 x 25.00 = 125.00 -> 125.00",
+        "L1 CGST 9% x 3000.00 = 270.00",
+        "L1 SGST 9% x 3000.00 = 270.00",
+        "L2 CGST 6% x 800.00 = 48.00",
+        "L2 SGST 6% x 800.00 = 48.00",
+        "L3 CGST 2.5% x 125.00 = 3.13",
+        "L3 SGST 2.5% x 125.00 = 3.13",
+        "sub_total 3925.00 - discount 0.00 + tax 642.26 = 4567.26"
+      ]
+    },
+    {
+      "id": "multi_rate_inter",
+      "title": "Three rates on one inter-state invoice (28/18/5)",
+      "rules": "R4",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 500000,
+          "rate": 28
+        },
+        {
+          "qty": 3,
+          "price": 35000,
+          "rate": 18
+        },
+        {
+          "qty": 10,
+          "price": 1200,
+          "rate": 5
+        }
+      ],
+      "modes": [
+        "item"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 500000,
+            "item_discount": 0,
+            "line_total": 500000,
+            "taxable": 500000,
+            "rate": 28,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 28.0
+              }
+            ],
+            "taxes": {
+              "IGST": 140000
+            }
+          },
+          {
+            "gross": 105000,
+            "item_discount": 0,
+            "line_total": 105000,
+            "taxable": 105000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 18900
+            }
+          },
+          {
+            "gross": 12000,
+            "item_discount": 0,
+            "line_total": 12000,
+            "taxable": 12000,
+            "rate": 5,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 5.0
+              }
+            ],
+            "taxes": {
+              "IGST": 600
+            }
+          }
+        ],
+        "sub_total": 617000,
+        "discount_val": 0,
+        "tax": 159500,
+        "total": 776500,
+        "round_off": 0,
+        "grand_total": 776500
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 5000.00 = 5000.00 -> 5000.00",
+        "L2: 3 x 350.00 = 1050.00 -> 1050.00",
+        "L3: 10 x 12.00 = 120.00 -> 120.00",
+        "L1 IGST 28% x 5000.00 = 1400.00",
+        "L2 IGST 18% x 1050.00 = 189.00",
+        "L3 IGST 5% x 120.00 = 6.00",
+        "sub_total 6170.00 - discount 0.00 + tax 1595.00 = 7765.00"
+      ]
+    },
+    {
+      "id": "cess_28_intra",
+      "title": "Cess 12% on taxable value next to 28% GST (CGST 14 + SGST 14 + CESS 12)",
+      "rules": "R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 1000000,
+          "rate": 28,
+          "cess": 12
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 1000000,
+            "item_discount": 0,
+            "line_total": 1000000,
+            "taxable": 1000000,
+            "rate": 28,
+            "cess_rate": 12,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 14.0
+              },
+              {
+                "name": "SGST",
+                "percent": 14.0
+              },
+              {
+                "name": "CESS",
+                "percent": 12.0
+              }
+            ],
+            "taxes": {
+              "CGST": 140000,
+              "SGST": 140000,
+              "CESS": 120000
+            }
+          }
+        ],
+        "sub_total": 1000000,
+        "discount_val": 0,
+        "tax": 400000,
+        "total": 1400000,
+        "doc_taxes": {
+          "CGST": 140000,
+          "SGST": 140000,
+          "CESS": 120000
+        },
+        "doc_tax": 400000,
+        "doc_total": 1400000,
+        "round_off": 0,
+        "grand_total": 1400000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 10000.00 = 10000.00 -> 10000.00",
+        "L1 CGST 14% x 10000.00 = 1400.00",
+        "L1 SGST 14% x 10000.00 = 1400.00",
+        "L1 CESS 12% x 10000.00 = 1200.00",
+        "sub_total 10000.00 - discount 0.00 + tax 4000.00 = 14000.00"
+      ]
+    },
+    {
+      "id": "cess_inter",
+      "title": "Cess 15% next to IGST 28%",
+      "rules": "R4",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 2,
+          "price": 750000,
+          "rate": 28,
+          "cess": 15
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 1500000,
+            "item_discount": 0,
+            "line_total": 1500000,
+            "taxable": 1500000,
+            "rate": 28,
+            "cess_rate": 15,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 28.0
+              },
+              {
+                "name": "CESS",
+                "percent": 15.0
+              }
+            ],
+            "taxes": {
+              "IGST": 420000,
+              "CESS": 225000
+            }
+          }
+        ],
+        "sub_total": 1500000,
+        "discount_val": 0,
+        "tax": 645000,
+        "total": 2145000,
+        "doc_taxes": {
+          "IGST": 420000,
+          "CESS": 225000
+        },
+        "doc_tax": 645000,
+        "doc_total": 2145000,
+        "round_off": 0,
+        "grand_total": 2145000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 2 x 7500.00 = 15000.00 -> 15000.00",
+        "L1 IGST 28% x 15000.00 = 4200.00",
+        "L1 CESS 15% x 15000.00 = 2250.00",
+        "sub_total 15000.00 - discount 0.00 + tax 6450.00 = 21450.00"
+      ]
+    },
+    {
+      "id": "freight_same_rate",
+      "title": "Freight billed on the invoice, taxed at the goods rate (18%)",
+      "rules": "R9",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 1000000,
+          "rate": 18
+        },
+        {
+          "qty": 1,
+          "price": 50000,
+          "rate": 18,
+          "desc": "Freight"
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 1000000,
+            "item_discount": 0,
+            "line_total": 1000000,
+            "taxable": 1000000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 90000,
+              "SGST": 90000
+            }
+          },
+          {
+            "gross": 50000,
+            "item_discount": 0,
+            "line_total": 50000,
+            "taxable": 50000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 4500,
+              "SGST": 4500
+            }
+          }
+        ],
+        "sub_total": 1050000,
+        "discount_val": 0,
+        "tax": 189000,
+        "total": 1239000,
+        "doc_taxes": {
+          "CGST": 94500,
+          "SGST": 94500
+        },
+        "doc_tax": 189000,
+        "doc_total": 1239000,
+        "round_off": 0,
+        "grand_total": 1239000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 10000.00 = 10000.00 -> 10000.00",
+        "L2: 1 x 500.00 = 500.00 -> 500.00",
+        "L1 CGST 9% x 10000.00 = 900.00",
+        "L1 SGST 9% x 10000.00 = 900.00",
+        "L2 CGST 9% x 500.00 = 45.00",
+        "L2 SGST 9% x 500.00 = 45.00",
+        "sub_total 10500.00 - discount 0.00 + tax 1890.00 = 12390.00"
+      ]
+    },
+    {
+      "id": "freight_mixed_highest",
+      "title": "Goods 5% + 18%, freight billed at the highest rate 18% (law: mixed supply). Tally apportions by value instead",
+      "rules": "R9",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 300000,
+          "rate": 5
+        },
+        {
+          "qty": 1,
+          "price": 200000,
+          "rate": 18
+        },
+        {
+          "qty": 1,
+          "price": 25000,
+          "rate": 18,
+          "desc": "Freight"
+        }
+      ],
+      "modes": [
+        "item"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 300000,
+            "item_discount": 0,
+            "line_total": 300000,
+            "taxable": 300000,
+            "rate": 5,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 2.5
+              },
+              {
+                "name": "SGST",
+                "percent": 2.5
+              }
+            ],
+            "taxes": {
+              "CGST": 7500,
+              "SGST": 7500
+            }
+          },
+          {
+            "gross": 200000,
+            "item_discount": 0,
+            "line_total": 200000,
+            "taxable": 200000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 18000,
+              "SGST": 18000
+            }
+          },
+          {
+            "gross": 25000,
+            "item_discount": 0,
+            "line_total": 25000,
+            "taxable": 25000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 2250,
+              "SGST": 2250
+            }
+          }
+        ],
+        "sub_total": 525000,
+        "discount_val": 0,
+        "tax": 55500,
+        "total": 580500,
+        "round_off": 0,
+        "grand_total": 580500
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 3000.00 = 3000.00 -> 3000.00",
+        "L2: 1 x 2000.00 = 2000.00 -> 2000.00",
+        "L3: 1 x 250.00 = 250.00 -> 250.00",
+        "L1 CGST 2.5% x 3000.00 = 75.00",
+        "L1 SGST 2.5% x 3000.00 = 75.00",
+        "L2 CGST 9% x 2000.00 = 180.00",
+        "L2 SGST 9% x 2000.00 = 180.00",
+        "L3 CGST 9% x 250.00 = 22.50",
+        "L3 SGST 9% x 250.00 = 22.50",
+        "sub_total 5250.00 - discount 0.00 + tax 555.00 = 5805.00"
+      ]
+    },
+    {
+      "id": "bos_exempt",
+      "title": "Bill of Supply: no tax, exempt table",
+      "rules": "R8",
+      "supply": "intra",
+      "doc_type": "BILL_OF_SUPPLY",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 2,
+          "price": 150000,
+          "rate": 0
+        }
+      ],
+      "modes": [
+        "item"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 300000,
+            "item_discount": 0,
+            "line_total": 300000,
+            "taxable": 300000,
+            "rate": 0,
+            "cess_rate": 0,
+            "components": [],
+            "taxes": {}
+          }
+        ],
+        "sub_total": 300000,
+        "discount_val": 0,
+        "tax": 0,
+        "total": 300000,
+        "doc_taxes": {},
+        "doc_tax": 0,
+        "doc_total": 300000,
+        "round_off": 0,
+        "grand_total": 300000
+      },
+      "gstr1": {
+        "section": "nil",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 2 x 1500.00 = 3000.00 -> 3000.00",
+        "sub_total 3000.00 - discount 0.00 + tax 0.00 = 3000.00"
+      ]
+    },
+    {
+      "id": "bos_discount",
+      "title": "Bill of Supply with an invoice discount",
+      "rules": "R3,R8",
+      "supply": "intra",
+      "doc_type": "BILL_OF_SUPPLY",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100000,
+          "rate": 0
+        }
+      ],
+      "doc_discount": {
+        "type": "percentage",
+        "value": 5
+      },
+      "modes": [
+        "item"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100000,
+            "item_discount": 0,
+            "line_total": 100000,
+            "taxable": 95000,
+            "rate": 0,
+            "cess_rate": 0,
+            "components": [],
+            "taxes": {}
+          }
+        ],
+        "sub_total": 100000,
+        "discount_val": 5000,
+        "tax": 0,
+        "total": 95000,
+        "doc_taxes": {},
+        "doc_tax": 0,
+        "doc_total": 95000,
+        "round_off": 0,
+        "grand_total": 95000
+      },
+      "gstr1": {
+        "section": "nil",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1000.00 = 1000.00 -> 1000.00",
+        "document discount 5% on 1000.00 = 50.00",
+        "L1 taxable after document discount = 950.00",
+        "sub_total 1000.00 - discount 50.00 + tax 0.00 = 950.00"
+      ]
+    },
+    {
+      "id": "rcm_registered",
+      "title": "Outward RCM to a registered buyer: no tax in the voucher, B2B with reverse charge Y",
+      "rules": "R10",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100000,
+          "rate": 0
+        }
+      ],
+      "rcm": true,
+      "modes": [
+        "item"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100000,
+            "item_discount": 0,
+            "line_total": 100000,
+            "taxable": 100000,
+            "rate": 0,
+            "cess_rate": 0,
+            "components": [],
+            "taxes": {}
+          }
+        ],
+        "sub_total": 100000,
+        "discount_val": 0,
+        "tax": 0,
+        "total": 100000,
+        "doc_taxes": {},
+        "doc_tax": 0,
+        "doc_total": 100000,
+        "round_off": 0,
+        "grand_total": 100000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": true,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1000.00 = 1000.00 -> 1000.00",
+        "sub_total 1000.00 - discount 0.00 + tax 0.00 = 1000.00"
+      ]
+    },
+    {
+      "id": "rcm_unregistered",
+      "title": "RCM item sold to an unregistered buyer: supplier pays the tax, shown in B2CS",
+      "rules": "R10",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "UNREGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100000,
+          "rate": 18
+        }
+      ],
+      "rcm": true,
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100000,
+            "item_discount": 0,
+            "line_total": 100000,
+            "taxable": 100000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 9000,
+              "SGST": 9000
+            }
+          }
+        ],
+        "sub_total": 100000,
+        "discount_val": 0,
+        "tax": 18000,
+        "total": 118000,
+        "doc_taxes": {
+          "CGST": 9000,
+          "SGST": 9000
+        },
+        "doc_tax": 18000,
+        "doc_total": 118000,
+        "round_off": 0,
+        "grand_total": 118000
+      },
+      "gstr1": {
+        "section": "b2cs",
+        "rchrg": true,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1000.00 = 1000.00 -> 1000.00",
+        "L1 CGST 9% x 1000.00 = 90.00",
+        "L1 SGST 9% x 1000.00 = 90.00",
+        "sub_total 1000.00 - discount 0.00 + tax 180.00 = 1180.00"
+      ]
+    },
+    {
+      "id": "export_lut",
+      "title": "Export under LUT: no IGST, table 6A",
+      "rules": "R11",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "OVERSEAS"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 1000000,
+          "rate": 0
+        }
+      ],
+      "modes": [
+        "item"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 1000000,
+            "item_discount": 0,
+            "line_total": 1000000,
+            "taxable": 1000000,
+            "rate": 0,
+            "cess_rate": 0,
+            "components": [],
+            "taxes": {}
+          }
+        ],
+        "sub_total": 1000000,
+        "discount_val": 0,
+        "tax": 0,
+        "total": 1000000,
+        "doc_taxes": {},
+        "doc_tax": 0,
+        "doc_total": 1000000,
+        "round_off": 0,
+        "grand_total": 1000000
+      },
+      "gstr1": {
+        "section": "exp",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 10000.00 = 10000.00 -> 10000.00",
+        "sub_total 10000.00 - discount 0.00 + tax 0.00 = 10000.00"
+      ]
+    },
+    {
+      "id": "export_wpay",
+      "title": "Export with payment of IGST 18%",
+      "rules": "R11",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "OVERSEAS"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 1000000,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 1000000,
+            "item_discount": 0,
+            "line_total": 1000000,
+            "taxable": 1000000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 180000
+            }
+          }
+        ],
+        "sub_total": 1000000,
+        "discount_val": 0,
+        "tax": 180000,
+        "total": 1180000,
+        "doc_taxes": {
+          "IGST": 180000
+        },
+        "doc_tax": 180000,
+        "doc_total": 1180000,
+        "round_off": 0,
+        "grand_total": 1180000
+      },
+      "gstr1": {
+        "section": "exp",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 10000.00 = 10000.00 -> 10000.00",
+        "L1 IGST 18% x 10000.00 = 1800.00",
+        "sub_total 10000.00 - discount 0.00 + tax 1800.00 = 11800.00"
+      ]
+    },
+    {
+      "id": "sez_wpay",
+      "title": "SEZ supply with payment of IGST (inter-state treatment even in the supplier state)",
+      "rules": "R11",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "SEZ",
+        "state": "33"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 400000,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 400000,
+            "item_discount": 0,
+            "line_total": 400000,
+            "taxable": 400000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 72000
+            }
+          }
+        ],
+        "sub_total": 400000,
+        "discount_val": 0,
+        "tax": 72000,
+        "total": 472000,
+        "doc_taxes": {
+          "IGST": 72000
+        },
+        "doc_tax": 72000,
+        "doc_total": 472000,
+        "round_off": 0,
+        "grand_total": 472000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 4000.00 = 4000.00 -> 4000.00",
+        "L1 IGST 18% x 4000.00 = 720.00",
+        "sub_total 4000.00 - discount 0.00 + tax 720.00 = 4720.00"
+      ]
+    },
+    {
+      "id": "sez_wopay",
+      "title": "SEZ supply without payment of tax (LUT)",
+      "rules": "R11",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "SEZ",
+        "state": "33"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 400000,
+          "rate": 0
+        }
+      ],
+      "modes": [
+        "item"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 400000,
+            "item_discount": 0,
+            "line_total": 400000,
+            "taxable": 400000,
+            "rate": 0,
+            "cess_rate": 0,
+            "components": [],
+            "taxes": {}
+          }
+        ],
+        "sub_total": 400000,
+        "discount_val": 0,
+        "tax": 0,
+        "total": 400000,
+        "doc_taxes": {},
+        "doc_tax": 0,
+        "doc_total": 400000,
+        "round_off": 0,
+        "grand_total": 400000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 4000.00 = 4000.00 -> 4000.00",
+        "sub_total 4000.00 - discount 0.00 + tax 0.00 = 4000.00"
+      ]
+    },
+    {
+      "id": "b2cl_above",
+      "title": "Inter-state unregistered 1,18,000.00 -> B2CL",
+      "rules": "R8",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "UNREGISTERED",
+        "state": "29"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 10000000,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 10000000,
+            "item_discount": 0,
+            "line_total": 10000000,
+            "taxable": 10000000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 1800000
+            }
+          }
+        ],
+        "sub_total": 10000000,
+        "discount_val": 0,
+        "tax": 1800000,
+        "total": 11800000,
+        "doc_taxes": {
+          "IGST": 1800000
+        },
+        "doc_tax": 1800000,
+        "doc_total": 11800000,
+        "round_off": 0,
+        "grand_total": 11800000
+      },
+      "gstr1": {
+        "section": "b2cl",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 100000.00 = 100000.00 -> 100000.00",
+        "L1 IGST 18% x 100000.00 = 18000.00",
+        "sub_total 100000.00 - discount 0.00 + tax 18000.00 = 118000.00"
+      ]
+    },
+    {
+      "id": "b2cs_below",
+      "title": "Inter-state unregistered 59,000.00 -> B2CS",
+      "rules": "R8",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "UNREGISTERED",
+        "state": "29"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 5000000,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 5000000,
+            "item_discount": 0,
+            "line_total": 5000000,
+            "taxable": 5000000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 900000
+            }
+          }
+        ],
+        "sub_total": 5000000,
+        "discount_val": 0,
+        "tax": 900000,
+        "total": 5900000,
+        "doc_taxes": {
+          "IGST": 900000
+        },
+        "doc_tax": 900000,
+        "doc_total": 5900000,
+        "round_off": 0,
+        "grand_total": 5900000
+      },
+      "gstr1": {
+        "section": "b2cs",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 50000.00 = 50000.00 -> 50000.00",
+        "L1 IGST 18% x 50000.00 = 9000.00",
+        "sub_total 50000.00 - discount 0.00 + tax 9000.00 = 59000.00"
+      ]
+    },
+    {
+      "id": "b2cl_boundary_equal",
+      "title": "Invoice value exactly 1,00,000.00 -> B2CS (limit is \"more than\")",
+      "rules": "R8",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "UNREGISTERED",
+        "state": "29"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 8474576,
+          "rate": 18
+        }
+      ],
+      "note": "84,745.76 + 18% (15,254.24) = 1,00,000.00",
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 8474576,
+            "item_discount": 0,
+            "line_total": 8474576,
+            "taxable": 8474576,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 1525424
+            }
+          }
+        ],
+        "sub_total": 8474576,
+        "discount_val": 0,
+        "tax": 1525424,
+        "total": 10000000,
+        "doc_taxes": {
+          "IGST": 1525424
+        },
+        "doc_tax": 1525424,
+        "doc_total": 10000000,
+        "round_off": 0,
+        "grand_total": 10000000
+      },
+      "gstr1": {
+        "section": "b2cs",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 84745.76 = 84745.76 -> 84745.76",
+        "L1 IGST 18% x 84745.76 = 15254.24",
+        "sub_total 84745.76 - discount 0.00 + tax 15254.24 = 100000.00"
+      ]
+    },
+    {
+      "id": "b2cl_boundary_plus",
+      "title": "Invoice value 1,00,000.01 -> B2CL",
+      "rules": "R8",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "UNREGISTERED",
+        "state": "29"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 8474577,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 8474577,
+            "item_discount": 0,
+            "line_total": 8474577,
+            "taxable": 8474577,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 1525424
+            }
+          }
+        ],
+        "sub_total": 8474577,
+        "discount_val": 0,
+        "tax": 1525424,
+        "total": 10000001,
+        "doc_taxes": {
+          "IGST": 1525424
+        },
+        "doc_tax": 1525424,
+        "doc_total": 10000001,
+        "round_off": 0,
+        "grand_total": 10000001
+      },
+      "gstr1": {
+        "section": "b2cl",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 84745.77 = 84745.77 -> 84745.77",
+        "L1 IGST 18% x 84745.77 = 15254.24",
+        "sub_total 84745.77 - discount 0.00 + tax 15254.24 = 100000.01"
+      ]
+    },
+    {
+      "id": "b2cs_intra_large",
+      "title": "Intra-state unregistered 2,36,000.00 stays B2CS (B2CL is inter-state only)",
+      "rules": "R8",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "UNREGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 20000000,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 20000000,
+            "item_discount": 0,
+            "line_total": 20000000,
+            "taxable": 20000000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 1800000,
+              "SGST": 1800000
+            }
+          }
+        ],
+        "sub_total": 20000000,
+        "discount_val": 0,
+        "tax": 3600000,
+        "total": 23600000,
+        "doc_taxes": {
+          "CGST": 1800000,
+          "SGST": 1800000
+        },
+        "doc_tax": 3600000,
+        "doc_total": 23600000,
+        "round_off": 0,
+        "grand_total": 23600000
+      },
+      "gstr1": {
+        "section": "b2cs",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 200000.00 = 200000.00 -> 200000.00",
+        "L1 CGST 9% x 200000.00 = 18000.00",
+        "L1 SGST 9% x 200000.00 = 18000.00",
+        "sub_total 200000.00 - discount 0.00 + tax 36000.00 = 236000.00"
+      ]
+    },
+    {
+      "id": "b2cl_pre_aug2024_small",
+      "title": "July 2024: 1,50,000.00 inter-state unregistered -> B2CS (limit was 2.5 lakh)",
+      "rules": "R8",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "UNREGISTERED",
+        "state": "29"
+      },
+      "date": "2024-07-15",
+      "items": [
+        {
+          "qty": 1,
+          "price": 12711864,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 12711864,
+            "item_discount": 0,
+            "line_total": 12711864,
+            "taxable": 12711864,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 2288136
+            }
+          }
+        ],
+        "sub_total": 12711864,
+        "discount_val": 0,
+        "tax": 2288136,
+        "total": 15000000,
+        "doc_taxes": {
+          "IGST": 2288136
+        },
+        "doc_tax": 2288136,
+        "doc_total": 15000000,
+        "round_off": 0,
+        "grand_total": 15000000
+      },
+      "gstr1": {
+        "section": "b2cs",
+        "rchrg": false,
+        "b2cl_threshold": 25000000
+      },
+      "arithmetic": [
+        "L1: 1 x 127118.64 = 127118.64 -> 127118.64",
+        "L1 IGST 18% x 127118.64 = 22881.36",
+        "sub_total 127118.64 - discount 0.00 + tax 22881.36 = 150000.00"
+      ]
+    },
+    {
+      "id": "b2cl_pre_aug2024_large",
+      "title": "July 2024: 3,00,000.00 inter-state unregistered -> B2CL",
+      "rules": "R8",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "UNREGISTERED",
+        "state": "29"
+      },
+      "date": "2024-07-15",
+      "items": [
+        {
+          "qty": 1,
+          "price": 25423729,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 25423729,
+            "item_discount": 0,
+            "line_total": 25423729,
+            "taxable": 25423729,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 4576271
+            }
+          }
+        ],
+        "sub_total": 25423729,
+        "discount_val": 0,
+        "tax": 4576271,
+        "total": 30000000,
+        "doc_taxes": {
+          "IGST": 4576271
+        },
+        "doc_tax": 4576271,
+        "doc_total": 30000000,
+        "round_off": 0,
+        "grand_total": 30000000
+      },
+      "gstr1": {
+        "section": "b2cl",
+        "rchrg": false,
+        "b2cl_threshold": 25000000
+      },
+      "arithmetic": [
+        "L1: 1 x 254237.29 = 254237.29 -> 254237.29",
+        "L1 IGST 18% x 254237.29 = 45762.71",
+        "sub_total 254237.29 - discount 0.00 + tax 45762.71 = 300000.00"
+      ]
+    },
+    {
+      "id": "roundoff_down",
+      "title": "Total 1,180.30 rounds down to 1,180.00 (round-off -0.30)",
+      "rules": "R6",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100026,
+          "rate": 18
+        }
+      ],
+      "round_to_rupee": true,
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100026,
+            "item_discount": 0,
+            "line_total": 100026,
+            "taxable": 100026,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 9002,
+              "SGST": 9002
+            }
+          }
+        ],
+        "sub_total": 100026,
+        "discount_val": 0,
+        "tax": 18004,
+        "total": 118030,
+        "doc_taxes": {
+          "CGST": 9002,
+          "SGST": 9002
+        },
+        "doc_tax": 18004,
+        "doc_total": 118030,
+        "round_off": -30,
+        "grand_total": 118000
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1000.26 = 1000.26 -> 1000.26",
+        "L1 CGST 9% x 1000.26 = 90.02",
+        "L1 SGST 9% x 1000.26 = 90.02",
+        "sub_total 1000.26 - discount 0.00 + tax 180.04 = 1180.30",
+        "round-off to nearest rupee: 1180.30 -> 1180.00 (-30 paise)"
+      ]
+    },
+    {
+      "id": "roundoff_up",
+      "title": "Total 1,180.60 rounds up to 1,181.00 (round-off +0.40)",
+      "rules": "R6",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100050,
+          "rate": 18
+        }
+      ],
+      "round_to_rupee": true,
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100050,
+            "item_discount": 0,
+            "line_total": 100050,
+            "taxable": 100050,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 9005,
+              "SGST": 9005
+            }
+          }
+        ],
+        "sub_total": 100050,
+        "discount_val": 0,
+        "tax": 18010,
+        "total": 118060,
+        "doc_taxes": {
+          "CGST": 9005,
+          "SGST": 9005
+        },
+        "doc_tax": 18010,
+        "doc_total": 118060,
+        "round_off": 40,
+        "grand_total": 118100
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1000.50 = 1000.50 -> 1000.50",
+        "L1 CGST 9% x 1000.50 = 90.05",
+        "L1 SGST 9% x 1000.50 = 90.05",
+        "sub_total 1000.50 - discount 0.00 + tax 180.10 = 1180.60",
+        "round-off to nearest rupee: 1180.60 -> 1181.00 (+40 paise)"
+      ]
+    },
+    {
+      "id": "roundoff_half",
+      "title": "Total x.50 rounds up (Normal rounding: 0.5 or more)",
+      "rules": "R6",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100042,
+          "rate": 18
+        }
+      ],
+      "round_to_rupee": true,
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100042,
+            "item_discount": 0,
+            "line_total": 100042,
+            "taxable": 100042,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 18008
+            }
+          }
+        ],
+        "sub_total": 100042,
+        "discount_val": 0,
+        "tax": 18008,
+        "total": 118050,
+        "doc_taxes": {
+          "IGST": 18008
+        },
+        "doc_tax": 18008,
+        "doc_total": 118050,
+        "round_off": 50,
+        "grand_total": 118100
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1000.42 = 1000.42 -> 1000.42",
+        "L1 IGST 18% x 1000.42 = 180.08",
+        "sub_total 1000.42 - discount 0.00 + tax 180.08 = 1180.50",
+        "round-off to nearest rupee: 1180.50 -> 1181.00 (+50 paise)"
+      ]
+    },
+    {
+      "id": "edge_qty_fraction",
+      "title": "qty 1.5 x 3.33 = 4.995 -> 4.99 vs 5.00: amount 499.5 paise rounds half up to 500",
+      "rules": "R1",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1.5,
+          "price": 333,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 500,
+            "item_discount": 0,
+            "line_total": 500,
+            "taxable": 500,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 45,
+              "SGST": 45
+            }
+          }
+        ],
+        "sub_total": 500,
+        "discount_val": 0,
+        "tax": 90,
+        "total": 590,
+        "doc_taxes": {
+          "CGST": 45,
+          "SGST": 45
+        },
+        "doc_tax": 90,
+        "doc_total": 590,
+        "round_off": 0,
+        "grand_total": 590
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1.5 x 3.33 = 5.00 -> 5.00",
+        "L1 CGST 9% x 5.00 = 0.45",
+        "L1 SGST 9% x 5.00 = 0.45",
+        "sub_total 5.00 - discount 0.00 + tax 0.90 = 5.90"
+      ]
+    },
+    {
+      "id": "edge_tax_x005",
+      "title": "Taxable 0.55 at 9% = 0.0495 -> 0.05 and 0.05 at 9% = 0.0045 -> 0.00",
+      "rules": "R4",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 55,
+          "rate": 9
+        },
+        {
+          "qty": 1,
+          "price": 5,
+          "rate": 9
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 55,
+            "item_discount": 0,
+            "line_total": 55,
+            "taxable": 55,
+            "rate": 9,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "IGST": 5
+            }
+          },
+          {
+            "gross": 5,
+            "item_discount": 0,
+            "line_total": 5,
+            "taxable": 5,
+            "rate": 9,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "IGST": 0
+            }
+          }
+        ],
+        "sub_total": 60,
+        "discount_val": 0,
+        "tax": 5,
+        "total": 65,
+        "doc_taxes": {
+          "IGST": 5
+        },
+        "doc_tax": 5,
+        "doc_total": 65,
+        "round_off": 0,
+        "grand_total": 65
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 0.55 = 0.55 -> 0.55",
+        "L2: 1 x 0.05 = 0.05 -> 0.05",
+        "L1 IGST 9% x 0.55 = 0.05",
+        "L2 IGST 9% x 0.05 = 0.00",
+        "sub_total 0.60 - discount 0.00 + tax 0.05 = 0.65"
+      ]
+    },
+    {
+      "id": "edge_half_paise",
+      "title": "Taxable 0.50 at 18% intra: each component 0.045 -> 0.05 (half up); total tax 0.10, not 0.09",
+      "rules": "R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 50,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 50,
+            "item_discount": 0,
+            "line_total": 50,
+            "taxable": 50,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 5,
+              "SGST": 5
+            }
+          }
+        ],
+        "sub_total": 50,
+        "discount_val": 0,
+        "tax": 10,
+        "total": 60,
+        "doc_taxes": {
+          "CGST": 5,
+          "SGST": 5
+        },
+        "doc_tax": 10,
+        "doc_total": 60,
+        "round_off": 0,
+        "grand_total": 60
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 0.50 = 0.50 -> 0.50",
+        "L1 CGST 9% x 0.50 = 0.05",
+        "L1 SGST 9% x 0.50 = 0.05",
+        "sub_total 0.50 - discount 0.00 + tax 0.10 = 0.60"
+      ]
+    },
+    {
+      "id": "edge_odd_paise_split",
+      "title": "Taxable 1.05 at 18% intra: 9.45 paise each -> 9 + 9 = 18 (Tally); rounding the total first would give 19 = 9 + 10",
+      "rules": "R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 105,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 105,
+            "item_discount": 0,
+            "line_total": 105,
+            "taxable": 105,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 9,
+              "SGST": 9
+            }
+          }
+        ],
+        "sub_total": 105,
+        "discount_val": 0,
+        "tax": 18,
+        "total": 123,
+        "doc_taxes": {
+          "CGST": 9,
+          "SGST": 9
+        },
+        "doc_tax": 18,
+        "doc_total": 123,
+        "round_off": 0,
+        "grand_total": 123
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1.05 = 1.05 -> 1.05",
+        "L1 CGST 9% x 1.05 = 0.09",
+        "L1 SGST 9% x 1.05 = 0.09",
+        "sub_total 1.05 - discount 0.00 + tax 0.18 = 1.23"
+      ]
+    },
+    {
+      "id": "edge_per_line_vs_ledger",
+      "title": "Two lines of 10.05 at 5% inter: per line 0.5025 -> 0.50 + 0.50 = 1.00; per ledger 20.10 x 5% = 1.005 -> 1.01",
+      "rules": "R5",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 1005,
+          "rate": 5
+        },
+        {
+          "qty": 1,
+          "price": 1005,
+          "rate": 5
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 1005,
+            "item_discount": 0,
+            "line_total": 1005,
+            "taxable": 1005,
+            "rate": 5,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 5.0
+              }
+            ],
+            "taxes": {
+              "IGST": 50
+            }
+          },
+          {
+            "gross": 1005,
+            "item_discount": 0,
+            "line_total": 1005,
+            "taxable": 1005,
+            "rate": 5,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 5.0
+              }
+            ],
+            "taxes": {
+              "IGST": 50
+            }
+          }
+        ],
+        "sub_total": 2010,
+        "discount_val": 0,
+        "tax": 100,
+        "total": 2110,
+        "doc_taxes": {
+          "IGST": 101
+        },
+        "doc_tax": 101,
+        "doc_total": 2111,
+        "round_off": 0,
+        "grand_total": 2110
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 10.05 = 10.05 -> 10.05",
+        "L2: 1 x 10.05 = 10.05 -> 10.05",
+        "L1 IGST 5% x 10.05 = 0.50",
+        "L2 IGST 5% x 10.05 = 0.50",
+        "per-ledger rounding differs: {'IGST': '1.01'} -> 21.11",
+        "sub_total 20.10 - discount 0.00 + tax 1.00 = 21.10"
+      ]
+    },
+    {
+      "id": "edge_per_line_vs_ledger_intra",
+      "title": "Three lines of 3.30 at 12% intra: per line 0.198 -> 0.20 x 3 = 0.60 per component; ledger 9.90 x 6% = 0.594 -> 0.59",
+      "rules": "R5",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 330,
+          "rate": 12
+        },
+        {
+          "qty": 1,
+          "price": 330,
+          "rate": 12
+        },
+        {
+          "qty": 1,
+          "price": 330,
+          "rate": 12
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 330,
+            "item_discount": 0,
+            "line_total": 330,
+            "taxable": 330,
+            "rate": 12,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 6.0
+              },
+              {
+                "name": "SGST",
+                "percent": 6.0
+              }
+            ],
+            "taxes": {
+              "CGST": 20,
+              "SGST": 20
+            }
+          },
+          {
+            "gross": 330,
+            "item_discount": 0,
+            "line_total": 330,
+            "taxable": 330,
+            "rate": 12,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 6.0
+              },
+              {
+                "name": "SGST",
+                "percent": 6.0
+              }
+            ],
+            "taxes": {
+              "CGST": 20,
+              "SGST": 20
+            }
+          },
+          {
+            "gross": 330,
+            "item_discount": 0,
+            "line_total": 330,
+            "taxable": 330,
+            "rate": 12,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 6.0
+              },
+              {
+                "name": "SGST",
+                "percent": 6.0
+              }
+            ],
+            "taxes": {
+              "CGST": 20,
+              "SGST": 20
+            }
+          }
+        ],
+        "sub_total": 990,
+        "discount_val": 0,
+        "tax": 120,
+        "total": 1110,
+        "doc_taxes": {
+          "CGST": 59,
+          "SGST": 59
+        },
+        "doc_tax": 118,
+        "doc_total": 1108,
+        "round_off": 0,
+        "grand_total": 1110
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 3.30 = 3.30 -> 3.30",
+        "L2: 1 x 3.30 = 3.30 -> 3.30",
+        "L3: 1 x 3.30 = 3.30 -> 3.30",
+        "L1 CGST 6% x 3.30 = 0.20",
+        "L1 SGST 6% x 3.30 = 0.20",
+        "L2 CGST 6% x 3.30 = 0.20",
+        "L2 SGST 6% x 3.30 = 0.20",
+        "L3 CGST 6% x 3.30 = 0.20",
+        "L3 SGST 6% x 3.30 = 0.20",
+        "per-ledger rounding differs: {'CGST': '0.59', 'SGST': '0.59'} -> 11.08",
+        "sub_total 9.90 - discount 0.00 + tax 1.20 = 11.10"
+      ]
+    },
+    {
+      "id": "edge_big_amount",
+      "title": "Large invoice 9,99,999.99 at 18% inter",
+      "rules": "R4",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 99999999,
+          "rate": 18
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 99999999,
+            "item_discount": 0,
+            "line_total": 99999999,
+            "taxable": 99999999,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 18000000
+            }
+          }
+        ],
+        "sub_total": 99999999,
+        "discount_val": 0,
+        "tax": 18000000,
+        "total": 117999999,
+        "doc_taxes": {
+          "IGST": 18000000
+        },
+        "doc_tax": 18000000,
+        "doc_total": 117999999,
+        "round_off": 0,
+        "grand_total": 117999999
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 999999.99 = 999999.99 -> 999999.99",
+        "L1 IGST 18% x 999999.99 = 180000.00",
+        "sub_total 999999.99 - discount 0.00 + tax 180000.00 = 1179999.99"
+      ]
+    },
+    {
+      "id": "edge_fractional_qty_price",
+      "title": "qty 0.333 x 100.00 = 33.30 at 5%",
+      "rules": "R1,R4",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 0.333,
+          "price": 10000,
+          "rate": 5
+        }
+      ],
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 3330,
+            "item_discount": 0,
+            "line_total": 3330,
+            "taxable": 3330,
+            "rate": 5,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 2.5
+              },
+              {
+                "name": "SGST",
+                "percent": 2.5
+              }
+            ],
+            "taxes": {
+              "CGST": 83,
+              "SGST": 83
+            }
+          }
+        ],
+        "sub_total": 3330,
+        "discount_val": 0,
+        "tax": 166,
+        "total": 3496,
+        "doc_taxes": {
+          "CGST": 83,
+          "SGST": 83
+        },
+        "doc_tax": 166,
+        "doc_total": 3496,
+        "round_off": 0,
+        "grand_total": 3496
+      },
+      "gstr1": {
+        "section": "b2b",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 0.333 x 100.00 = 33.30 -> 33.30",
+        "L1 CGST 2.5% x 33.30 = 0.83",
+        "L1 SGST 2.5% x 33.30 = 0.83",
+        "sub_total 33.30 - discount 0.00 + tax 1.66 = 34.96"
+      ]
+    },
+    {
+      "id": "incl_simple",
+      "title": "MRP 118.00 inclusive of 18% -> taxable 100.00, GST 18.00",
+      "rules": "R7",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 11800,
+          "rate": 18
+        }
+      ],
+      "inclusive": true,
+      "modes": null,
+      "engines": [
+        "reference"
+      ],
+      "expected": {
+        "inclusive_amount": 11800,
+        "taxable": 10000,
+        "taxes": {
+          "IGST": 1800
+        },
+        "sub_total": 10000,
+        "discount_val": 0,
+        "tax": 1800,
+        "total": 11800,
+        "round_off": 0,
+        "grand_total": 11800
+      },
+      "arithmetic": [
+        "inclusive 118.00; tax ledger = incl x comp% / (100+rate): {'IGST': '18.00'}; sales = 118.00 - 18.00 = 100.00"
+      ]
+    },
+    {
+      "id": "incl_rounding",
+      "title": "100.00 inclusive of 18% intra: components 100*9/118 = 7.627 -> 7.63 each; sales ledger takes the difference 84.74",
+      "rules": "R7",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 10000,
+          "rate": 18
+        }
+      ],
+      "inclusive": true,
+      "modes": null,
+      "engines": [
+        "reference"
+      ],
+      "expected": {
+        "inclusive_amount": 10000,
+        "taxable": 8474,
+        "taxes": {
+          "CGST": 763,
+          "SGST": 763
+        },
+        "sub_total": 8474,
+        "discount_val": 0,
+        "tax": 1526,
+        "total": 10000,
+        "round_off": 0,
+        "grand_total": 10000
+      },
+      "arithmetic": [
+        "inclusive 100.00; tax ledger = incl x comp% / (100+rate): {'CGST': '7.63', 'SGST': '7.63'}; sales = 100.00 - 15.26 = 84.74"
+      ]
+    },
+    {
+      "id": "credit_note_intra",
+      "title": "Credit note against intra-state 18%: exact reverse of the invoice",
+      "rules": "R12",
+      "supply": "intra",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "REGISTERED"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 100000,
+          "rate": 18
+        }
+      ],
+      "note_type": "CREDIT",
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 100000,
+            "item_discount": 0,
+            "line_total": 100000,
+            "taxable": 100000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "CGST",
+                "percent": 9.0
+              },
+              {
+                "name": "SGST",
+                "percent": 9.0
+              }
+            ],
+            "taxes": {
+              "CGST": 9000,
+              "SGST": 9000
+            }
+          }
+        ],
+        "sub_total": 100000,
+        "discount_val": 0,
+        "tax": 18000,
+        "total": 118000,
+        "doc_taxes": {
+          "CGST": 9000,
+          "SGST": 9000
+        },
+        "doc_tax": 18000,
+        "doc_total": 118000,
+        "round_off": 0,
+        "grand_total": 118000
+      },
+      "gstr1": {
+        "section": "cdnr",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 1000.00 = 1000.00 -> 1000.00",
+        "L1 CGST 9% x 1000.00 = 90.00",
+        "L1 SGST 9% x 1000.00 = 90.00",
+        "sub_total 1000.00 - discount 0.00 + tax 180.00 = 1180.00"
+      ]
+    },
+    {
+      "id": "credit_note_inter_unreg_large",
+      "title": "Credit note against an inter-state B2CL invoice -> CDNUR",
+      "rules": "R12",
+      "supply": "inter",
+      "doc_type": "INVOICE",
+      "buyer": {
+        "treatment": "UNREGISTERED",
+        "state": "29"
+      },
+      "date": "2026-12-10",
+      "items": [
+        {
+          "qty": 1,
+          "price": 10000000,
+          "rate": 18
+        }
+      ],
+      "note_type": "CREDIT",
+      "modes": [
+        "item",
+        "doc"
+      ],
+      "expected": {
+        "lines": [
+          {
+            "gross": 10000000,
+            "item_discount": 0,
+            "line_total": 10000000,
+            "taxable": 10000000,
+            "rate": 18,
+            "cess_rate": 0,
+            "components": [
+              {
+                "name": "IGST",
+                "percent": 18.0
+              }
+            ],
+            "taxes": {
+              "IGST": 1800000
+            }
+          }
+        ],
+        "sub_total": 10000000,
+        "discount_val": 0,
+        "tax": 1800000,
+        "total": 11800000,
+        "doc_taxes": {
+          "IGST": 1800000
+        },
+        "doc_tax": 1800000,
+        "doc_total": 11800000,
+        "round_off": 0,
+        "grand_total": 11800000
+      },
+      "gstr1": {
+        "section": "cdnur",
+        "rchrg": false,
+        "b2cl_threshold": 10000000
+      },
+      "arithmetic": [
+        "L1: 1 x 100000.00 = 100000.00 -> 100000.00",
+        "L1 IGST 18% x 100000.00 = 18000.00",
+        "sub_total 100000.00 - discount 0.00 + tax 18000.00 = 118000.00"
+      ]
+    }
+  ]
+}
