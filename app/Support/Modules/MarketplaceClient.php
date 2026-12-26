@@ -155,6 +155,22 @@ class MarketplaceClient
             'data' => is_array($json) ? $json : [], 'error' => $response->successful() ? null : 'upstream_error', 'headers' => $response->headers()];
     }
 
+    /**
+     * Short-lived service token (POST /service-tokens, aud svc:<module>) for out-of-process features.
+     * `$company` is the hub company handle (c_xxxxxxxx), never the numeric id. TTL is clamped to 30..300 s.
+     */
+    public function serviceToken(string $module, ?string $company, array $scope, int $ttl = 120): array
+    {
+        return $this->request('POST', '/service-tokens', array_filter([
+            'module' => $module,
+            'company' => $company,
+            'scope' => array_values($scope),
+            'ttl' => max(30, min(300, $ttl)),
+        ], function ($v) {
+            return $v !== null;
+        }));
+    }
+
     public function checkout(array $payload): array
     {
         return $this->request('POST', '/checkout', $payload, null, true);

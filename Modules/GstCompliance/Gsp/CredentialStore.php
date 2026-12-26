@@ -51,12 +51,15 @@ class CredentialStore
     /** Safe view for the UI: no secret, only which keys are set. */
     public function describe(int $companyId): array
     {
-        return DB::table('gst_gsp_credentials')->where('company_id', $companyId)->orderBy('id')->get()->map(function ($r) {
+        // 'managed_by_tuc_now': a hub service token is available for this company (status only, no secret).
+        $managed = app(\Crater\Support\Modules\HubCredentialClient::class)->available('e-invoicing', $companyId, ['irn', 'eway']);
+
+        return DB::table('gst_gsp_credentials')->where('company_id', $companyId)->orderBy('id')->get()->map(function ($r) use ($managed) {
             $keys = array_keys(json_decode(Crypt::decryptString($r->payload), true) ?: []);
 
             return ['gstin' => $r->gstin, 'provider' => $r->provider, 'sandbox' => (bool) $r->sandbox,
                 'einvoice_enabled' => (bool) $r->einvoice_enabled, 'ewb_enabled' => (bool) $r->ewb_enabled,
-                'configured_keys' => $keys, 'token_expires_at' => $r->token_expires_at];
+                'configured_keys' => $keys, 'managed_by_tuc_now' => $managed, 'token_expires_at' => $r->token_expires_at];
         })->all();
     }
 

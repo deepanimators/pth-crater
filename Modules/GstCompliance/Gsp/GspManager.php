@@ -4,6 +4,7 @@ namespace Modules\GstCompliance\Gsp;
 
 use Modules\GstCompliance\Gsp\Adapters\ClearTaxAdapter;
 use Modules\GstCompliance\Gsp\Adapters\FakeGsp;
+use Modules\GstCompliance\Gsp\Adapters\HubGsp;
 use Modules\GstCompliance\Gsp\Adapters\MastersIndiaAdapter;
 
 /** Resolves a provider name to its adapter. Tests register a FakeGsp instance with `extend()`. */
@@ -28,6 +29,8 @@ class GspManager
                 return $this->instances[$provider] = new ClearTaxAdapter();
             case 'mastersindia':
                 return $this->instances[$provider] = new MastersIndiaAdapter();
+            case 'hub':
+                return $this->instances[$provider] = new HubGsp();
             case 'fake':
                 if (! app()->environment(['local', 'testing']) && ! config('gst_compliance.allow_fake')) {
                     throw new GspException(GspException::PERMANENT, 'The fake GSP is only available in local/testing environments.');

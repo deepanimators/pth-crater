@@ -2,6 +2,7 @@
 
 namespace Crater\Services\Accounting;
 
+use Crater\Support\Modules\HubCredentialClient;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -13,9 +14,27 @@ use Illuminate\Support\Facades\Http;
  */
 class PlaidClient
 {
+    /** Hub-managed bank_feed [proxy url, token] for the current company, or null (env credentials are used). */
+    protected function hub(): ?array
+    {
+        $hub = app(HubCredentialClient::class);
+        $company = (int) request()->header('company');
+        if (! $hub->enabled() || $company < 1 || ! ($url = $hub->proxyUrl('plaid')) || ! ($token = $hub->token('banking', $company, ['bank_feed']))) {
+            return null;
+        }
+
+        return [$url, $token];
+    }
+
+    /** True when the bank feed is served through the TUC Now hub (status only, no secret). */
+    public function managedByHub(): bool
+    {
+        return $this->hub() !== null;
+    }
+
     public function configured(): bool
     {
-        return (string) config('services.plaid.client_id') !== '' && (string) config('services.plaid.secret') !== '';
+        return $this->hub() !== null || (string) config('services.plaid.client_id') !== '' && (string) config('services.plaid.secret') !== '';
     }
 
     public function linkToken(string $clientUserId): array
@@ -56,6 +75,15 @@ class PlaidClient
 
     protected function post(string $path, array $payload): array
     {
+        if ($hub = $this->hub()) {
+            $response = Http::withToken($hub[1])->timeout(25)->acceptJson()->withoutRedirecting()->post($hub[0].$path, $payload);
+            if ($response->failed()) {
+                throw new LedgerException('Plaid error: '.($response->json('error_message') ?: $response->status()));
+            }
+
+            return $response->json();
+        }
+
         $response = Http::timeout(25)->acceptJson()->post($this->baseUrl().$path, $payload + [
             'client_id' => config('services.plaid.client_id'),
             'secret' => config('services.plaid.secret'),

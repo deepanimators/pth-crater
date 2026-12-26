@@ -120,6 +120,19 @@ return [
     // Platform version advertised to the marketplace and checked against `requires_platform`.
     'platform_version' => env('PLATFORM_VERSION', '1.0.0'),
 
+    // Hub-managed third-party credentials (docs/enterprise-platform/20-hub-credentials.md). OFF by default:
+    // resolution order when on is hub service token -> per-company row -> env. Proxy URLs must be https.
+    'credentials' => [
+        'enabled' => (bool) env('MARKETPLACE_CREDENTIALS_ENABLED', false),
+        'proxy' => [
+            'ai' => env('MARKETPLACE_PROXY_AI_URL'),       // OpenAI-compatible base (.../chat/completions)
+            'gsp' => env('MARKETPLACE_PROXY_GSP_URL'),     // POST {url}/{operation}
+            'plaid' => env('MARKETPLACE_PROXY_PLAID_URL'), // Plaid-shaped paths (/transactions/sync ...)
+        ],
+        'token_ttl' => (int) env('MARKETPLACE_CREDENTIALS_TOKEN_TTL', 120),
+        'negative_ttl' => (int) env('MARKETPLACE_CREDENTIALS_NEGATIVE_TTL', 60),
+    ],
+
     // Shared secret that guards GET /internal/modules/refresh (Vercel Cron). Empty = route disabled.
     'cron_secret' => env('CRON_SECRET'),
 ];

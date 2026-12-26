@@ -2,6 +2,7 @@
 
 namespace Modules\AiAssistant\Services\Providers;
 
+use Crater\Support\Modules\HubCredentialClient;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Modules\AiAssistant\Contracts\AiProvider;
@@ -21,10 +22,23 @@ class GatewayProvider implements AiProvider
         return 'gateway';
     }
 
+    private function companyId(): ?int
+    {
+        $id = (int) request()->header('company');
+
+        return $id > 0 ? $id : null;
+    }
+
     public function chat(array $messages, array $tools = [], array $options = []): AiResponse
     {
         $base = rtrim((string) config('ai.gateway.base_url'), '/');
         $key = (string) config('ai.gateway.api_key');
+        // Hub-managed credential first (MARKETPLACE_CREDENTIALS_ENABLED); otherwise the env gateway above.
+        $hub = app(HubCredentialClient::class);
+        if ($hub->enabled() && ($hubUrl = $hub->proxyUrl('ai')) && ($hubToken = $hub->token('ai-assistant', $options['company_id'] ?? $this->companyId(), ['chat']))) {
+            $base = $hubUrl;
+            $key = $hubToken;
+        }
         $model = $options['model'] ?? config('ai.models.chat');
 
         if ($base === '' || $key === '' || ! $model) {
