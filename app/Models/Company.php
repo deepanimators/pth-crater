@@ -25,6 +25,24 @@ class Company extends Model implements HasMedia
 
     protected $appends = ['logo', 'logo_path'];
 
+    /** Slugs are unique across companies (DB unique index too): refuse a colliding slug with a validation error. */
+    protected static function booted()
+    {
+        static::saving(function (Company $company) {
+            if (($company->slug ?? '') === '' || ($company->exists && ! $company->isDirty('slug'))) {
+                return;
+            }
+
+            $taken = static::where('slug', $company->slug)->when($company->exists, function ($q) use ($company) {
+                $q->where('id', '!=', $company->id);
+            })->exists();
+
+            if ($taken) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['name' => [trans('validation.unique', ['attribute' => 'name'])]]);
+            }
+        });
+    }
+
     public function getRolesAttribute()
     {
         return Role::where('scope', $this->id)
