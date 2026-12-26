@@ -3,7 +3,7 @@
 Builds a signed release APK (and AAB) of the current app on a Mac, without Expo cloud / EAS.
 No secrets live in this repo. Signing material is kept outside it (see "Signing").
 
-Result of the reference build: `com.tucbook.app`, versionName 6.0.2, versionCode 23, minSdk 21, targetSdk 30,
+Current build: `com.tucbook.app`, versionName 6.0.3, versionCode 24 (the first reference build was 6.0.2 / 23), minSdk 21, targetSdk 30,
 universal APK (arm64-v8a, armeabi-v7a, x86, x86_64) about 33 MB, JSC engine (no Hermes).
 
 ## Toolchain used (all required: the stack is from 2021)
@@ -69,6 +69,8 @@ Edit both places, they are not linked after prebuild:
 
 1. `mobile/app.json`: `expo.version` (shown to users) and `expo.android.versionCode` (integer, must increase every release; `ios.buildNumber` for iOS).
 2. `mobile/android/app/build.gradle`: `defaultConfig { versionCode N; versionName "X.Y.Z" }`.
+3. `mobile/config/index.js`: the `APP_VERSION` fallback string (only used when Expo constants are missing).
+Last bump: 6.0.2/23 -> 6.0.3/24 (all three places). Output names: `tucbook-<version>-<code>.apk|.aab` in `~/Downloads/TUCBook-release/` with `SHA256SUMS`.
 
 The app's own update check (`enforceAppVersion`, `compare-version`) uses `expo.version`, so keep them equal.
 Re-running `expo prebuild` regenerates `android/` from `app.json` and would erase the patches below; do not re-run it without re-applying them.
@@ -77,7 +79,7 @@ Re-running `expo prebuild` regenerates `android/` from `app.json` and would eras
 
 ```bash
 adb devices                                   # enable USB debugging; accept the RSA prompt on the phone
-adb install -r tucbook-6.0.2-23.apk           # -r replaces a same-signature install
+adb install -r tucbook-6.0.3-24.apk           # -r replaces a same-signature install
 adb uninstall com.tucbook.app                 # needed first if an install with a different signing key exists
 ```
 
@@ -111,7 +113,22 @@ Not changed (flagged): `usesCleartextTraffic="true"` and `allowBackup="true"` fr
 ## Tests
 
 `cd tests/mobile-jest && npm install --legacy-peer-deps && npm test` runs the standalone jest suite
-(`mobile/jest.standalone.config.js`). Last result: 9 suites, 98 tests, all pass. `mobile/package.json` has no `jest` script.
+(`mobile/jest.standalone.config.js`). Last result (6.0.3): 12 suites, 493 tests, all pass. `mobile/package.json` has no `jest` script.
+
+## 6.0.3 app changes (besides the merged GST calculator fixes)
+
+* **Idempotency-Key**: `src/utils/request.js` + `src/utils/idempotency.js` send `Idempotency-Key` on `POST /invoices|/estimates|/payments|/expenses`
+  (the API replays the stored answer for 24 h, see `app/Http/Middleware/IdempotencyKey.php`). One key per submit attempt, keyed by
+  path + body (+ image uri): a retry of the same form reuses it, it is dropped after a success. The server middleware currently covers
+  invoices, payments, customers, expenses only; `/estimates` is sent too but ignored until the server list includes it. Customers are
+  also covered client-side. An explicit `headers['Idempotency-Key']` wins.
+* **Open PDF**: `src/utils/pdf.js` replaces `Linking.openURL` in create-invoice / create-estimate. The routes
+  `/invoices|estimates|payments/pdf/{hash}` (routes/web.php, `pdf-auth`) accept a Sanctum bearer token, so the app downloads the file with
+  `expo-file-system` (bearer + `company` header, host forced to the configured API endpoint, path validated) into the cache, then on Android opens it via
+  `FileSystem.getContentUriAsync` + `expo-intent-launcher` (VIEW, application/pdf) and on iOS shows the share sheet (`Share.share({url})`).
+  `expo-sharing` is not a dependency and was not added (new native module, not required); Android therefore opens a PDF viewer instead of a share sheet
+  (the viewer's own share works). Failure shows the existing `validation.wrong` message. No payment PDF screen exists yet (nothing to wire).
+* Tests: `__tests__/idempotency-pdf.test.js`.
 
 ## Hard blockers for store publishing
 

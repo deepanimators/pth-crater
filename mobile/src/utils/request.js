@@ -4,7 +4,8 @@ import {routes} from '@/navigation';
 import {checkConnection, hasValue} from '@/constants';
 import {navigateTo} from '@/navigation/navigation-action';
 import {logoutSuccess} from 'stores/auth/actions';
-import {API_BASE_URL, MAX_REQUEST_BODY_BYTES} from '../../config';
+import {isIdempotentCreate, idempotencyKeyFor} from '@/utils/idempotency';
+import {API_BASE_URL,MAX_REQUEST_BODY_BYTES} from '../../config';
 
 const REQUEST_TIMEOUT = 60 * 1000;
 
@@ -135,7 +136,12 @@ export default class Request {
 
     // `company` is only sent when known; the API falls back to the user's first
     // company (it used to default to company 1, which is wrong for other tenants).
+    const idem = isIdempotentCreate(method, path)
+      ? idempotencyKeyFor(path, body, image)
+      : null;
+
     const defaultHeaders = {
+      ...(idem ? {'Idempotency-Key': idem.key} : {}),
       ...(idToken ? {Authorization: `Bearer ${idToken}`} : {}),
       Accept: 'application/json',
       'Content-Type': image ? 'multipart/form-data' : 'application/json',
@@ -162,6 +168,7 @@ export default class Request {
           throw {response: {data: {...data, status: 422}}};
         }
 
+        idem?.done();
         return data;
       })
       .catch(function(error) {

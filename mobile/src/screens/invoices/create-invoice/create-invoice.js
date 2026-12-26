@@ -1,5 +1,4 @@
 import React from 'react';
-import * as Linking from 'expo-linking';
 import {find} from 'lodash';
 import {Field, change, initialize} from 'redux-form';
 import {dismissRoute, routes} from '@/navigation';
@@ -36,6 +35,7 @@ import {
   itemsWithTaxes
 } from '@/components/final-amount/final-amount-calculation';
 import {getApiFormattedCustomFields, showNotification} from '@/utils';
+import {openAuthenticatedPdf} from '@/utils/pdf';
 import {CustomerSelectModal} from '@/select-modal';
 import {CustomerAddressBlock} from '@/components/customer-address-block';
 import {setCalculationRef} from 'stores/common/helpers';
@@ -223,9 +223,7 @@ export default class CreateInvoice extends React.Component<IProps, IStates> {
   };
 
   downloadInvoice = values => {
-    const url = values?.invoice_pdf_url;
-    Linking.openURL(url);
-    return;
+    openAuthenticatedPdf(values?.invoice_pdf_url);
   };
 
   saveInvoice = values => {
