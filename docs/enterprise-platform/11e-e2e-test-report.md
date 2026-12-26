@@ -1,5 +1,7 @@
 # 11e - End-to-end browser test report (Playwright)
 
+> Superseded for current numbers by `24-e2e-flow-report.md` (24 specs, 231 tests, 0 failed). The bug list below is historic: bugs 1-5, 7 and 8 are fixed in code.
+
 Date: 2026-12-25. Code under test: `master` at `1d7d1e06` (other agents merged tenancy/security fixes into the same tree while these
 tests were being written; the suite always runs against the working tree, so re-run after every merge).
 Location: `tests/e2e/` (own `package.json`, `playwright.config.ts`; nothing else in the repo was changed).
