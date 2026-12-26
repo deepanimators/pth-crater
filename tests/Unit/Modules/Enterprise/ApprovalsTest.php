@@ -435,6 +435,32 @@ class ApprovalsTest extends EnterpriseTestCase
         $this->assertSame($d, $c);
     }
 
+    public function test_bulk_backfill_path_honours_the_approval_gate()
+    {
+        $this->svc->saveRule(1, 1, ['name' => 'Exp', 'document_type' => 'expense', 'min_amount' => 100000, 'mode' => 'any_of', 'steps' => [['type' => 'user', 'ref' => '12']]]);
+        $mk = function (int $amount) {
+            return DB::table('expenses')->insertGetId(['company_id' => 1, 'expense_date' => '2026-05-03', 'amount' => $amount, 'creator_id' => 10]);
+        };
+        $small = $mk(20000);
+        $big = $mk(300000);
+        $entry = function (int $a) {
+            return ['date' => '2026-05-03', 'memo' => 'x', 'lines' => [['account_code' => '5000', 'debit' => $a], ['account_code' => '1110', 'credit' => $a]]];
+        };
+        $items = [
+            ['source_type' => 'expense', 'source_id' => $small, 'entry' => $entry(20000)],
+            ['source_type' => 'expense', 'source_id' => $big, 'entry' => $entry(300000)],
+        ];
+
+        $gated = app(PostingService::class)->gateByApprovals(1, $items);
+        $this->assertNotNull($gated[0]['entry']);
+        $this->assertNull($gated[1]['entry']);                                   // held, not posted
+        $this->assertSame('pending', $this->svc->current(1, 'expense', $big)->status);
+
+        $this->svc->approve(1, $this->svc->current(1, 'expense', $big)->id, 12);
+        $this->assertNotNull(app(PostingService::class)->gateByApprovals(1, $items)[1]['entry']);   // approved: passes
+        $this->assertNotNull(app(PostingService::class)->gateByApprovals(3, [$items[1]])[0]['entry']); // unlicensed company: never gated
+    }
+
     public function test_tenants_are_isolated_and_unlicensed_companies_are_never_gated()
     {
         $this->rule();                                                      // company 1 only
