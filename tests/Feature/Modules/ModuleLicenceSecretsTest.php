@@ -192,18 +192,29 @@ class ModuleLicenceSecretsTest extends PlatformTestCase
         }
     }
 
-    public function test_BUG_posting_and_audit_observers_are_gated_by_ModuleGate()
+    public function test_posting_observers_and_jobs_are_gated_by_ModuleGate_but_audit_capture_and_removals_are_not()
     {
-        // CLAUDE.md: "observers/jobs with ModuleGate::allows()". docs/modules/05 says observers are not gated yet (MOD-4).
-        $files = array_merge(glob(base_path('app/Providers/AccountingServiceProvider.php')), glob(base_path('app/Providers/PurchasesServiceProvider.php')),
-            glob(base_path('app/Services/Accounting/PostingQueue.php')), glob(base_path('app/Services/Audit/AuditObserver.php')));
-        $gated = 0;
-        foreach ($files as $f) {
-            $gated += substr_count(file_get_contents($f), 'ModuleGate::');
-        }
-        if ($gated === 0) {
-            $this->markTestSkipped('BUG: AccountingServiceProvider/PurchasesServiceProvider/PostingQueue/AuditObserver never call ModuleGate::allows() (an unlicensed company still posts to the ledger).');
-        }
-        $this->assertGreaterThan(0, $gated);
+        // CLAUDE.md: "observers/jobs with ModuleGate::allows()" - posting is gated, data the customer owns is not paywalled.
+        \Crater\Services\Accounting\PostingQueue::reset();
+        $this->grandfather([1]);
+        $this->assertTrue(\Crater\Services\Accounting\PostingQueue::moduleAllows(1), 'grandfathered company keeps posting');
+        $this->assertFalse(\Crater\Services\Accounting\PostingQueue::moduleAllows(2), 'unlicensed company does not post');
+
+        $pending = new \ReflectionProperty(\Crater\Services\Accounting\PostingQueue::class, 'pending');
+        $pending->setAccessible(true);
+        \Crater\Services\Accounting\PostingQueue::touch('invoice', 10, 2);              // save of an invoice: not queued
+        $this->assertSame([], $pending->getValue()['invoice']);
+        \Crater\Services\Accounting\PostingQueue::touch('invoice', 10, 2, true);        // removal: always queued (journal is reversed)
+        $this->assertSame([10 => 2], $pending->getValue()['invoice']);
+        \Crater\Services\Accounting\PostingQueue::reset();
+
+        $src = function ($f) {
+            return file_get_contents(base_path($f));
+        };
+        $this->assertStringContainsString('PostingQueue::moduleAllows', $src('app/Services/Accounting/PurchasePostingService.php'));
+        $this->assertStringContainsString('ModuleGate::allows', $src('app/Services/Accounting/PostingQueue.php'));
+        // the audit trail is core and tamper-evident (append-only): its capture observer is deliberately NOT paywalled;
+        // only its viewer routes sit behind module:audit-log (docs/modules/02 s9: "capture observer stays core").
+        $this->assertStringNotContainsString('ModuleGate', $src('app/Services/Audit/AuditObserver.php'));
     }
 }

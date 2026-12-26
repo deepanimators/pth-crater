@@ -258,6 +258,14 @@ class PurchasePostingService
                 return;
             }
 
+            // Module licence (CLAUDE.md): posting stops for a company without the `accounting` module, but a REMOVAL
+            // (the document is gone) is never gated so an existing journal can always be neutralised. Grandfathered
+            // companies pass ModuleGate; the lookup fails open (PostingQueue::moduleAllows).
+            $table = ['bill' => 'bills', 'bill_payment' => 'bill_payments', 'vendor_opening' => 'vendors'][$what] ?? null;
+            if ($table && ! PostingQueue::moduleAllows($companyId) && DB::table($table)->where('id', $id)->exists()) {
+                return;
+            }
+
             if ($what === 'bill') {
                 $this->syncBill($id, $companyId);
             } elseif ($what === 'bill_payment') {
