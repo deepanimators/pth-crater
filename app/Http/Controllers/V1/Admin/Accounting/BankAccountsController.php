@@ -98,6 +98,7 @@ class BankAccountsController extends AccountingController
             'active_accounts' => $cards->where('is_active', true)->count(),
             'recent_transactions_count' => $recentCount,
             'plaid_configured' => app(\Crater\Services\Accounting\PlaidClient::class)->configured(),
+            'plaid_managed_by_tuc_now' => app(\Crater\Services\Accounting\PlaidClient::class)->managedByHub(),
             'accounts' => $cards,
         ]);
     }

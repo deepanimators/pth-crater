@@ -2,6 +2,7 @@
 
 namespace Modules\GstCompliance\Gsp;
 
+use Crater\Support\Modules\HubCredentialClient;
 use Illuminate\Http\Client\ConnectionException;
 
 /**
@@ -32,7 +33,8 @@ class GspGateway
      */
     public function call(int $companyId, string $gstin, callable $op): array
     {
-        $creds = $this->store->credentials($companyId, $gstin);
+        // Hub-managed credentials first (MARKETPLACE_CREDENTIALS_ENABLED); else the per-company row.
+        $creds = $this->hubCredentials($companyId, $gstin) ?: $this->store->credentials($companyId, $gstin);
         if (! $creds) {
             throw new GspException(GspException::PERMANENT, 'No GSP credentials are configured for GSTIN '.$gstin.'.');
         }
@@ -71,8 +73,23 @@ class GspGateway
         }
     }
 
+    public function hubCredentials(int $companyId, string $gstin): ?GspCredentials
+    {
+        $hub = app(HubCredentialClient::class);
+        if (! $hub->enabled() || ! $hub->proxyUrl('gsp') || ! ($token = $hub->token('e-invoicing', $companyId, ['irn', 'eway']))) {
+            return null;
+        }
+
+        return new GspCredentials($companyId, $gstin, 'hub', false, ['service_token' => $token]);
+    }
+
     public function session(GspCredentials $creds, GspClient $client, bool $forceRefresh = false): GspSession
     {
+        if ($creds->provider === 'hub') {
+            // Short-lived service token minted by the hub: no local token cache, no vendor login.
+            return new GspSession($creds, new GspToken((string) $creds->secret('service_token'), time() + 120));
+        }
+
         $skew = (int) config('gst_compliance.token_skew_seconds', 120);
         $token = $forceRefresh ? null : $this->store->token($creds->companyId, $creds->gstin);
 
