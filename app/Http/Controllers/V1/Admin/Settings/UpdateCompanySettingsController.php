@@ -82,6 +82,10 @@ class UpdateCompanySettingsController extends Controller
             return false;
         }
 
+        if (\Crater\Support\Modules\MarketplaceSettings::isReserved($key)) {
+            return false;
+        }
+
         foreach (config('company_settings.reserved_prefixes', []) as $prefix) {
             if (str_starts_with($key, $prefix)) {
                 return false;

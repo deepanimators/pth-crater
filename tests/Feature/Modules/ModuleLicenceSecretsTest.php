@@ -79,14 +79,19 @@ class ModuleLicenceSecretsTest extends PlatformTestCase
         $this->assertSame(402, $this->apiAs($this->userB, 2, 'GET', '/api/v1/accounting/accounts')->getStatusCode(), 'company setting must not unlock a module');
     }
 
-    public function test_BUG_company_settings_endpoint_accepts_arbitrary_keys_including_marketplace_prefix()
+    public function test_company_settings_endpoint_rejects_reserved_and_unknown_keys()
     {
         $this->grandfather([1]);
-        $this->apiAs($this->userB, 2, 'POST', '/api/v1/company/settings', ['settings' => ['marketplace_license_token' => 'EVIL']]);
-        if (\DB::table('company_settings')->where('option', 'marketplace_license_token')->exists()) {
-            $this->markTestSkipped('BUG (low): POST /company/settings stores any key, incl. reserved marketplace_* names, in company_settings (no allow-list). Not exploitable for unlocking because the gate reads the global settings table only.');
+        foreach (['marketplace_license_token', 'marketplace_anything_new', 'not_a_known_company_setting'] as $key) {
+            $res = $this->apiAs($this->userB, 2, 'POST', '/api/v1/company/settings', ['settings' => [$key => 'EVIL']]);
+            $this->assertSame(422, $res->getStatusCode(), $key);
+            $this->assertFalse(\DB::table('company_settings')->where('option', $key)->exists(), "$key must not be stored");
         }
-        $this->assertTrue(true);
+        // one bad key rejects the whole request: nothing is partially applied
+        $res = $this->apiAs($this->userB, 2, 'POST', '/api/v1/company/settings', ['settings' => ['language' => 'en', 'marketplace_x' => '1']]);
+        $this->assertSame(422, $res->getStatusCode());
+        // a known preference still saves
+        $this->assertSame(200, $this->apiAs($this->userB, 2, 'POST', '/api/v1/company/settings', ['settings' => ['language' => 'en']])->getStatusCode());
     }
 
     public function test_editing_module_tables_directly_cannot_unlock_module()
