@@ -1,0 +1,4 @@
+;!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="d0646810-00b1-4b6c-98d2-c0d66819352b",e._sentryDebugIdIdentifier="sentry-dbid-d0646810-00b1-4b6c-98d2-c0d66819352b")}catch(e){}}();
+const o=r=>{const t=Number(r);return isFinite(t)?Math.round(Number(t.toPrecision(15))):0},m=(r,t)=>o((Number(r)||0)*(Number(t)||0)),b=(r,t,e)=>t==="percentage"?o(r*(Number(e)||0)/100):Math.min(r,o(Number(e)||0)),i=(r,t,e=!1,u=0)=>{const s=Number(t)||0,n=Number(r)||0;return!n||!s?0:o((e?n+(Number(u)||0):n)*s/100)},l=(r,t)=>{const e=r.map(n=>Number(n)||0),u=e.reduce((n,a)=>n+a,0);if(u<=0||t===u)return e;let s=0;return e.map((n,a)=>{const c=a===e.length-1?t-s:o(n*t/u);return s+=c,c})};export{i as a,b as d,m as l,o as r,l as t};
+
+//# debugId=d0646810-00b1-4b6c-98d2-c0d66819352b
