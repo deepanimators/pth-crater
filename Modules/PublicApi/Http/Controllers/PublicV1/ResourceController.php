@@ -339,6 +339,7 @@ class ResourceController extends Controller
         $form->setContainer(app())->setRedirector(app('redirect'));
         $form->setUserResolver($request->getUserResolver());
         $form->headers->set('company', (string) $this->companyId($request)); // initialize() rebuilds headers from server vars
+        $form->attributes->set('totals_source', 'public_api'); // G1: DocumentTotalsRecomputer log label (the same recompute runs for public API writes)
         $form->validateResolved();
 
         return $form;

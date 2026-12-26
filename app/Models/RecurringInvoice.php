@@ -351,15 +351,30 @@ class RecurringInvoice extends Model
             $newInvoice = \Crater\Support\BillOfSupply::strip($newInvoice);
         }
 
+        $this->load('items.taxes');
+        $genItems = $noTax ? \Crater\Support\BillOfSupply::stripItems($this->items->toArray()) : $this->items->toArray();
+        $genTaxes = (! $noTax && $this->taxes()->exists()) ? $this->taxes->toArray() : [];
+
+        // G1: the generated invoice goes through the same server-side recompute as a saved one (off | warn | enforce)
+        $check = \Crater\Services\Documents\DocumentTotalsRecomputer::apply(
+            'invoice',
+            (int) $this->company_id,
+            $newInvoice,
+            $genItems,
+            $genTaxes,
+            ['create' => true, 'source' => 'recurring']
+        );
+        $newInvoice = array_intersect_key($check['data'], $newInvoice);
+
         $invoice = Invoice::create($newInvoice);
+        \Crater\Services\Documents\DocumentTotalsRecomputer::report($check, $invoice, (int) $this->company_id);
         $invoice->unique_hash = Hashids::connection(Invoice::class)->encode($invoice->id);
         $invoice->save();
 
-        $this->load('items.taxes');
-        Invoice::createItems($invoice, $noTax ? \Crater\Support\BillOfSupply::stripItems($this->items->toArray()) : $this->items->toArray());
+        Invoice::createItems($invoice, $check['items']);
 
         if (! $noTax && $this->taxes()->exists()) {
-            Invoice::createTaxes($invoice, $this->taxes->toArray());
+            Invoice::createTaxes($invoice, $check['taxes']);
         }
 
         if ($this->fields()->exists()) {

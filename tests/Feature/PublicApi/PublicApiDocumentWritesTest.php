@@ -222,4 +222,31 @@ class PublicApiDocumentWritesTest extends PublicApiTestCase
         $this->postJson('/api/public/v1/payments', [], $h + $this->idem('v3'))->assertStatus(422)->assertJsonPath('error.code', 'validation_failed');
         $this->assertSame(0, DB::table('invoices')->count() + DB::table('estimates')->count() + DB::table('payments')->count());
     }
+
+    public function test_public_api_writes_use_the_server_side_totals_recompute(): void
+    {
+        $lines = [];
+        \Crater\Services\Documents\DocumentTotalsRecomputer::$logger = function ($l) use (&$lines) {
+            $lines[] = $l;
+        };
+        $customer = $this->customerFor($this->companyA, 'Recompute Co');
+        $h = $this->writeKey();
+        $body = $this->invoiceBody($customer->id, ['total' => 99999]); // sub_total 20000, no tax: the right total is 20000
+
+        // default (warn): stored as sent, logged with the public_api source
+        $r = $this->postJson('/api/public/v1/invoices', $body, $h + $this->idem('rc1'))->assertStatus(201);
+        $this->assertSame(99999, (int) DB::table('invoices')->where('id', $r->json('data.id'))->value('total'));
+        $this->assertCount(1, $lines);
+        $this->assertSame('public_api', json_decode(substr($lines[0], 17), true)['source']);
+
+        // enforce: the server total wins, on create and on update
+        \Crater\Models\CompanySetting::setSettings(['totals_recompute' => 'enforce'], $this->companyA->id);
+        $r2 = $this->postJson('/api/public/v1/invoices', $body, $h + $this->idem('rc2'))->assertStatus(201);
+        $this->assertSame(20000, (int) DB::table('invoices')->where('id', $r2->json('data.id'))->value('total'));
+        $this->assertSame(20000, (int) DB::table('invoices')->where('id', $r2->json('data.id'))->value('due_amount'));
+        $this->putJson('/api/public/v1/invoices/'.$r2->json('data.id'), $body, $h)->assertOk();
+        $this->assertSame(20000, (int) DB::table('invoices')->where('id', $r2->json('data.id'))->value('total'));
+
+        \Crater\Services\Documents\DocumentTotalsRecomputer::$logger = null;
+    }
 }

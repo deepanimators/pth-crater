@@ -3,7 +3,7 @@
 Status: verified on sqlite / jest / vitest only (no production database, no GSP). Branch `worktree-agent-a79b0696efe4bd96a`.
 Question asked: does the GST computation TUC Book shows while typing (web and mobile), recomputes on the server, posts to the
 ledger and reports in GSTR-1/3B match how Tally Prime does it? Short answer: **it did not in six places; all six are
-fixed, seven items remain (section 6)**.
+fixed. Follow-up round (section 9): G1, G4 and G5 are closed, G3 is prepared (migration written, NOT run); G2, G6 and G7 stay open (section 6)**.
 
 ## 1. Method
 
@@ -29,10 +29,11 @@ fixed, seven items remain (section 6)**.
 | Web bill | `resources/scripts/helpers/bill-totals.js` | same spec |
 | Mob item / Mob doc | `mobile/src/screens/items/create-item/create-item.js` (class methods) + `mobile/src/components/final-amount/final-amount-calculation.js` | `mobile/__tests__/tally-gst-cases.test.js` |
 
-Important architectural fact: **the invoice and estimate save path on the server does not recompute anything.**
+Important architectural fact (as found; closed by G1, section 9): **the invoice and estimate save path on the server did not recompute anything.**
 `InvoicesRequest` / `Invoice::createInvoice` store the totals, item taxes and tax amounts the client sends. So for invoices the
-web and mobile calculators ARE the calculation; only bills / vendor estimates (`BillCalculator`) and service-API documents
-(`GstInvoiceCalculator`) are recomputed server-side. See remaining item G1.
+web and mobile calculators were the calculation; only bills / vendor estimates (`BillCalculator`) and service-API documents
+(`GstInvoiceCalculator`) were recomputed server-side. Since section 9 the invoice / estimate / recurring / public-API paths run
+`DocumentTotalsRecomputer` (off | warn | enforce).
 
 ## 2. Tally rules and sources
 
@@ -111,8 +112,8 @@ single rate, tax-inclusive input has no engine); **DEV** = documented deviation 
 | 48 | `edge_fractional_qty_price` | pass | pass | **DEV** | pass | pass | pass | pass | pass | pass | pass |
 | 49 | `incl_simple` | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | 50 | `incl_rounding` | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| 51 | `credit_note_intra` | n/a | n/a | n/a | pass | **DEV** | n/a | n/a | n/a | n/a | n/a |
-| 52 | `credit_note_inter_unreg_large` | n/a | n/a | n/a | pass | **DEV** | n/a | n/a | n/a | n/a | n/a |
+| 51 | `credit_note_intra` | n/a | n/a | n/a | pass | pass | n/a | n/a | n/a | n/a | n/a |
+| 52 | `credit_note_inter_unreg_large` | n/a | n/a | n/a | pass | pass | n/a | n/a | n/a | n/a | n/a |
 
 Totals after the fixes (engine runs / pass):
 
@@ -122,7 +123,7 @@ Totals after the fixes (engine runs / pass):
 | Bill doc | 38 | 38 | 0 |
 | Svc | 36 | 29 | 7 |
 | Ledger | 50 | 50 | 0 |
-| GSTR-1 | 50 | 48 | 2 |
+| GSTR-1 | 50 | 50 | 0 |
 | Web item | 48 | 48 | 0 |
 | Web doc | 38 | 38 | 0 |
 | Web bill | 46 | 46 | 0 |
@@ -171,15 +172,15 @@ Regression tests added: `tests/Unit/Gst/TallyReferenceTest.php` (208 data-driven
 
 | # | Item | Why it remains |
 |---|---|---|
-| G1 | **Invoice/estimate server save trusts client totals** (no recomputation, unlike bills/service API). A buggy or old client (old mobile builds, API users) can still store numbers that differ from Tally. | Real fix = a server calculator for invoices behind a verify-then-warn rollout; large, touches every client, deploy-risk on production. Recommended next step: run `BillCalculator`-style recompute in warn-only mode on save and log mismatches. |
+| G1 | ~~Invoice/estimate server save trusts client totals~~ **CLOSED (section 9.1).** | `DocumentTotalsRecomputer`, mode `warn` by default; flip to `enforce` after a week of clean logs. |
 | G2 | `GstInvoiceCalculator` (service API / Hub) rounds the line's total tax and splits CGST = floor(tax/2), SGST = remainder, so CGST and SGST differ by 1 paisa on odd totals (7 corpus cases: `intra_3_gold`, `multi_rate_intra`, `roundoff_down`, `roundoff_up`, `edge_half_paise`, `edge_odd_paise_split`, `edge_fractional_qty_price`). Tally rounds each component, and the e-invoice builder requires CGST = SGST. | It is the shared contract `docs/fixtures/gst-cases.json`, asserted by the Hub repository too; changing one side breaks the other. Needs a joint change (Hub + TUC Book + fixture). The deviation list is pinned in `TallyReferenceTest::$knownServiceDeviations` so it cannot drift silently. |
-| G3 | `tax_types.percent` / `taxes.percent` are `decimal(5,2)`: a 0.25% intra-state rate needs CGST 0.125 + SGST 0.125 and cannot be stored (becomes 0.13 + 0.13 = 0.26%). Case `intra_025_diamond` passes only because sqlite has no precision limit. | Needs DDL on production (migration `decimal(10,4)` like the purchases tables already use): backup + owner action per CLAUDE.md. Not run. |
-| G4 | GSTR-1 has no credit/debit notes (CDNR / CDNUR / table 9), documents issued (13), amendments, advances (11), e-commerce (14/15). The ledger side of credit notes is correct (cases 51-52). | Feature work (flagged in `Gstr1Service::build` `not_included`). |
-| G5 | `config('gst.hsn_min_digits')` is declared but never enforced; no turnover-based 4/6 digit check. | Needs the company's turnover band; product decision. |
+| G3 | **PREPARED, NOT RUN (section 9.3).** `tax_types.percent` / `taxes.percent` are `decimal(5,2)` on production: 0.125% cannot be stored yet. | The migration `2026_12_30_000000_widen_tax_percent_columns.php` exists, idempotent and sqlite-safe; the owner must apply it with a backup on the unpooled host. |
+| G4 | **CLOSED for GSTR-1 (section 9.2):** CDNR / CDNUR (9B) and netting into B2CS / nil. Still absent: documents issued (13), amendments, advances (11), e-commerce (14/15); GSTR-3B 3.1 does not yet net notes. | 3B netting and tables 11/13/14/15 are separate features. |
+| G5 | **CLOSED (section 9.4):** HSN minimum digits by turnover is a non-blocking warning (GSTR-1 export issues, free report, item save). | Needs the company setting `gst_aggregate_turnover`; unknown turnover falls back to 4 digits. |
 | G6 | Per-line vs per-ledger rounding of Tally is unverified (rule R5). The app offers both; if Tally turns out to round only the ledger total even for multi-rate item invoices, item mode would differ by 1-2 paise on edge cases. | Needs a real Tally Prime session to confirm. |
 | G7 | Pre-existing flaky test: `tests/frontend/specs/router.spec.js` times out (5 s) on first import when the whole frontend suite runs in parallel; passes alone (4 or 5 of 5; the first test occasionally hits the 5 s cold-start timeout). Unrelated to these changes. | Not touched. |
 
-## 7. GST features Tally Prime has that TUC Book lacks
+## 7. GST features Tally Prime has that TUC Book lacks (credit/debit notes in GSTR-1 now exist, section 9.2)
 
 * Tax-inclusive rate entry (MRP / "Rate inclusive of tax") with first-ledger allocation (R7).
 * Invoice round-off ledger (nearest rupee, Normal/Upward/Downward, limit); the ledger posting already books a difference to account 4950, but no calculator produces one.
@@ -187,7 +188,7 @@ Regression tests added: `tests/Unit/Gst/TallyReferenceTest.php` (208 data-driven
 * Cess on quantity / slab rates / cess on MRP; only ad valorem cess as an ordinary tax type.
 * Per-item HSN/GST rate master with effective-dated rates, and automatic CGST/SGST vs IGST ledger choice inside the voucher (the app only suggests, `GstTaxEngine`).
 * Overriding the assessable value on a voucher.
-* GSTR-1: credit/debit notes, advances (11), documents issued (13), amendments, B2B/B2C HSN split, e-commerce tables; GSTR-3B inward reverse-charge (the report says `reverse_charge_inward_not_computed`).
+* GSTR-1: advances (11), documents issued (13), amendments, B2B/B2C HSN split, e-commerce tables; GSTR-3B inward reverse-charge (the report says `reverse_charge_inward_not_computed`).
 * Reverse-charge purchase self-invoice and RCM liability/ITC accounting; ITC eligibility/blocked-credit (s.17(5)) classification on purchases beyond the manual `itc_eligible` flag; ITC reversal rules (Rule 42/43).
 * GST on advance receipts and their adjustment; TCS under GST (s.52) and TDS under GST (s.51) vouchers (TDS income-tax exists separately).
 * Place-of-supply rules for services (s.12/13 IGST Act); the app decides only by recipient state / SEZ / overseas.
@@ -206,3 +207,160 @@ Set `TALLY_RESULTS_FILE=<path>` to get one JSON line per engine/case (how the ma
 Suites run to prove no regression: `tests/Unit/Gst` (239 tests incl. the new 208), `tests/Unit/GstCompliance` (109),
 `tests/Unit/Generated` (124), `tests/Unit/Ledger` (21), `tests/Feature/Modules/PurchasesTest.php` (16), frontend vitest (387 of 388;
 the one non-passing is the router cold-start timeout G7), mobile jest (185/185).
+
+## 9. Follow-up round: closing G1, G3 (prepared), G4, G5
+
+Branch `worktree-agent-a25619687369e26b2`, built on master 5688b84f. sqlite / vitest / jest only: no production database, no
+Vercel, no GSP, nothing pushed, no `public/build` rebuild, no migration run.
+
+### 9.1 G1: server-side recompute of invoice and estimate totals
+
+`app/Services/Documents/DocumentTotalsRecomputer.php` is the single source of truth. It does not re-implement the arithmetic: it
+feeds the verified `BillCalculator` (integer minor units; line = round(qty x price) - item discount; document discount apportioned to
+the lines by value, last line takes the remainder; every tax ledger rounded on its own; per-item or document-level tax; compound on
+base + simple taxes; tax-inclusive entry is OFF). The web `gst-math.js` and the mobile `final-amount-calculation.js` implement the
+same rules and are pinned to it by the consistency test (9.5). Fixed discounts arrive in MAJOR units from the forms and are converted;
+percentages are used as is. A Bill of Supply customer never carries tax (item and document taxes removed, total = sub_total - discount).
+
+Where it runs (always before the document is written, never touching a document number):
+
+| Path | Hook | Notes |
+|---|---|---|
+| Web / mobile invoice create + update | `Invoice::createInvoice` / `updateInvoice` | update uses the recomputed total for the "total below paid amount" check and the due-amount delta |
+| Web / mobile estimate create + update | `Estimate::createEstimate` / `updateEstimate` | enforce pushes the server items/taxes into the request before `createItems` |
+| Recurring invoice generator (cron) | `RecurringInvoice::createInvoice` | the template's stale totals are recomputed when the invoice is generated |
+| Public API writes (`POST/PUT /api/public/v1/invoices` and `estimates`) | the same model methods; log source `public_api` | no separate code path |
+| Service API (`POST /service/v1/invoices`) | `InvoiceService::create`, **warn-only always** (`never_enforce`) | it already recomputes with `GstInvoiceCalculator` and rejects drift with 422 `total_mismatch`; the Hub contract (G2) differs by 1 paisa on odd tax totals, so the shared recomputer must not overwrite it. It only logs |
+
+Mode: company setting `totals_recompute`, else env `TOTALS_RECOMPUTE` (config `gst.totals_recompute`), default **warn**; an invalid value is ignored (company) or treated as warn (env).
+
+| Mode | Behaviour |
+|---|---|
+| `off` | nothing |
+| `warn` | client figures are saved as sent; a mismatch is logged with `error_log`, one line `TOTALS_RECOMPUTE {json}`: event, mode, applied, kind (invoice/estimate), source (web / public_api / recurring / service_api), company_id, document_id, document_number, client and server sub_total / discount_val / tax / total, delta, per-row and per-tax differences |
+| `enforce` | `sub_total, discount_val, tax, total` (+ `base_*`, and `due_amount` on create), item `total / discount_val / tax` and every tax `amount / percent` are overwritten with the server values; the client's ids and names are kept |
+
+Safety: the recompute is wrapped; any exception is logged as `recompute_failed` and the client figures are kept (a save never fails
+because of it). A document with item taxes AND document taxes (a shape no client produces) is reported as
+`mixed_item_and_document_taxes` and never rewritten. Existing documents are untouched until a user edits and saves them.
+
+**Rollout (production, Vercel Hobby: no rollback, so go slowly)**
+1. Deploy with the default (`warn`). Nothing changes for users.
+2. For one week read the Vercel runtime logs for `TOTALS_RECOMPUTE`. Each line names the company, document and source. Expected noise: very old
+   mobile builds (before this round's calculator fixes), API users that send their own totals, per-item-tax documents with a document discount
+   (the old web code taxed the undiscounted value: the logged delta is the over-tax). Triage by `source`.
+3. When the week is clean (or every remaining mismatch is understood), set `TOTALS_RECOMPUTE=enforce` in Vercel (applies to deployments built
+   afterwards: redeploy) or per company with the `totals_recompute` company setting (companies 1 and 2 first).
+4. The service API stays on warn. To silence a company: `off`. Rollback is a settings change (`warn` / `off`); the company setting needs no deploy.
+
+Evidence: `tests/Unit/Gst/DocumentTotalsRecomputerTest.php` (13 tests: off / warn log fields / enforce overwrite / due amount / base_* / Bill of
+Supply / document taxes per ledger / discount units / mixed shape / failure safety / service API never enforced / mode resolution),
+`tests/Feature/Api/DocumentTotalsRecomputeApiTest.php` (6 tests on the real controllers with the full sqlite migrations: warn default and its log,
+enforce on invoice create + update, estimates, off, silent when consistent, recurring generator) and
+`PublicApiDocumentWritesTest::test_public_api_writes_use_the_server_side_totals_recompute`. The Feature/ServiceApi suite needs the Neon test
+branch and was skipped here (66 skipped): the service API hook is syntax-checked and its recompute call is covered by the `never_enforce` unit test only.
+
+### 9.2 G4: GSTR-1 credit and debit notes (table 9B)
+
+`app/Services/Gst/GstNotesReader.php` reads the notes the ledger already posts (`sales_notes`, `sales_note_items`, `sales_note_taxes`: the note's own
+recipient GSTIN, place of supply, original invoice id / number / date, `pre_gst`) and `Gstr1Service` places each one:
+
+| Recipient / original invoice | Where | Sign |
+|---|---|---|
+| registered (GSTIN on the note, the customer, or the original invoice) | **CDNR** `cdnr[].ctin` / `nt[]` | positive, `ntty` C or D |
+| unregistered, original invoice reported as **B2CL** | **CDNUR** typ `B2CL` (with `pos`) | positive |
+| unregistered, original invoice is an **export** (or the customer is overseas) | **CDNUR** typ `EXPWP` (IGST charged) / `EXPWOP` | positive |
+| unregistered, original invoice is **B2CS** | no CDNUR row: **netted into B2CS table 7** of the period the note is dated in | credit = negative, debit = positive |
+| unregistered, tax-free note (Bill of Supply / nil) | netted into the **nil / exempt table 8** | same |
+| no original invoice recorded | classified by the note itself: inter-state above the B2CL limit (date-aware, 2.5 lakh before 1-Aug-2024) -> CDNUR B2CL, else B2CS | warning `note_without_original_invoice` |
+
+Fields per note: `ntty` C/D, `nt_num`, `nt_dt` (dd-mm-yyyy), `val` (note value), `pos`, `rchrg`, `inv_typ`, `p_gst` Y/N, `inum` and `idt` of the
+original invoice, `itms[].itm_det` one entry per GST rate with `txval`, `iamt`, `camt`, `samt`, `csamt`. Note numbers longer than 16 characters
+are shortened like invoice numbers. The value / tax split is exact: the note's `taxable_value` is allocated over its lines by value, item-level
+taxes are taken exactly and note-level taxes pro rata (the invoice rule). Amounts are converted with the note's `exchange_rate`. With several
+GSTINs, notes are filtered by `supplier_gstin`.
+
+Reading of the rule and its source: GSTR-1 instructions on the GST portal (table 7: B2CS values are net of debit/credit notes; table 9B: CDNUR is
+limited to B2CL invoices and exports), s.34 CGST Act and Rule 53 CGST Rules. **The portal instructions were not fetched here** (no portal access):
+the placement is the standard reading and is flagged for CA review. Netting a tax-free note in table 8 applies the same reading to table 8 and is
+the least certain part. JSON key names follow the same unverified offline-tool schema as the rest of the file (see the `GstrJsonExporter` header).
+
+Validation list (`GstrJsonExporter::validateGstr1`): `invalid_note_type`, `invalid_note_number`, `invalid_date_format`, `invalid_pre_gst_flag`,
+`missing_original_invoice` (inum / idt), `invalid_amount`, `invalid_pos`, `invalid_cdnur_type`, `invalid_rate`, `no_items`, `invalid_gstin` (ctin),
+with JSON paths such as `cdnr[0].nt[1].inum`. B2CS rows may now be negative; the validator allows that for table 7 only.
+
+The free report (`GET /gst/reports/gstr1`, summary and `format=json`) returns `cdnr`, `cdnur` and `note_totals`; `not_included` no longer lists
+`credit_debit_notes`. Tally cases 51 and 52 now pass the GSTR-1 engine (CDNR for the registered case, CDNUR B2CL for the unregistered B2CL case).
+Not done: GSTR-3B 3.1 still sums invoices only. The ledger is correct, but the 3B/GSTR-1 reconciliation shows the notes as a difference until 3B nets them.
+
+Evidence: `tests/Unit/Gst/CreditDebitNotesGstr1Test.php` (9 tests), `tests/Unit/GstCompliance/NotesAndHsnExportTest.php` (export JSON and validator),
+and the two note cases in `TallyReferenceTest`.
+
+### 9.3 G3 (prepared, NOT run): decimal(5,2) -> decimal(7,3) for tax percents
+
+`database/migrations/2026_12_30_000000_widen_tax_percent_columns.php` widens `tax_types.percent` and `taxes.percent` to `numeric(7,3)` (0.125 fits,
+100.000 still fits). Postgres only; sqlite and other drivers are a no-op; idempotent (a column already numeric with precision >= 7 and scale >= 3,
+or unconstrained, is skipped); `SET LOCAL lock_timeout = '5s'` inside the migration transaction; no `down()` (narrowing would round the rates).
+
+**Before it is applied (owner action, CLAUDE.md "Database rules")**: take a backup (`backup_neon.py` -> `~/Backups/pth-crater/`), connect through
+the **unpooled** host (`DATABASE_URL_UNPOOLED`), run off-peak once idle-in-transaction sessions are gone, then clear stale pgbouncer plans (lists
+fail with "cached plan must not change result type" otherwise). Changing the scale rewrites the tables: `taxes` has one row per tax per document,
+allow a few seconds per 100k rows. Verify with
+`SELECT table_name, numeric_precision, numeric_scale FROM information_schema.columns WHERE table_name IN ('tax_types','taxes') AND column_name='percent'`.
+Until it runs, a 0.125 rate is stored as 0.13 on Postgres. Note `php artisan migrate` would pick this file up like any other: do not run a blanket
+migrate on production before the backup.
+
+Money check: a percent is never money. Code that touches percents was reviewed: the models cast `percent` to `float` (`TaxType`, `Tax`, `BillTax`,
+`SalesNoteTax`, `ExpenseTax`; exact for 0.125 / 0.25); `BillCalculator` and the recomputer use `(float) percent`; the purchase / note / expense
+tables are already `decimal(10,4)`. Two places rounded a percent to 2 decimals and now use 3: `PlaceOfSupply::components` (0.25% gave 0.13 + 0.13)
+and the suggested tax-type name in `GstTaxEngine`. The tax-type tolerance `ABS(percent - rate) < 0.005` still matches a stored 0.13 against 0.125.
+Not changed (needs a web rebuild with the pinned toolchain): the web tax-type modal input has `precision: 2`, so 0.125 cannot be typed in the UI
+yet; the API accepts it.
+
+Evidence (`tests/Unit/Gst/TaxPercentWideningTest.php`, sqlite): the decision table (`needsWidening`), `up()` is a repeatable no-op on sqlite, models
+round-trip 0.125 and 0.25, `PlaceOfSupply::components` gives 0.125 + 0.125, and 100,000.00 at 0.125% + 0.125% gives 125.00 + 125.00 = exactly
+0.25% (corpus case `intra_025_diamond`). sqlite cannot prove the Postgres truncation; that proof is the information_schema query above, after the migration.
+
+### 9.4 G5: HSN minimum digits by turnover
+
+`app/Support/Gst/HsnDigits.php`: 4 digits up to INR 5 crore aggregate turnover, 6 above (Notification 78/2020-CT; `config/gst.php` `hsn_min_digits`,
+`hsn_min_digits_above`, `hsn_turnover_limit` = 5,000,000,000 minor units). The company's turnover is the setting `gst_aggregate_turnover` in minor
+units (no UI for it yet); unknown turnover applies the lower bound. It is a **warning only**, never blocking:
+
+* GSTR-1 export issues list: `{path: hsn.data[i].hsn_sc, code: hsn_below_min_digits, severity: warning, message_key: gst.hsn_min_digits, params: {digits, have}}`;
+* free report `warnings[]`: `{code: hsn_below_min_digits, hsn, digits}`;
+* item save (`POST/PUT /items`): the normal response plus `warnings: [...]`; the web item store shows it as an info notification (visible after the next web build).
+
+The message `gst.hsn_min_digits` is translated in all 31 web locales and all 15 mobile locale files (`python3 scripts/i18n-check.py`: All locales
+complete). The mobile item screen does not display it yet (the key is there). Evidence: `NotesAndHsnExportTest` (boundary 5 crore / 5 crore + 1 paisa,
+export warning, free report) and `tests/Feature/Api/ItemHsnWarningApiTest.php`.
+
+### 9.5 Cross-check: web vs mobile vs server on 200 seeded random documents
+
+`scripts/gst-random-docs.py` (seed 20261227) writes `docs/fixtures/random-docs-200.json`: 200 invoices (1-5 lines, intra/inter, rates 0 / 0.25 / 3 / 5 /
+12 / 18 / 28, cess, fractional quantities, fixed and percentage item and document discounts, tiny and large amounts); 94 are single-rate and also run in
+per-ledger (document tax) mode, so 294 runs per engine. Expected values come from the exact-fraction reference of the Tally corpus. No feature flag:
+each engine is called directly.
+
+| Engine | Harness | Result |
+|---|---|---|
+| server `DocumentTotalsRecomputer::compute` | `tests/Unit/Gst/RandomDocsConsistencyTest.php` | 201 tests pass (294 runs) |
+| web `gst-math.js` + invoice store getters | `tests/frontend/specs/random-docs-consistency.spec.js` | 295 tests pass |
+| mobile item screen + `final-amount-calculation.js` | `mobile/__tests__/random-docs-consistency.test.js` | 295 tests pass |
+
+All three equal the same reference on every document, line, tax ledger, sub-total, discount, tax and total, so they are identical to each other.
+
+### 9.6 Behaviour changes (read before deploying)
+
+* Default `warn`: saves behave exactly as before; production gets `TOTALS_RECOMPUTE` log lines and a few extra `tax_types` selects per document save.
+* `enforce` (opt-in) overwrites the client's totals; an old client's wrong figure is replaced silently.
+* GSTR-1 now contains notes: CDNR / CDNUR sections appear and B2CS / nil rows can drop (credit notes net them) or turn negative. The invoice sections' totals are unchanged.
+* `PlaceOfSupply::components` returns 3 decimals (0.25% -> 0.125); every other slab is unchanged.
+* Item API responses gain a `warnings` array.
+* Nothing was run against Postgres; the migration is not applied; the web build is stale (item notification, tax-type precision) until rebuilt with the pinned toolchain.
+
+### 9.7 Still open
+
+* G2 (service API CGST/SGST 1-paisa split, shared Hub contract), G6 (per-line versus per-ledger needs a real Tally session), G7 (router test flake): unchanged, not touched.
+* GSTR-3B 3.1 netting of notes; GSTR-1 tables 11 / 13 / 14 / 15; web UI for `gst_aggregate_turnover`; mobile display of the HSN warning; the web tax-type input precision.
+* Feature/ServiceApi needs the Neon test branch (skipped here).

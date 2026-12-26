@@ -2092,6 +2092,7 @@
     "treatment_composition": "Schablonsystem",
     "treatment_overseas": "Utland (export)",
     "treatment_consumer": "Konsument",
-    "invalid_gstin": "Ange ett giltigt GSTIN"
+    "invalid_gstin": "Ange ett giltigt GSTIN",
+    "hsn_min_digits": "HSN/SAC-koden har färre än {digits} siffror. GST kräver minst {digits} siffror för din omsättning."
   }
 }

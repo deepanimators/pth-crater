@@ -2092,6 +2092,7 @@
     "treatment_composition": "طرح ترکیبی",
     "treatment_overseas": "خارج از کشور (صادرات)",
     "treatment_consumer": "مصرف‌کننده",
-    "invalid_gstin": "یک GSTIN معتبر وارد کنید"
+    "invalid_gstin": "یک GSTIN معتبر وارد کنید",
+    "hsn_min_digits": "کد HSN/SAC کمتر از {digits} رقم دارد. GST برای گردش مالی شما حداقل {digits} رقم لازم دارد."
   }
 }

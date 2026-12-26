@@ -2092,6 +2092,7 @@
     "treatment_composition": "Καθεστώς σύνθεσης",
     "treatment_overseas": "Εξωτερικό (εξαγωγή)",
     "treatment_consumer": "Καταναλωτής",
-    "invalid_gstin": "Εισαγάγετε έγκυρο GSTIN"
+    "invalid_gstin": "Εισαγάγετε έγκυρο GSTIN",
+    "hsn_min_digits": "Ο κωδικός HSN/SAC έχει λιγότερα από {digits} ψηφία. Ο GST απαιτεί τουλάχιστον {digits} ψηφία για τον κύκλο εργασιών σας."
   }
 }

@@ -918,6 +918,7 @@
     "appearance": "Weergave",
     "theme_light": "Licht",
     "theme_dark": "Donker",
-    "theme_system": "Systeem"
+    "theme_system": "Systeem",
+    "hsn_min_digits": "De HSN/SAC-code heeft minder dan {digits} cijfers. GST vereist voor uw omzet minstens {digits} cijfers."
   }
 }

@@ -2092,6 +2092,7 @@
     "treatment_composition": "Paušální režim",
     "treatment_overseas": "Zahraničí (export)",
     "treatment_consumer": "Spotřebitel",
-    "invalid_gstin": "Zadejte platné GSTIN"
+    "invalid_gstin": "Zadejte platné GSTIN",
+    "hsn_min_digits": "Kód HSN/SAC má méně než {digits} číslic. GST vyžaduje pro váš obrat alespoň {digits} číslic."
   }
 }

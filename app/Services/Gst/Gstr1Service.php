@@ -5,8 +5,9 @@ namespace Crater\Services\Gst;
 use Crater\Support\Gst\PlaceOfSupply;
 
 /**
- * GSTR-1 preparation: B2B, B2CL, B2CS, exports, nil/exempt (table 8) and HSN summary (table 12), built from issued
- * invoices. Credit/debit notes (CDNR/CDNUR) and "documents issued" (table 13) are NOT included yet.
+ * GSTR-1 preparation: B2B, B2CL, B2CS, exports, nil/exempt (table 8), credit/debit notes (CDNR / CDNUR, table 9B) and HSN
+ * summary (table 12), built from issued invoices and the notes posted in sales_notes (GstNotesReader decides where each note
+ * goes; notes of B2CS / nil invoices are netted into tables 7 / 8). "Documents issued" (table 13) is NOT included yet.
  *
  * `build()` returns an internal structure in minor units; `toPortalJson()` renders the offline-tool JSON.
  * The JSON key names follow the GST offline tool schema as remembered by the author and are NOT verified against the
@@ -93,6 +94,58 @@ class Gstr1Service
             }
         }
 
+        // ---- credit / debit notes (G4): CDNR, CDNUR, and netting into B2CS / nil
+        $cdnr = $cdnur = [];
+        $noteTotals = ['credit_notes' => 0, 'debit_notes' => 0, 'cdnr' => 0, 'cdnur' => 0, 'b2cs_adjusted' => 0, 'nil_adjusted' => 0];
+        foreach ((new GstNotesReader($this->ctx))->notes($from, $to) as $note) {
+            foreach ($note['warnings'] as $w) {
+                $warnings[] = ['invoice' => $note['number'], 'code' => $w];
+            }
+            if (strlen($note['number']) > 16) {
+                $warnings[] = ['invoice' => $note['number'], 'code' => 'invoice_number_shortened_for_portal'];
+            }
+            $noteTotals[$note['note_type'] === 'C' ? 'credit_notes' : 'debit_notes']++;
+            $sign = $note['note_type'] === 'C' ? -1 : 1;
+
+            switch ($note['section']) {
+                case 'cdnr':
+                    $cdnr[$note['ctin']][] = $note;
+                    $noteTotals['cdnr']++;
+                    break;
+                case 'cdnur':
+                    $cdnur[] = $note;
+                    $noteTotals['cdnur']++;
+                    break;
+                case 'nil_adjust':
+                    foreach ($note['lines'] as $l) {
+                        $key = $this->nilKey($note);
+                        $nil[$key] = $nil[$key] ?? ['sply_ty' => $key, 'nil_amt' => 0, 'expt_amt' => 0, 'ngsup_amt' => 0];
+                        $nil[$key][$l['nil_kind'] === 'exempt' ? 'expt_amt' : 'nil_amt'] += $sign * $l['taxable'];
+                    }
+                    $noteTotals['nil_adjusted']++;
+                    break;
+                default: // b2cs_adjust
+                    foreach ($note['lines'] as $l) {
+                        $k = $note['supply'].'|'.$note['pos'].'|'.number_format($l['rate'], 2, '.', '');
+                        $b2cs[$k] = $b2cs[$k] ?? ['sply_ty' => $note['supply'] === PlaceOfSupply::INTRA ? 'INTRA' : 'INTER', 'pos' => $note['pos'], 'rate' => $l['rate'],
+                            'taxable' => 0, 'iamt' => 0, 'camt' => 0, 'samt' => 0, 'csamt' => 0];
+                        $b2cs[$k]['taxable'] += $sign * $l['taxable'];
+                        foreach (['iamt', 'camt', 'samt', 'csamt'] as $f) {
+                            $b2cs[$k][$f] += $sign * $l[$f];
+                        }
+                    }
+                    $noteTotals['b2cs_adjusted']++;
+            }
+        }
+        ksort($cdnr);
+
+        // G5: HSN digits by aggregate turnover, a warning only
+        foreach ($hsn as $h) {
+            if ($w = \Crater\Support\Gst\HsnDigits::warning($h['hsn_sc'], $this->ctx->companyId)) {
+                $warnings[] = ['invoice' => '', 'code' => $w['code'], 'hsn' => $h['hsn_sc'], 'digits' => $w['params']['digits']];
+            }
+        }
+
         ksort($b2b);
         ksort($b2cl);
         ksort($b2cs);
@@ -107,16 +160,36 @@ class Gstr1Service
             'b2cl' => $b2cl,
             'b2cs' => array_values($b2cs),
             'exp' => $exp,
+            'cdnr' => $cdnr,
+            'cdnur' => $cdnur,
+            'note_totals' => $noteTotals,
             'nil' => array_values($nil),
             'hsn' => array_values($hsn),
             'totals' => $totals,
             'warnings' => $warnings,
             'invoices_considered' => count($invoices),
-            'not_included' => ['credit_debit_notes', 'documents_issued', 'amendments', 'advances_received', 'ecommerce_supplies'],
+            'not_included' => ['documents_issued', 'amendments', 'advances_received', 'ecommerce_supplies'],
         ];
     }
 
     // ------------------------------------------------------------------ HSN / nil
+
+    /** one entry per GST rate, as the portal wants note items (table 9B) */
+    private function noteLinesByRate(array $lines): array
+    {
+        $by = [];
+        foreach ($lines as $l) {
+            $k = number_format($l['rate'], 2, '.', '');
+            $by[$k] = $by[$k] ?? ['rate' => $l['rate'], 'taxable' => 0, 'iamt' => 0, 'camt' => 0, 'samt' => 0, 'csamt' => 0];
+            $by[$k]['taxable'] += $l['taxable'];
+            foreach (['iamt', 'camt', 'samt', 'csamt'] as $f) {
+                $by[$k][$f] += $l[$f];
+            }
+        }
+        ksort($by);
+
+        return array_values($by);
+    }
 
     private function nilKey(array $inv): string
     {
@@ -216,6 +289,27 @@ class Gstr1Service
         foreach ($data['b2cs'] as $row) {
             $json['b2cs'][] = ['sply_ty' => $row['sply_ty'], 'typ' => 'OE', 'pos' => $row['pos'], 'rt' => (float) $row['rate'],
                 'txval' => $r($row['taxable']), 'iamt' => $r($row['iamt']), 'camt' => $r($row['camt']), 'samt' => $r($row['samt']), 'csamt' => $r($row['csamt'])];
+        }
+
+        foreach ($data['cdnr'] ?? [] as $ctin => $list) {
+            $nt = [];
+            foreach ($list as $n) {
+                $nt[] = ['ntty' => $n['note_type'], 'nt_num' => $inum($n['number']), 'nt_dt' => $date($n['date']), 'val' => $r($n['total']),
+                    'pos' => $n['pos'], 'rchrg' => 'N', 'inv_typ' => $n['treatment'] === 'SEZ' ? (array_sum(array_column($n['lines'], 'iamt')) ? 'SEWP' : 'SEWOP') : 'R',
+                    'p_gst' => $n['pre_gst'] ? 'Y' : 'N', 'inum' => $inum($n['original_number']), 'idt' => $n['original_date'] ? $date($n['original_date']) : '',
+                    'itms' => $items($this->noteLinesByRate($n['lines']), true)];
+            }
+            $json['cdnr'][] = ['ctin' => $ctin, 'nt' => $nt];
+        }
+
+        foreach ($data['cdnur'] ?? [] as $n) {
+            $row = ['typ' => $n['cdnur_type'], 'ntty' => $n['note_type'], 'nt_num' => $inum($n['number']), 'nt_dt' => $date($n['date']), 'val' => $r($n['total']),
+                'p_gst' => $n['pre_gst'] ? 'Y' : 'N', 'inum' => $inum($n['original_number']), 'idt' => $n['original_date'] ? $date($n['original_date']) : ''];
+            if ($n['cdnur_type'] === 'B2CL') {
+                $row['pos'] = $n['pos'];
+            }
+            $row['itms'] = $items($this->noteLinesByRate($n['lines']), false); // CDNUR carries IGST only
+            $json['cdnur'][] = $row;
         }
 
         $byType = ['WPAY' => [], 'WOPAY' => []];

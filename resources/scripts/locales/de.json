@@ -2092,6 +2092,7 @@
     "treatment_composition": "Pauschalregelung",
     "treatment_overseas": "Ausland (Export)",
     "treatment_consumer": "Verbraucher",
-    "invalid_gstin": "Gültige GSTIN eingeben"
+    "invalid_gstin": "Gültige GSTIN eingeben",
+    "hsn_min_digits": "Der HSN/SAC-Code hat weniger als {digits} Stellen. GST verlangt für Ihren Umsatz mindestens {digits} Stellen."
   }
 }

@@ -918,6 +918,7 @@
     "appearance": "Apparence",
     "theme_light": "Clair",
     "theme_dark": "Sombre",
-    "theme_system": "Système"
+    "theme_system": "Système",
+    "hsn_min_digits": "Le code HSN/SAC compte moins de {digits} chiffres. La GST exige au moins {digits} chiffres pour votre chiffre d'affaires."
   }
 }

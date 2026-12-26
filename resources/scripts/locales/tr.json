@@ -2092,6 +2092,7 @@
     "treatment_composition": "Götürü sistem",
     "treatment_overseas": "Yurt dışı (ihracat)",
     "treatment_consumer": "Tüketici",
-    "invalid_gstin": "Geçerli bir GSTIN girin"
+    "invalid_gstin": "Geçerli bir GSTIN girin",
+    "hsn_min_digits": "HSN/SAC kodu {digits} haneden kısa. GST, cironuz için en az {digits} hane gerektirir."
   }
 }

@@ -51,7 +51,7 @@ class ItemsController extends Controller
 
         $item = Item::createItem($request);
 
-        return new ItemResource($item);
+        return (new ItemResource($item))->additional(['warnings' => $this->hsnWarnings($item)]);
     }
 
     /**
@@ -80,7 +80,7 @@ class ItemsController extends Controller
 
         $item = $item->updateItem($request);
 
-        return new ItemResource($item);
+        return (new ItemResource($item))->additional(['warnings' => $this->hsnWarnings($item)]);
     }
 
     /**
@@ -98,5 +98,13 @@ class ItemsController extends Controller
         return response()->json([
             'success' => true,
         ]);
+    }
+
+    /** G5: non-blocking HSN digit warning (4 digits up to INR 5 crore turnover, 6 above); [] when fine or no HSN */
+    protected function hsnWarnings(Item $item): array
+    {
+        $w = \Crater\Support\Gst\HsnDigits::warning($item->hsn_sac ?? null, (int) $item->company_id);
+
+        return $w ? [$w] : [];
     }
 }

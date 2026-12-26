@@ -2092,6 +2092,7 @@
     "treatment_composition": "Composition scheme",
     "treatment_overseas": "Overseas (export)",
     "treatment_consumer": "Consumer",
-    "invalid_gstin": "Enter a valid GSTIN"
+    "invalid_gstin": "Enter a valid GSTIN",
+    "hsn_min_digits": "The HSN/SAC code has fewer than {digits} digits. GST requires at least {digits} digits for your turnover."
   }
 }

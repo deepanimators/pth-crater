@@ -222,6 +222,95 @@ trait BuildsGstFixtures
         return $id;
     }
 
+    /** sales_notes / sales_note_items / sales_note_taxes as the real migration creates them (columns the GST reports read) */
+    protected function buildNoteSchema(): void
+    {
+        Schema::create('sales_notes', function ($t) {
+            $t->bigIncrements('id');
+            $t->unsignedInteger('company_id');
+            $t->unsignedBigInteger('customer_id');
+            $t->unsignedInteger('invoice_id')->nullable();
+            $t->string('note_type', 10);
+            $t->string('document_type', 20)->default('INVOICE');
+            $t->string('note_number', 100);
+            $t->date('note_date');
+            $t->string('place_of_supply', 2)->nullable();
+            $t->string('supplier_gstin', 15)->nullable();
+            $t->string('recipient_gstin', 15)->nullable();
+            $t->string('original_invoice_number', 100)->nullable();
+            $t->date('original_invoice_date')->nullable();
+            $t->boolean('pre_gst')->default(false);
+            $t->bigInteger('discount_val')->default(0);
+            $t->bigInteger('sub_total')->default(0);
+            $t->bigInteger('taxable_value')->default(0);
+            $t->bigInteger('tax')->default(0);
+            $t->bigInteger('total')->default(0);
+            $t->decimal('exchange_rate', 20, 6)->default(1);
+            $t->timestamps();
+        });
+        Schema::create('sales_note_items', function ($t) {
+            $t->bigIncrements('id');
+            $t->unsignedBigInteger('sales_note_id');
+            $t->unsignedInteger('company_id');
+            $t->unsignedInteger('item_id')->nullable();
+            $t->string('name');
+            $t->string('hsn_sac', 20)->nullable();
+            $t->string('unit_name')->nullable();
+            $t->decimal('quantity', 20, 4)->default(1);
+            $t->bigInteger('price')->default(0);
+            $t->bigInteger('discount_val')->default(0);
+            $t->bigInteger('tax')->default(0);
+            $t->bigInteger('total')->default(0);
+        });
+        Schema::create('sales_note_taxes', function ($t) {
+            $t->bigIncrements('id');
+            $t->unsignedBigInteger('sales_note_id');
+            $t->unsignedBigInteger('sales_note_item_id')->nullable();
+            $t->unsignedInteger('company_id');
+            $t->unsignedInteger('tax_type_id')->nullable();
+            $t->string('name');
+            $t->decimal('percent', 10, 4)->default(0);
+            $t->bigInteger('amount')->default(0);
+            $t->string('gst_component', 10)->default('OTHER');
+        });
+    }
+
+    /**
+     * @param  array  $items  [name, qty, price, hsn, [[taxName, percent, amount], ...]] (item-level taxes)
+     * @param  array  $taxes  note-level [[taxName, percent, amount], ...]
+     */
+    protected function note(int $id, string $number, string $date, int $customerId, ?int $invoiceId, string $type, array $items, array $taxes = [], int $discount = 0, array $extra = []): int
+    {
+        $sub = 0;
+        $taxSum = 0;
+        foreach ($items as $it) {
+            $sub += $it[1] * $it[2];
+            foreach ($it[4] ?? [] as $t) {
+                $taxSum += $t[2];
+            }
+        }
+        foreach ($taxes as $t) {
+            $taxSum += $t[2];
+        }
+        $net = $sub - $discount;
+
+        DB::table('sales_notes')->insert(array_merge(['id' => $id, 'company_id' => 1, 'customer_id' => $customerId, 'invoice_id' => $invoiceId, 'note_type' => $type,
+            'note_number' => $number, 'note_date' => $date, 'discount_val' => $discount, 'sub_total' => $sub, 'taxable_value' => $net, 'tax' => $taxSum,
+            'total' => $net + $taxSum, 'exchange_rate' => 1], $extra));
+        foreach ($items as $it) {
+            $iid = DB::table('sales_note_items')->insertGetId(['sales_note_id' => $id, 'company_id' => 1, 'name' => $it[0], 'quantity' => $it[1], 'price' => $it[2],
+                'total' => $it[1] * $it[2], 'hsn_sac' => $it[3]]);
+            foreach ($it[4] ?? [] as $t) {
+                DB::table('sales_note_taxes')->insert(['sales_note_id' => $id, 'sales_note_item_id' => $iid, 'company_id' => 1, 'name' => $t[0], 'percent' => $t[1], 'amount' => $t[2]]);
+            }
+        }
+        foreach ($taxes as $t) {
+            DB::table('sales_note_taxes')->insert(['sales_note_id' => $id, 'company_id' => 1, 'name' => $t[0], 'percent' => $t[1], 'amount' => $t[2]]);
+        }
+
+        return $id;
+    }
+
     /** Post journals for every non-draft invoice exactly like PostingService does. */
     protected function postLedger(): void
     {

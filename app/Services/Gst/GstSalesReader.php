@@ -31,20 +31,12 @@ class GstSalesReader
      */
     public function invoices(string $from, string $to): array
     {
-        $companyId = $this->ctx->companyId;
-
-        $query = DB::table('invoices')
-            ->leftJoin('customers', 'customers.id', '=', 'invoices.customer_id')
-            ->where('invoices.company_id', $companyId)
+        $query = $this->baseQuery()
             ->where('invoices.status', '!=', 'DRAFT')
             ->where('invoices.invoice_date', '>=', $from)
             ->where('invoices.invoice_date', '<=', $to)
             ->orderBy('invoices.invoice_date')
-            ->orderBy('invoices.id')
-            ->select('invoices.*', 'customers.name as customer_name', 'customers.document_type as customer_document_type')
-            ->selectRaw($this->customerColumn('customers', 'gstin', 'customer_gstin'))
-            ->selectRaw($this->customerColumn('customers', 'state_code', 'customer_state_code'))
-            ->selectRaw($this->customerColumn('customers', 'gst_treatment', 'customer_treatment'));
+            ->orderBy('invoices.id');
 
         if ($this->ctx->filterByGstin) {
             $query->whereIn('invoices.id', function ($q) {
@@ -58,7 +50,42 @@ class GstSalesReader
             });
         }
 
-        $invoices = $query->get();
+        return $this->hydrate($query->get());
+    }
+
+    /**
+     * The same normalised invoices for explicit ids (any date): used to find out where an invoice a credit/debit note
+     * refers to was reported (B2B / B2CL / B2CS / export). Never filters by status or period.
+     *
+     * @return array<int,array> keyed by invoice id
+     */
+    public function invoicesByIds(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        if (! $ids) {
+            return [];
+        }
+        $out = [];
+        foreach ($this->hydrate($this->baseQuery()->whereIn('invoices.id', $ids)->orderBy('invoices.id')->get()) as $inv) {
+            $out[$inv['id']] = $inv;
+        }
+
+        return $out;
+    }
+
+    private function baseQuery()
+    {
+        return DB::table('invoices')
+            ->leftJoin('customers', 'customers.id', '=', 'invoices.customer_id')
+            ->where('invoices.company_id', $this->ctx->companyId)
+            ->select('invoices.*', 'customers.name as customer_name', 'customers.document_type as customer_document_type')
+            ->selectRaw($this->customerColumn('customers', 'gstin', 'customer_gstin'))
+            ->selectRaw($this->customerColumn('customers', 'state_code', 'customer_state_code'))
+            ->selectRaw($this->customerColumn('customers', 'gst_treatment', 'customer_treatment'));
+    }
+
+    private function hydrate($invoices): array
+    {
         if ($invoices->isEmpty()) {
             return [];
         }
@@ -224,7 +251,7 @@ class GstSalesReader
     }
 
     /** Attach tax amounts + rate to the lines (item taxes exactly; invoice-level taxes pro rata, remainder on the last line). */
-    private function applyTaxes(array &$lines, array $taxes, bool $base): void
+    public function applyTaxes(array &$lines, array $taxes, bool $base): void
     {
         $marks = (array) config('gst.component_markers');
 

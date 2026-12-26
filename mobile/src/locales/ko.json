@@ -918,6 +918,7 @@
     "appearance": "화면 테마",
     "theme_light": "라이트",
     "theme_dark": "다크",
-    "theme_system": "시스템"
+    "theme_system": "시스템",
+    "hsn_min_digits": "HSN/SAC 코드가 {digits}자리 미만입니다. 귀사의 매출에는 GST상 최소 {digits}자리가 필요합니다."
   }
 }

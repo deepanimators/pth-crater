@@ -2092,6 +2092,7 @@
     "treatment_composition": "Koontiverojärjestelmä",
     "treatment_overseas": "Ulkomaat (vienti)",
     "treatment_consumer": "Kuluttaja",
-    "invalid_gstin": "Anna kelvollinen GSTIN"
+    "invalid_gstin": "Anna kelvollinen GSTIN",
+    "hsn_min_digits": "HSN/SAC-koodissa on alle {digits} numeroa. GST vaatii liikevaihdollesi vähintään {digits} numeroa."
   }
 }

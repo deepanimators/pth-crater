@@ -2092,6 +2092,7 @@
     "treatment_composition": "Regime di composizione",
     "treatment_overseas": "Estero (esportazione)",
     "treatment_consumer": "Consumatore",
-    "invalid_gstin": "Inserisci un GSTIN valido"
+    "invalid_gstin": "Inserisci un GSTIN valido",
+    "hsn_min_digits": "Il codice HSN/SAC ha meno di {digits} cifre. La GST richiede almeno {digits} cifre per il vostro fatturato."
   }
 }

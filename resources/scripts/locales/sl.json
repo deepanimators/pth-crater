@@ -2092,6 +2092,7 @@
     "treatment_composition": "Pavšalna shema",
     "treatment_overseas": "Tujina (izvoz)",
     "treatment_consumer": "Potrošnik",
-    "invalid_gstin": "Vnesite veljavni GSTIN"
+    "invalid_gstin": "Vnesite veljavni GSTIN",
+    "hsn_min_digits": "Koda HSN/SAC ima manj kot {digits} števk. GST za vaš promet zahteva vsaj {digits} števk."
   }
 }

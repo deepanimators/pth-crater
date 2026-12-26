@@ -918,6 +918,7 @@
     "appearance": "المظهر",
     "theme_light": "فاتح",
     "theme_dark": "داكن",
-    "theme_system": "النظام"
+    "theme_system": "النظام",
+    "hsn_min_digits": "رمز HSN/SAC يحتوي على أقل من {digits} أرقام. تتطلب ضريبة السلع والخدمات {digits} أرقام على الأقل لحجم مبيعاتك."
   }
 }

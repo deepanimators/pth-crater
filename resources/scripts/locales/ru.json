@@ -2092,6 +2092,7 @@
     "treatment_composition": "Упрощённая схема",
     "treatment_overseas": "Зарубежье (экспорт)",
     "treatment_consumer": "Потребитель",
-    "invalid_gstin": "Введите действительный GSTIN"
+    "invalid_gstin": "Введите действительный GSTIN",
+    "hsn_min_digits": "В коде HSN/SAC меньше {digits} цифр. GST требует не менее {digits} цифр для вашего оборота."
   }
 }

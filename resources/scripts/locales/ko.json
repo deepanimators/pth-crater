@@ -2147,6 +2147,7 @@
     "treatment_composition": "간이과세 제도",
     "treatment_overseas": "해외(수출)",
     "treatment_consumer": "소비자",
-    "invalid_gstin": "유효한 GSTIN을 입력하세요"
+    "invalid_gstin": "유효한 GSTIN을 입력하세요",
+    "hsn_min_digits": "HSN/SAC 코드가 {digits}자리 미만입니다. 귀사의 매출에는 GST상 최소 {digits}자리가 필요합니다."
   }
 }
