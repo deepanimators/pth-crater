@@ -46,14 +46,21 @@ class Payment extends Model implements HasMedia
         'exchange_rate' => 'float'
     ];
 
+    /** set (scoped, by PaymentService) while a service-API payment is created: its PDF renders lazily via the signed link */
+    public static $skipPdfJob = false;
+
     protected static function booted()
     {
         static::created(function ($payment) {
-            GeneratePaymentPdfJob::dispatch($payment);
+            if (! static::$skipPdfJob) {
+                GeneratePaymentPdfJob::dispatch($payment);
+            }
         });
 
         static::updated(function ($payment) {
-            GeneratePaymentPdfJob::dispatch($payment, true);
+            if (! static::$skipPdfJob) {
+                GeneratePaymentPdfJob::dispatch($payment, true);
+            }
         });
     }
 

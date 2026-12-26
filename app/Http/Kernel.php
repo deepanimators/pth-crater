@@ -78,6 +78,8 @@ class Kernel extends HttpKernel
         'customer-portal' => \Crater\Http\Middleware\CustomerPortalMiddleware::class,
         'module' => \Crater\Http\Middleware\EnsureModuleEnabled::class,
         'idempotent' => \Crater\Http\Middleware\IdempotencyKey::class,
+        'service-api' => \Crater\Http\Middleware\EnsureServiceApiEnabled::class,
+        'service-key' => \Crater\Http\Middleware\ServiceApiKeyAuth::class,
         'mfa' => \Crater\Http\Middleware\EnforceMfa::class,
         'read-only-role' => \Crater\Http\Middleware\EnsureReadOnlyRole::class,
     ];

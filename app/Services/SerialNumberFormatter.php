@@ -22,6 +22,9 @@ class SerialNumberFormatter
 
     private $company;
 
+    /** service API: ignore a request-supplied `format` (the number format is the company's, never the client's) */
+    private $companyFormatOnly = false;
+
     /**
      * @var string
      */
@@ -54,6 +57,13 @@ class SerialNumberFormatter
         if (isset($this->ob) && isset($this->ob->customer_sequence_number) && isset($this->customer) && $this->ob->customer_id == $this->customer->id) {
             $this->nextCustomerSequenceNumber = $this->ob->customer_sequence_number;
         }
+
+        return $this;
+    }
+
+    public function useCompanyFormatOnly()
+    {
+        $this->companyFormatOnly = true;
 
         return $this;
     }
@@ -97,7 +107,7 @@ class SerialNumberFormatter
             $settingKey = 'bill_of_supply_number_format';
         }
 
-        if (request()->has('format')) {
+        if (! $this->companyFormatOnly && request()->has('format')) {
             $format = request()->format;
         } else {
             $format = CompanySetting::getSetting(

@@ -403,7 +403,7 @@ class Invoice extends Model implements HasMedia
         }
 
         $data['due_amount'] = ($this->due_amount + $oldTotal);
-        $data['base_due_amount'] = $data['due_amount'] * $data['exchange_rate'];
+        $data['base_due_amount'] = (int) round($data['due_amount'] * $data['exchange_rate'], 0, PHP_ROUND_HALF_UP);
         $data['customer_sequence_number'] = $serial->nextCustomerSequenceNumber;
 
         // An unsent invoice moved to another customer takes that customer's number
@@ -519,10 +519,10 @@ class Invoice extends Model implements HasMedia
         foreach ($invoiceItems as $invoiceItem) {
             $invoiceItem['company_id'] = $invoice->company_id;
             $invoiceItem['exchange_rate'] = $exchange_rate;
-            $invoiceItem['base_price'] = $invoiceItem['price'] * $exchange_rate;
-            $invoiceItem['base_discount_val'] = $invoiceItem['discount_val'] * $exchange_rate;
-            $invoiceItem['base_tax'] = $invoiceItem['tax'] * $exchange_rate;
-            $invoiceItem['base_total'] = $invoiceItem['total'] * $exchange_rate;
+            $invoiceItem['base_price'] = (int) round($invoiceItem['price'] * $exchange_rate, 0, PHP_ROUND_HALF_UP);
+            $invoiceItem['base_discount_val'] = (int) round($invoiceItem['discount_val'] * $exchange_rate, 0, PHP_ROUND_HALF_UP);
+            $invoiceItem['base_tax'] = (int) round($invoiceItem['tax'] * $exchange_rate, 0, PHP_ROUND_HALF_UP);
+            $invoiceItem['base_total'] = (int) round($invoiceItem['total'] * $exchange_rate, 0, PHP_ROUND_HALF_UP);
 
             if (array_key_exists('recurring_invoice_id', $invoiceItem)) {
                 unset($invoiceItem['recurring_invoice_id']);
@@ -543,7 +543,7 @@ class Invoice extends Model implements HasMedia
                 foreach ($invoiceItem['taxes'] as $tax) {
                     $tax['company_id'] = $invoice->company_id;
                     $tax['exchange_rate'] = $invoice->exchange_rate;
-                    $tax['base_amount'] = $tax['amount'] * $exchange_rate;
+                    $tax['base_amount'] = (int) round($tax['amount'] * $exchange_rate, 0, PHP_ROUND_HALF_UP);
                     $tax['currency_id'] = $invoice->currency_id;
 
                     if (gettype($tax['amount']) !== "NULL" && ! (empty($tax['tax_type_id']) && empty($tax['name']))) {
@@ -569,7 +569,7 @@ class Invoice extends Model implements HasMedia
         foreach ($taxes as $tax) {
             $tax['company_id'] = $invoice->company_id;
             $tax['exchange_rate'] = $invoice->exchange_rate;
-            $tax['base_amount'] = $tax['amount'] * $exchange_rate;
+            $tax['base_amount'] = (int) round($tax['amount'] * $exchange_rate, 0, PHP_ROUND_HALF_UP);
             $tax['currency_id'] = $invoice->currency_id;
 
             if (gettype($tax['amount']) !== "NULL" && ! (empty($tax['tax_type_id']) && empty($tax['name']))) {
@@ -737,7 +737,7 @@ class Invoice extends Model implements HasMedia
     public function addInvoicePayment($amount)
     {
         $this->due_amount += $amount;
-        $this->base_due_amount = $this->due_amount * $this->exchange_rate;
+        $this->base_due_amount = (int) round($this->due_amount * $this->exchange_rate, 0, PHP_ROUND_HALF_UP);
 
         $this->changeInvoiceStatus($this->due_amount);
     }
@@ -745,7 +745,7 @@ class Invoice extends Model implements HasMedia
     public function subtractInvoicePayment($amount)
     {
         $this->due_amount -= $amount;
-        $this->base_due_amount = $this->due_amount * $this->exchange_rate;
+        $this->base_due_amount = (int) round($this->due_amount * $this->exchange_rate, 0, PHP_ROUND_HALF_UP);
 
         $this->changeInvoiceStatus($this->due_amount);
     }

@@ -58,7 +58,7 @@ class SalesNoteService
                 'settled_amount' => 0,
                 'unique_hash' => bin2hex(random_bytes(16)),
                 'creator_id' => $userId,
-            ]);
+            ] + (isset($data['external_ref']) ? ['external_ref' => (string) $data['external_ref']] : []));
 
             $this->writeLines($note, $header['calc'], $data);
 
@@ -180,7 +180,7 @@ class SalesNoteService
             throw new AccountingRuleException('Add at least one line.');
         }
 
-        $calc = BillCalculator::calculate($companyId, $data);
+        $calc = $this->calculate($companyId, $data);
 
         if ($calc['total'] <= 0) {
             throw new AccountingRuleException('The note total must be greater than zero.');
@@ -251,6 +251,12 @@ class SalesNoteService
         ];
 
         return ['note' => $note, 'calc' => $calc];
+    }
+
+    /** arithmetic hook: the service API (credit notes split pro-rata of an invoice) supplies exact precomputed figures */
+    protected function calculate(int $companyId, array $data): array
+    {
+        return BillCalculator::calculate($companyId, $data);
     }
 
     protected function writeLines(SalesNote $note, array $calc, array $data): void
