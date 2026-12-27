@@ -165,6 +165,25 @@ class RequestService
         return $out;
     }
 
+    /**
+     * Close a request whose work was done elsewhere (the in-app account deletion erases the user account globally, which a single
+     * company's handler must not do). Records the outcome in the register and the audit trail; only ids and counts, no values.
+     */
+    public function completeExternally(PrivacyRequest $request, array $summary, string $resolution, ?int $userId = null): PrivacyRequest
+    {
+        $this->assertOpen($request);
+        $request->update([
+            'status' => 'completed',
+            'completed_at' => now(),
+            'summary' => json_encode($summary),
+            'resolution' => $resolution,
+            'handled_by' => $userId ?: $request->handled_by,
+        ]);
+        PrivacyAudit::log('privacy.request.done', $request->company_id, 'PrivacyRequest', $request->id, $request->reference.' '.$request->type.' completed', ['type' => $request->type] + $summary);
+
+        return $request;
+    }
+
     private function assertOpen(PrivacyRequest $request): void
     {
         if (! $request->isOpen()) {

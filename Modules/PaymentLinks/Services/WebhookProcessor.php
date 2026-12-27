@@ -24,6 +24,9 @@ class WebhookProcessor
 
     protected $recorder;
 
+    /** @var array<int,array{0:string,1:int,2:int,3:int}> pushes to send once the transaction committed: [kind, company, invoice, amount] */
+    protected $pendingPush = [];
+
     public function __construct(PaymentRecorder $recorder)
     {
         $this->recorder = $recorder;
@@ -37,16 +40,21 @@ class WebhookProcessor
             return 'duplicate';
         }
 
+        $this->pendingPush = [];
+
         try {
             $outcome = DB::transaction(function () use ($companyId, $event) {
                 return $this->apply($companyId, $event);
             });
         } catch (\Throwable $e) {
+            $this->pendingPush = [];
             DB::table('webhook_inbox')->where('id', $inbox)->update(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 500), 'updated_at' => now()]);
             throw $e;
         }
 
         DB::table('webhook_inbox')->where('id', $inbox)->update(['status' => $outcome === 'ignored' ? 'ignored' : 'processed', 'processed_at' => now(), 'updated_at' => now()]);
+
+        $this->flushPush();
 
         return $outcome;
     }
@@ -83,6 +91,8 @@ class WebhookProcessor
             case 'payment_link.cancelled':
             case 'payment_link.expired':
                 return $this->setLinkStatus($companyId, (array) ($payload['payment_link']['entity'] ?? []), $type === 'payment_link.expired' ? 'expired' : 'cancelled');
+            case 'payment.failed':
+                return $this->applyFailed($companyId, (array) ($payload['payment_link']['entity'] ?? []), (array) ($payload['payment']['entity'] ?? []));
             case 'refund.processed':
                 return $this->applyRefund($companyId, (array) ($payload['refund']['entity'] ?? []));
             default:
@@ -135,8 +145,32 @@ class WebhookProcessor
         ]);
 
         AuditService::event('payment_link_paid', $companyId, 'PaymentLink', $link->id, null, null, ['gateway_payment_id' => $paymentId, 'amount' => $amount, 'payment_id' => $tuc]);
+        $this->pendingPush[] = ['paid', $companyId, (int) $link->invoice_id, $amount];
 
         return 'processed';
+    }
+
+    /** A failed attempt does not change the link or the invoice; it only tells the issuer (mobile push) so they can follow up. */
+    protected function applyFailed(int $companyId, array $linkEntity, array $pay): string
+    {
+        $link = $this->link($companyId, $linkEntity);
+        if (! $link) {
+            return 'ignored';
+        }
+        $this->pendingPush[] = ['failed', $companyId, (int) $link->invoice_id, (int) ($pay['amount'] ?? $link->amount)];
+
+        return 'processed';
+    }
+
+    protected function flushPush(): void
+    {
+        $pending = $this->pendingPush;
+        $this->pendingPush = [];
+        foreach ($pending as [$kind, $company, $invoice, $amount]) {
+            $kind === 'paid'
+                ? \Crater\Services\Push\PushEvents::invoicePaid($company, $invoice, $amount)
+                : \Crater\Services\Push\PushEvents::paymentFailed($company, $invoice, $amount);
+        }
     }
 
     protected function setLinkStatus(int $companyId, array $linkEntity, string $status): string

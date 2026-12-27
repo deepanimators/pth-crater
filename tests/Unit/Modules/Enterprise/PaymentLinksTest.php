@@ -362,4 +362,70 @@ class PaymentLinksTest extends EnterpriseTestCase
         DB::table('users')->insert(['id' => 9, 'name' => 'Clerk', 'email' => 'clerk@example.test', 'role' => 'user', 'created_at' => now(), 'updated_at' => now()]);
         $this->actingAs(\Crater\Models\User::find(9))->withHeaders(['company' => '1'])->getJson('/api/v1/payment-links/settings')->assertStatus(403);
     }
+
+    // ---------------------------------------------------------------------------------- mobile push (invoice paid / payment failed)
+
+    protected function pushSetup(): void
+    {
+        require_once base_path('database/migrations/2026_12_31_000100_create_device_tokens_and_push_tickets.php');
+        (new \CreateDeviceTokensAndPushTickets())->up();
+        Schema::create('user_company', function ($t) {
+            $t->increments('id');
+            $t->integer('user_id');
+            $t->integer('company_id');
+        });
+        DB::table('companies')->where('id', 1)->update(['owner_id' => 1]);
+        if (! DB::table('companies')->where('id', 1)->exists()) {
+            DB::table('companies')->insert(['id' => 1, 'name' => 'Co 1', 'owner_id' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        DB::table('user_company')->insert(['user_id' => 1, 'company_id' => 1]);
+        DB::table('device_tokens')->insert(['user_id' => 1, 'platform' => 'android', 'token' => 'ExponentPushToken[OWNER00001]', 'created_at' => now(), 'updated_at' => now()]);
+        config(['mobile.push.enabled' => true]);
+        Http::fake(['exp.host/*' => Http::response(['data' => [['status' => 'ok', 'id' => 'tkt-9']]])]);
+    }
+
+    public function test_paid_and_failed_webhooks_push_to_the_invoice_owner_after_commit()
+    {
+        $this->pushSetup();
+        $link = $this->link(1);
+        $remote = DB::table('payment_links')->where('id', $link['id'])->value('gateway_link_id');
+
+        $this->deliver(1, $this->paidEvent($remote, 'pay_push', 100000), 'evt_push_paid')->assertOk()->assertJsonPath('status', 'processed');
+        Http::assertSent(function ($request) {
+            $m = $request->data()[0];
+
+            return $m['to'] === 'ExponentPushToken[OWNER00001]' && $m['title'] === 'Invoice paid'
+                && strpos($m['body'], '1,000.00') !== false && $m['data']['type'] === 'invoice.paid' && $m['data']['invoice_id'] === 1;
+        });
+
+        // redelivery is a duplicate: no second push
+        $this->deliver(1, $this->paidEvent($remote, 'pay_push', 100000), 'evt_push_paid')->assertJsonPath('status', 'duplicate');
+        Http::assertSentCount(1);
+
+        $failed = ['event' => 'payment.failed', 'payload' => [
+            'payment_link' => ['entity' => ['id' => $remote]],
+            'payment' => ['entity' => ['id' => 'pay_bad', 'amount' => 25000, 'status' => 'failed']],
+        ]];
+        $this->deliver(1, $failed, 'evt_push_failed')->assertOk()->assertJsonPath('status', 'processed');
+        Http::assertSentCount(2);
+        Http::assertSent(function ($request) {
+            return $request->data()[0]['data']['type'] === 'payment.failed' && strpos($request->data()[0]['body'], '250.00') !== false;
+        });
+
+        // an unknown link is ignored, no push
+        $unknown = ['event' => 'payment.failed', 'payload' => ['payment_link' => ['entity' => ['id' => 'plink_nope']], 'payment' => ['entity' => ['id' => 'x', 'amount' => 1]]]];
+        $this->deliver(1, $unknown, 'evt_push_unknown')->assertJsonPath('status', 'ignored');
+        Http::assertSentCount(2);
+    }
+
+    public function test_payment_webhooks_never_push_while_push_is_disabled()
+    {
+        $this->pushSetup();
+        config(['mobile.push.enabled' => false]);
+        $link = $this->link(1);
+        $remote = DB::table('payment_links')->where('id', $link['id'])->value('gateway_link_id');
+
+        $this->deliver(1, $this->paidEvent($remote, 'pay_quiet', 100000), 'evt_quiet')->assertOk()->assertJsonPath('status', 'processed');
+        Http::assertNothingSent();
+    }
 }

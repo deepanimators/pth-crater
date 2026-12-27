@@ -36,6 +36,10 @@ class Kernel extends ConsoleKernel
             $schedule->command('check:estimates:status')
             ->daily();
 
+            // mobile: erase accounts whose deletion grace period ended; read Expo receipts (only does anything when PUSH_ENABLED=true)
+            $schedule->command('account:process-deletions')->daily();
+            $schedule->command('push:receipts')->hourly();
+
             $recurringInvoices = RecurringInvoice::where('status', 'ACTIVE')->get();
             foreach ($recurringInvoices as $recurringInvoice) {
                 $timeZone = CompanySetting::getSetting('time_zone', $recurringInvoice->company_id);
