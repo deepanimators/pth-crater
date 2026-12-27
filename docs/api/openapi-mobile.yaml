@@ -1,0 +1,174 @@
+openapi: 3.0.3
+info:
+  title: TUC Book mobile backend contracts
+  version: 1.0.0
+  description: >
+    Sanctum bearer-token endpoints used by the store apps (account deletion and export, push device tokens, presigned uploads, version policy).
+    Separate from openapi.yaml, which describes the API-key Public API. Send `Authorization: Bearer <token>` and the `company` header.
+    Money is an integer in minor units. Details and decisions: docs/mobile/08-backend-delivered.md.
+servers:
+  - url: https://tucbook.pthapp.co.in/api/v1
+security:
+  - sanctum: []
+tags:
+  - name: Account
+  - name: Devices
+  - name: Uploads
+  - name: App
+paths:
+  /me/delete-request:
+    get:
+      tags: [Account]
+      summary: Status of the deletion request and current blockers
+      responses:
+        '200': {description: "{data: DeletionRequest|null, blockers: Blocker[], grace_days}"}
+        '401': {description: Unauthenticated}
+    post:
+      tags: [Account]
+      summary: Re-authenticate and request deletion of the signed-in account (grace period, cancellable)
+      description: Rate limited to 5 per 10 minutes. Idempotent while a request is pending.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: {type: string}
+                otp: {type: string, description: TOTP or recovery code; required when MFA is enrolled}
+      responses:
+        '202': {description: "Scheduled. {success, data: {id, status: pending, requested_at, scheduled_for, already_requested: false}}"}
+        '200': {description: "Already pending (already_requested: true), nothing new created"}
+        '409': {description: "error account_deletion_blocked; blockers[] with company_id, company_name, other_members, resolutions (transfer_ownership | delete_company | contact_support)"}
+        '422': {description: "error invalid_password | mfa_required | invalid_otp, or validation"}
+        '429': {description: Rate limited}
+  /me/delete-request/cancel:
+    post:
+      tags: [Account]
+      summary: Cancel the pending deletion request
+      responses:
+        '200': {description: "{success, data: {status: cancelled}}"}
+        '404': {description: "error no_pending_request"}
+  /me/export:
+    get:
+      tags: [Account]
+      summary: Download everything held about the signed-in user (JSON attachment, rate limited 5 per 10 minutes)
+      responses:
+        '200': {description: "profile, settings, companies, mfa, sessions, devices, records_created, privacy, audit_events, account_deletion_requests; never secrets"}
+  /me/devices:
+    get:
+      tags: [Devices]
+      summary: The signed-in user's registered devices (never returns tokens)
+      responses:
+        '200': {description: "{data: [{id, platform, app_version, company_id, last_seen}]}"}
+    post:
+      tags: [Devices]
+      summary: Register or refresh a push device token (upsert on token; 30 per minute)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token: {type: string, example: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]'}
+                platform: {type: string, enum: [ios, android]}
+                app_version: {type: string, maxLength: 32}
+      responses:
+        '201': {description: Registered}
+        '200': {description: Refreshed (or moved to this user)}
+        '403': {description: The company header is not one of the user's companies}
+        '422': {description: Validation}
+        '429': {description: Rate limited}
+  /me/devices/unregister:
+    post:
+      tags: [Devices]
+      summary: Remove one of the user's own device tokens (idempotent; 30 per minute)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [token], properties: {token: {type: string}}}
+      responses:
+        '200': {description: "{success, deleted: 0|1}; deleted 0 for unknown or foreign tokens"}
+  /uploads/presign:
+    post:
+      tags: [Uploads]
+      summary: Get a 5 minute presigned PUT URL for an expense receipt (30 per minute)
+      description: Needs create-expense or edit-expense. The object key is generated server-side under uploads/<company_id>/.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, content_type, size]
+              properties:
+                purpose: {type: string, enum: [expense_receipt]}
+                content_type: {type: string, enum: [image/jpeg, image/png, image/gif, application/pdf]}
+                size: {type: integer, minimum: 1, description: bytes, maximum 10485760 by default}
+                filename: {type: string, maxLength: 120}
+      responses:
+        '201': {description: "{data: {upload_id, method: PUT, url, headers: {Content-Type}, expires_at, expires_in, max_bytes}}"}
+        '403': {description: "error forbidden"}
+        '422': {description: Validation (type, size, purpose)}
+        '503': {description: "error uploads_unavailable (no S3/R2 disk configured in production)"}
+  /uploads/confirm:
+    post:
+      tags: [Uploads]
+      summary: Validate the uploaded object server-side and attach it to an expense (idempotent; 60 per minute)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [upload_id, expense_id]
+              properties:
+                upload_id: {type: string}
+                expense_id: {type: integer}
+                mode: {type: string, enum: [add, replace], default: add}
+      responses:
+        '200': {description: "{data: {expense_id, media_id, file_name, size, mime_type}}"}
+        '404': {description: Unknown upload or expense, or one that belongs to another company or user}
+        '409': {description: "error upload_already_used"}
+        '410': {description: "error upload_expired"}
+        '422': {description: "error upload_missing | upload_size_mismatch | upload_too_large | upload_type_mismatch | upload_rejected"}
+  /app/version-policy:
+    get:
+      tags: [App]
+      summary: Minimum / latest version and force-update flag (public, 60 per minute, cacheable 60 s)
+      security: []
+      parameters:
+        - {name: platform, in: query, required: true, schema: {type: string, enum: [ios, android]}}
+        - {name: version, in: query, required: false, schema: {type: string, example: 6.0.3}}
+      responses:
+        '200':
+          description: Policy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  platform: {type: string}
+                  minimum: {type: string}
+                  latest: {type: string}
+                  store_url: {type: string, nullable: true}
+                  force_update: {type: boolean}
+                  update_available: {type: boolean}
+        '422': {description: Invalid platform or version}
+  /bootstrap:
+    get:
+      tags: [App]
+      summary: Bootstrap payload; add ?slim=1 for the mobile profile (about 77 percent smaller)
+      parameters:
+        - {name: slim, in: query, required: false, schema: {type: boolean}}
+      responses:
+        '200': {description: "slim omits main_menu, setting_menu, config, global_settings, modules and current_company.roles"}
+components:
+  securitySchemes:
+    sanctum:
+      type: http
+      scheme: bearer

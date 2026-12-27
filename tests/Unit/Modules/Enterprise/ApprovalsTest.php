@@ -532,4 +532,51 @@ class ApprovalsTest extends EnterpriseTestCase
         $as(10, 1)->postJson('/api/v1/approvals/requests', ['document_type' => 'bill', 'document_id' => $small])->assertStatus(201)->assertJsonPath('required', false);
         $as(10, 2)->postJson('/api/v1/approvals/requests', ['document_type' => 'bill', 'document_id' => $bill])->assertStatus(404);   // bill of company 1 via company 2
     }
+
+    // ---------------------------------------------------------------------------------- mobile push (approval requested)
+
+    protected function pushTokens(): void
+    {
+        require_once base_path('database/migrations/2026_12_31_000100_create_device_tokens_and_push_tickets.php');
+        (new \CreateDeviceTokensAndPushTickets())->up();
+        foreach ([[11, 'AAAAAAAAAA'], [10, 'BBBBBBBBBB'], [21, 'CCCCCCCCCC']] as [$user, $suffix]) {
+            DB::table('device_tokens')->insert(['user_id' => $user, 'platform' => 'ios', 'token' => "ExponentPushToken[$suffix]", 'created_at' => now(), 'updated_at' => now()]);
+        }
+    }
+
+    public function test_a_new_approval_request_pushes_to_its_approvers_only_when_enabled()
+    {
+        $this->pushTokens();
+        \Illuminate\Support\Facades\Http::fake(['exp.host/*' => \Illuminate\Support\Facades\Http::response(['data' => [['status' => 'ok', 'id' => 'tkt-1']]])]);
+        $this->rule();
+
+        // disabled (default): nothing leaves the server
+        $this->sync($this->bill(100000));
+        \Illuminate\Support\Facades\Http::assertNothingSent();
+
+        config(['mobile.push.enabled' => true]);
+        $bill = $this->bill(100000);
+        $this->sync($bill);
+
+        \Illuminate\Support\Facades\Http::assertSentCount(1);
+        \Illuminate\Support\Facades\Http::assertSent(function ($request) {
+            $m = $request->data();
+
+            return $request->url() === 'https://exp.host/--/api/v2/push/send' && count($m) === 1
+                && $m[0]['to'] === 'ExponentPushToken[AAAAAAAAAA]'      // approver 11 only: not the requester, not another tenant's finance user
+                && $m[0]['title'] === 'Approval needed' && $m[0]['data']['type'] === 'approval.requested' && $m[0]['data']['company_id'] === 1;
+        });
+        $this->assertSame(1, DB::table('push_tickets')->count());
+    }
+
+    public function test_push_is_skipped_for_a_company_without_the_approvals_licence()
+    {
+        $this->pushTokens();
+        config(['mobile.push.enabled' => true]);
+        \Illuminate\Support\Facades\Http::fake();
+
+        \Crater\Services\Push\PushEvents::approvalRequested(3, 1, [11], 'Bill of 1.00');
+
+        \Illuminate\Support\Facades\Http::assertNothingSent();
+    }
 }

@@ -532,8 +532,11 @@ class ApprovalService
     protected function notifyApprovers(int $companyId, int $requestId): void
     {
         $req = $this->find($companyId, $requestId);
-        $this->mail($this->eligibleUsers($companyId, $req), 'Approval needed: '.$this->describe($req),
+        $approvers = $this->eligibleUsers($companyId, $req);
+        $this->mail($approvers, 'Approval needed: '.$this->describe($req),
             $this->describe($req)." is waiting for your approval (step {$req->current_step} of {$req->total_steps}).\nOpen TUC Book > Approvals to approve or reject it.");
+        // mobile push (no-op unless PUSH_ENABLED=true; licence-gated and never throws)
+        \Crater\Services\Push\PushEvents::approvalRequested($companyId, $requestId, $approvers, $this->describe($req));
     }
 
     protected function notifyRequester(int $companyId, int $requestId, string $outcome): void

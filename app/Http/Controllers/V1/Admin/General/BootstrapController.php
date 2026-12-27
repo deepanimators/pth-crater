@@ -69,12 +69,12 @@ class BootstrapController extends Controller
         }
         $module_states = $this->moduleStates($current_company->id, $global_settings);
 
-        return response()->json([
+        $payload = [
             'current_user' => new UserResource($current_user),
             'current_user_settings' => $current_user_settings,
             'current_user_abilities' => $current_user->getAbilities(),
             'companies' => CompanySummaryResource::collection($companies),
-            'current_company' => new CompanyResource($current_company),
+            'current_company' => $request->boolean('slim') ? new CompanySummaryResource($current_company) : new CompanyResource($current_company),
             'current_company_settings' => $current_company_settings,
             'current_company_currency' => $current_company_currency,
             'config' => config('crater'),
@@ -83,7 +83,16 @@ class BootstrapController extends Controller
             'setting_menu' => $setting_menu,
             'modules' => Module::where('enabled', true)->pluck('name'),
             'module_states' => $module_states,
-        ]);
+        ];
+
+        // Mobile: ?slim=1 drops what the native app never renders (web menus, the public crater config, branding/global settings,
+        // the legacy module-name list that module_states supersedes) and the company's role/ability tree (current_user_abilities
+        // already holds the effective abilities; roles come from GET /roles). Same endpoint, same auth, same company scoping.
+        if ($request->boolean('slim')) {
+            unset($payload['main_menu'], $payload['setting_menu'], $payload['config'], $payload['global_settings'], $payload['modules']);
+        }
+
+        return response()->json($payload);
     }
 
     /** Licence/enablement status of every bundled module for the current company (never throws). */

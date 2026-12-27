@@ -34,6 +34,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(\Illuminate\Cache\RateLimiter::class, function ($app) {
             return new \Illuminate\Cache\RateLimiter(\Crater\Support\ThrottleStore::cache());
         });
+
+        // Mobile push: the Expo sender only when PUSH_ENABLED=true (resolved per call, so config can change at runtime).
+        $this->app->bind(\Crater\Services\Push\PushNotifier::class, function () {
+            return config('mobile.push.enabled')
+                ? new \Crater\Services\Push\ExpoPushNotifier()
+                : new \Crater\Services\Push\NullPushNotifier();
+        });
     }
 
     public function addMenus()

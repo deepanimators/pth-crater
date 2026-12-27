@@ -61,7 +61,11 @@ use Crater\Http\Controllers\V1\Admin\Invoice\SendInvoiceController;
 use Crater\Http\Controllers\V1\Admin\Invoice\SendInvoicePreviewController;
 use Crater\Http\Controllers\V1\Admin\Item\ItemsController;
 use Crater\Http\Controllers\V1\Admin\Item\UnitsController;
+use Crater\Http\Controllers\V1\Admin\Mobile\AccountController;
+use Crater\Http\Controllers\V1\Admin\Mobile\AppVersionPolicyController;
 use Crater\Http\Controllers\V1\Admin\Mobile\AuthController;
+use Crater\Http\Controllers\V1\Admin\Mobile\DeviceController;
+use Crater\Http\Controllers\V1\Admin\Mobile\UploadsController;
 use Crater\Http\Controllers\V1\Admin\Modules\ApiTokenController;
 use Crater\Http\Controllers\V1\Admin\Modules\CheckoutModuleController;
 use Crater\Http\Controllers\V1\Admin\Modules\CompleteModuleInstallationController;
@@ -156,6 +160,12 @@ Route::prefix('/v1')->group(function () {
     // ----------------------------------
 
     Route::get('/app/version', AppVersionController::class);
+
+    // Mobile: version policy (public, asked before sign-in) and the signed PUT target used when uploads run on a non-S3 disk (dev/tests)
+    Route::get('/app/version-policy', AppVersionPolicyController::class)->middleware('throttle:60,1,version-policy');
+
+    Route::put('/uploads/local/{upload}', [UploadsController::class, 'putLocal'])
+        ->middleware([\Illuminate\Routing\Middleware\ValidateSignature::class, 'throttle:60,1,uploads-local'])->name('uploads.local');
 
 
     // Authentication & Password Reset
@@ -345,6 +355,10 @@ Route::prefix('/v1')->group(function () {
             Route::post('/expenses/delete', [ExpensesController::class, 'delete']);
 
             Route::apiResource('expenses', ExpensesController::class)->except(['destroy']); // delete = POST expenses/delete
+
+            // Presigned receipt upload for files above the 64 KB body limit (client PUTs to R2, then confirms)
+            Route::post('/uploads/presign', [UploadsController::class, 'presign'])->middleware('throttle:30,1,uploads-presign');
+            Route::post('/uploads/confirm', [UploadsController::class, 'confirm'])->middleware('throttle:60,1,uploads-confirm');
 
             Route::apiResource('categories', ExpenseCategoriesController::class);
 
@@ -595,6 +609,16 @@ Route::prefix('/v1')->group(function () {
 
         // Self Update
         //----------------------------------
+
+        // Own-account endpoints (no ability needed, open to every role incl. the read-only Auditor): data export,
+        // in-app account deletion (re-auth, grace period, cancel) and push device tokens.
+        Route::get('/me/export', [AccountController::class, 'export'])->middleware('throttle:5,10,me-export');
+        Route::get('/me/delete-request', [AccountController::class, 'deleteStatus']);
+        Route::post('/me/delete-request', [AccountController::class, 'deleteRequest'])->middleware('throttle:5,10,me-delete');
+        Route::post('/me/delete-request/cancel', [AccountController::class, 'cancelDelete'])->middleware('throttle:10,10,me-delete-cancel');
+        Route::get('/me/devices', [DeviceController::class, 'index']);
+        Route::post('/me/devices', [DeviceController::class, 'register'])->middleware('throttle:30,1,me-devices');
+        Route::post('/me/devices/unregister', [DeviceController::class, 'unregister'])->middleware('throttle:30,1,me-devices-off');
 
         Route::get('/check/update', CheckVersionController::class);
 
