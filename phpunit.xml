@@ -27,5 +27,17 @@
         <server name="QUEUE_CONNECTION" value="sync"/>
         <server name="SESSION_DRIVER" value="array"/>
         <server name="APP_URL" value="http://crater.test"/>
+        <!-- Tests must never reach real services even if the parent shell exports production variables -->
+        <server name="SENTRY_LARAVEL_DSN" value=""/>
+        <server name="SENTRY_FRONTEND_DSN" value=""/>
+        <server name="DATABASE_URL" value=""/>
+        <server name="DATABASE_URL_UNPOOLED" value=""/>
+        <server name="AI_GATEWAY_API_KEY" value=""/>
+        <server name="AI_PROVIDER" value="none"/>
+        <server name="R2_ACCESS_KEY_ID" value=""/>
+        <server name="R2_SECRET_ACCESS_KEY" value=""/>
+        <server name="R2_BUCKET" value=""/>
+        <server name="R2_BACKUP_ACCESS_KEY_ID" value=""/>
+        <server name="R2_BACKUP_SECRET_ACCESS_KEY" value=""/>
     </php>
 </phpunit>
